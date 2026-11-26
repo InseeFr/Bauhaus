@@ -2198,6 +2198,76 @@ describe("View Component", () => {
       ]);
     });
 
+    it("should keep the variable it is based on when a derived variable is edited (#1649)", async () => {
+      const mutateAsync = mockPublish();
+      const basedOn = {
+        $type: "BasedOnObjectType",
+        BasedOnReference: [
+          { $type: "Variable", Agency: "fr.insee", ID: "var-source", Version: "1" },
+        ],
+      };
+      mockPhysicalInstanceData({
+        variableUsedReference: [variableReference("var-1")],
+        ddiVariables: [
+          {
+            ID: "var-1",
+            Agency: "fr.insee",
+            Version: "1",
+            VariableName: fr("Variable1"),
+            Label: fr("Variable 1"),
+            BasedOnObject: basedOn,
+            VariableRepresentation: { TextRepresentation: {} },
+          },
+        ],
+        variables: [{ id: "var-1", name: "Variable1", label: "Variable 1", type: "text" }],
+      });
+      renderView();
+
+      selectFirstVariable();
+      await screen.findByText("physicalInstance.view.editVariable - Variable1");
+      fireEvent.change(labelField(), { target: { value: "Libellé modifié" } });
+      leaveField(labelField());
+      const saved = await saveAll(mutateAsync);
+
+      expect(savedVariable(saved, "var-1")).toEqual(
+        expect.objectContaining({ BasedOnObject: basedOn }),
+      );
+    });
+
+    it("should preview the variable a derived variable is based on in the DDI tab (#1649)", async () => {
+      const basedOn = {
+        $type: "BasedOnObjectType",
+        BasedOnReference: [
+          { $type: "Variable", Agency: "fr.insee", ID: "var-source", Version: "1" },
+        ],
+      };
+      mockPhysicalInstanceData({
+        variableUsedReference: [variableReference("var-1")],
+        ddiVariables: [
+          {
+            ID: "var-1",
+            Agency: "fr.insee",
+            Version: "1",
+            VariableName: fr("Variable1"),
+            Label: fr("Variable 1"),
+            BasedOnObject: basedOn,
+            VariableRepresentation: { TextRepresentation: {} },
+          },
+        ],
+        variables: [{ id: "var-1", name: "Variable1", label: "Variable 1", type: "text" }],
+      });
+      renderView();
+
+      selectFirstVariable();
+      await screen.findByText("physicalInstance.view.tabs.information");
+      fireEvent.click(screen.getByLabelText("physicalInstance.view.tabs.ddiPreview"));
+
+      await waitFor(() => expect(global.fetch).toHaveBeenCalled());
+      const [, init] = (global.fetch as any).mock.calls.at(-1);
+      const previewed = JSON.parse(init.body).items.find((i: any) => i.ID === "var-1");
+      expect(previewed.BasedOnObject).toEqual(basedOn);
+    });
+
     it("should no longer save a reused variable removed before saving", async () => {
       const mutateAsync = mockPublish();
       mockDataWithExistingVariable();

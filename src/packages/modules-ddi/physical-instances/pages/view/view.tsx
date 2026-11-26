@@ -103,6 +103,13 @@ export const Component = () => {
     () => Array.from(otherPhysicalInstances.keys()),
     [otherPhysicalInstances],
   );
+  const selectedBasedOnObject = useMemo(
+    () =>
+      [...itemsOfType(data, "Variable"), ...state.reusedVariables].find(
+        (variable: Variable) => variable.ID === state.selectedVariable?.id,
+      )?.BasedOnObject,
+    [data, state.reusedVariables, state.selectedVariable?.id],
+  );
   // Saisie du panneau d'édition pas encore reportée dans le tableau (champ non quitté).
   const [isEditedVariableDirty, setEditedVariableDirty] = useState(false);
   // Erreurs de validation affichées à partir du premier « Sauvegarder » refusé (#1608).
@@ -825,6 +832,9 @@ export const Component = () => {
             ...(localVar.isGeographic && {
               IsGeographic: true,
             }),
+            ...(storedVariable?.BasedOnObject && {
+              BasedOnObject: storedVariable.BasedOnObject,
+            }),
             ...(variableRepresentation && {
               VariableRepresentation: variableRepresentation,
             }),
@@ -1079,6 +1089,7 @@ export const Component = () => {
                 typeOptions={variableTypeOptions}
                 locallyUsedMmvrIds={locallyUsedMmvrIds}
                 otherPhysicalInstances={otherPhysicalInstances.get(state.selectedVariable.id)}
+                basedOnObject={selectedBasedOnObject}
                 isNew={state.selectedVariable.id === "new"}
                 onSave={handleVariableChange}
                 onDirtyChange={setEditedVariableDirty}

@@ -26,6 +26,7 @@ import type {
   Category,
   ManagedMissingValuesRepresentation,
   Reference,
+  Variable,
 } from "../../types/api";
 import { SharedVariableNotice } from "../SharedVariable/SharedVariableNotice";
 import type { PhysicalInstanceSummary } from "../SharedVariable/sharedVariables";
@@ -220,6 +221,7 @@ interface VariableEditFormProps {
   locallyUsedMmvrIds?: string[];
   /** Autres fichiers de l'étude qui utilisent cette variable : la modifier les mettra à jour (#1387). */
   otherPhysicalInstances?: PhysicalInstanceSummary[];
+  basedOnObject?: Variable["BasedOnObject"];
   isNew?: boolean;
   onSave: (data: VariableFormData) => void;
   /**
@@ -282,6 +284,7 @@ export const VariableEditForm = ({
   typeOptions,
   locallyUsedMmvrIds,
   otherPhysicalInstances = [],
+  basedOnObject,
   isNew = false,
   onSave,
   onDirtyChange,
@@ -694,6 +697,7 @@ export const VariableEditForm = ({
                 sentinelMmvr={state.representation.SentinelMmvr}
                 sentinelCodeList={state.representation.SentinelCodeList}
                 sentinelCategories={state.representation.SentinelCategories}
+                basedOnObject={basedOnObject}
                 variableVersionDate={variable.versionDate}
               />
             )}
