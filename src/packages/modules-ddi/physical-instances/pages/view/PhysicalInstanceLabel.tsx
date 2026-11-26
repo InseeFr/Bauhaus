@@ -18,6 +18,7 @@ const PhysicalInstanceDialog = lazy(() =>
 
 interface PhysicalInstanceLabelProps {
   label: string;
+  description?: string;
   onSave: (data: PhysicalInstanceUpdateData) => Promise<void>;
   group?: SelectedGroup;
   studyUnit?: SelectedStudyUnit;
@@ -29,6 +30,7 @@ interface PhysicalInstanceLabelProps {
 
 export const PhysicalInstanceLabel = ({
   label,
+  description,
   onSave,
   group,
   studyUnit,
@@ -37,6 +39,17 @@ export const PhysicalInstanceLabel = ({
 }: Readonly<PhysicalInstanceLabelProps>) => {
   const { t } = useTranslation();
   const [isEditModalVisible, setIsEditModalVisible] = useState(false);
+  const [editInitialData, setEditInitialData] = useState<{
+    label: string;
+    description?: string;
+    group?: SelectedGroup;
+    studyUnit?: SelectedStudyUnit;
+  }>();
+
+  const openEditModal = () => {
+    setEditInitialData({ label, description, group, studyUnit });
+    setIsEditModalVisible(true);
+  };
 
   const handleSaveEdit = async (data: PhysicalInstanceUpdateData) => {
     try {
@@ -59,7 +72,7 @@ export const PhysicalInstanceLabel = ({
               text
               rounded
               aria-label={t("physicalInstance.view.editTitle")}
-              onClick={() => setIsEditModalVisible(true)}
+              onClick={openEditModal}
             />
           </HasAccess>
         )}
@@ -71,7 +84,7 @@ export const PhysicalInstanceLabel = ({
             visible={isEditModalVisible}
             onHide={() => setIsEditModalVisible(false)}
             mode="edit"
-            initialData={{ label, group, studyUnit }}
+            initialData={editInitialData}
             onSubmitEdit={handleSaveEdit}
           />
         </Suspense>

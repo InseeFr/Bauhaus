@@ -19,6 +19,7 @@ const api = {
   ],
   postPhysicalInstance: (data: {
     physicalInstanceLabel: string;
+    physicalInstanceDescription?: string;
     dataRelationshipLabel: string;
     logicalRecordLabel: string;
     groupId: string;
@@ -40,6 +41,7 @@ const api = {
     id: string,
     data: {
       physicalInstanceLabel: string;
+      physicalInstanceDescription?: string;
       dataRelationshipLabel: string;
       logicalRecordLabel: string;
       groupId: string;

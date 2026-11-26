@@ -319,6 +319,8 @@ const EDIT_MODAL_TITLE = "physicalInstance.view.editModal.title";
 const fr = (value: string) => [{ "@language": "fr-FR", "@value": value }];
 
 type PhysicalInstanceDataOptions = {
+  /** Description renvoyée par le hook. */
+  description?: string;
   /** Titre renvoyé par le hook ; sert aussi de Citation.Title sauf si `itemTitle` est fourni. */
   title?: string;
   itemTitle?: string;
@@ -338,6 +340,7 @@ type PhysicalInstanceDataOptions = {
 };
 
 const mockPhysicalInstanceData = ({
+  description = "",
   title = "Test Physical Instance",
   itemTitle = title,
   dataRelationshipName = "Test Data Relationship",
@@ -371,6 +374,7 @@ const mockPhysicalInstanceData = ({
     data,
     variables,
     title,
+    description,
     dataRelationshipName,
     isLoading: false,
     isError: false,
@@ -1055,6 +1059,23 @@ describe("View Component", () => {
       expect(labelInput.value).toBe("Test Physical Instance");
     });
 
+    it("keeps the typed description in the modal while the save is pending", async () => {
+      mockPhysicalInstanceData({ description: "Ancienne description" });
+      mockUpdate({ mutateAsync: vi.fn(() => new Promise(() => {})) });
+
+      renderView();
+      await openEditModal();
+      fireEvent.change(screen.getByLabelText("physicalInstance.creation.description"), {
+        target: { value: "Nouvelle description" },
+      });
+
+      await fillAndSubmitEditModal("Updated Title");
+
+      expect(screen.getByLabelText("physicalInstance.creation.description")).toHaveValue(
+        "Nouvelle description",
+      );
+    });
+
     it("should call mutation when save button is clicked", async () => {
       const mutateAsyncMock = mockUpdate();
 
@@ -1069,6 +1090,7 @@ describe("View Component", () => {
           agencyId: "test-agency-123",
           data: {
             physicalInstanceLabel: "Updated Title",
+            physicalInstanceDescription: "",
             dataRelationshipLabel: "Structure : Updated Title",
             logicalRecordLabel: "Enregistrement logique : Updated Title",
             groupId: "group-1",

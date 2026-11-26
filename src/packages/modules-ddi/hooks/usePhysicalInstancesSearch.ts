@@ -21,6 +21,7 @@ export interface PhysicalInstanceSearchRow {
   groupLabel: string | null;
   studyUnitAlternateTitles: string[];
   groupAlternateTitles: string[];
+  description?: string | null;
 }
 
 export const usePhysicalInstancesSearch = () => {

@@ -2,6 +2,7 @@ import { Column } from "@mantle-ui/react/column";
 import { IconField } from "@mantle-ui/react/iconfield";
 import { InputIcon } from "@mantle-ui/react/inputicon";
 import { InputText } from "@mantle-ui/react/inputtext";
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useSearchParams } from "react-router";
 
@@ -27,6 +28,8 @@ interface SearchableListTypes {
   childPath?: any;
   label?: string;
   itemFormatter?: any;
+  /** Content rendered under the link of an item, outside of it (e.g. a disclosure). */
+  itemDetails?: (item: any) => ReactNode;
   /** Fields matched by the search; every field but `id` when omitted. */
   searchFields?: string[];
 }
@@ -38,6 +41,7 @@ export const SearchableList = ({
   childPath,
   label = "label",
   itemFormatter = (content: any) => content,
+  itemDetails,
   searchFields,
 }: SearchableListTypes) => {
   const { t } = useTranslation("translation", { i18n: componentsI18n });
@@ -69,7 +73,15 @@ export const SearchableList = ({
 
   const linkTemplate = (item: any) => {
     const path = typeof childPath === "function" ? childPath(item) : childPath;
-    return <Link to={`/${path}/${item.id}`}>{itemFormatter(item[label], item)}</Link>;
+    const link = <Link to={`/${path}/${item.id}`}>{itemFormatter(item[label], item)}</Link>;
+    const details = itemDetails?.(item);
+    if (!details) return link;
+    return (
+      <>
+        {link}
+        {details}
+      </>
+    );
   };
 
   return (

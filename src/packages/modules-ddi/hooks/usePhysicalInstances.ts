@@ -9,6 +9,7 @@ import { DDIApi } from "@sdk/ddi-api";
 export interface PartialPhysicalInstance {
   id: string;
   label: string | null;
+  description?: string | null;
   versionDate: string | null;
   agency: string;
 }

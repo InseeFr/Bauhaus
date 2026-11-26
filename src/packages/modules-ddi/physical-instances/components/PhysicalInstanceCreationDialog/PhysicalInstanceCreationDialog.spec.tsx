@@ -10,6 +10,7 @@ vi.mock("react-i18next", () => ({
       const translations: Record<string, string> = {
         "physicalInstance.creation.title": "Create a new physical instance",
         "physicalInstance.creation.label": "Label",
+        "physicalInstance.creation.description": "Description",
         "physicalInstance.creation.group": "Group",
         "physicalInstance.creation.studyUnit": "Study Unit",
         "physicalInstance.creation.selectGroup": "Select a group",
@@ -276,11 +277,29 @@ describe("PhysicalInstanceDialog", () => {
       await waitFor(() => {
         expect(mockOnSubmitCreate).toHaveBeenCalledWith({
           label: "Test Label",
+          description: "",
           dataRelationshipLabel: "Structure : Test Label",
           logicalRecordLabel: "Enregistrement logique : Test Label",
           group: { id: "group-1", agency: "agency-1" },
           studyUnit: { id: "study-1", agency: "agency-1" },
         });
+      });
+    });
+
+    it("sends the description typed in the form", async () => {
+      mockOnSubmitCreate.mockResolvedValue(undefined);
+      render(<PhysicalInstanceDialog {...defaultCreateProps} />);
+
+      await fillCreateForm();
+      fireEvent.change(screen.getByLabelText("Description"), {
+        target: { value: "Fichier de septembre" },
+      });
+      fireEvent.click(screen.getByText("Create"));
+
+      await waitFor(() => {
+        expect(mockOnSubmitCreate).toHaveBeenCalledWith(
+          expect.objectContaining({ description: "Fichier de septembre" }),
+        );
       });
     });
 
@@ -395,11 +414,34 @@ describe("PhysicalInstanceDialog", () => {
       await waitFor(() => {
         expect(mockOnSubmitEdit).toHaveBeenCalledWith({
           label: "Existing Label",
+          description: "",
           dataRelationshipLabel: "Structure : Existing Label",
           logicalRecordLabel: "Enregistrement logique : Existing Label",
           group: { id: "group-1", agency: "agency-1" },
           studyUnit: { id: "study-1", agency: "agency-1" },
         });
+      });
+    });
+
+    it("pre-fills the current description and sends it once changed", async () => {
+      mockOnSubmitEdit.mockResolvedValue(undefined);
+      render(
+        <PhysicalInstanceDialog
+          {...defaultEditProps}
+          initialData={{ ...defaultEditProps.initialData, description: "Ancienne description" }}
+        />,
+      );
+
+      const description = screen.getByLabelText("Description");
+      expect(description).toHaveValue("Ancienne description");
+
+      fireEvent.change(description, { target: { value: "Nouvelle description" } });
+      await clickSaveOnceEnabled();
+
+      await waitFor(() => {
+        expect(mockOnSubmitEdit).toHaveBeenCalledWith(
+          expect.objectContaining({ description: "Nouvelle description" }),
+        );
       });
     });
   });

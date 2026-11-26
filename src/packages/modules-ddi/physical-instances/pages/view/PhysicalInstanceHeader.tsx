@@ -8,6 +8,7 @@ import { PhysicalInstanceLabel } from "./PhysicalInstanceLabel";
 
 interface PhysicalInstanceHeaderProps {
   label: string;
+  description?: string;
   onSave: (data: PhysicalInstanceUpdateData) => Promise<void>;
   /** `operationsIri` : série dont le groupe est le miroir, cible de son lien dans le fil d'Ariane. */
   group?: SelectedGroup & { operationsIri?: string | null };
@@ -26,6 +27,7 @@ interface PhysicalInstanceHeaderProps {
 
 export const PhysicalInstanceHeader = ({
   label,
+  description,
   onSave,
   group,
   studyUnit,
@@ -47,6 +49,7 @@ export const PhysicalInstanceHeader = ({
     />
     <PhysicalInstanceLabel
       label={label}
+      description={description}
       onSave={onSave}
       group={group}
       studyUnit={studyUnit}

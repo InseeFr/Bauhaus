@@ -68,10 +68,8 @@ export const Component = () => {
   const [state, dispatch] = useReducer(viewReducer, initialState);
   const queryClient = useQueryClient();
   const lang = useDefaultLocale();
-  const { data, variables, title, isLoading, isError, error } = usePhysicalInstancesData(
-    agencyId!,
-    id!,
-  );
+  const { data, variables, title, description, isLoading, isError, error } =
+    usePhysicalInstancesData(agencyId!, id!);
 
   // Une PI introuvable (404) ou en erreur n'a pas de parents à résoudre : on attend son chargement.
   const {
@@ -391,6 +389,7 @@ export const Component = () => {
           agencyId: agencyId!,
           data: {
             physicalInstanceLabel: data.label,
+            physicalInstanceDescription: data.description,
             dataRelationshipLabel: data.dataRelationshipLabel,
             logicalRecordLabel: data.logicalRecordLabel,
             groupId: data.group.id,
@@ -1000,6 +999,7 @@ export const Component = () => {
           <div className="sticky-header">
             <PhysicalInstanceHeader
               label={state.formData.label || title}
+              description={description}
               onSave={handleSaveEdit}
               group={currentGroup}
               studyUnit={currentStudyUnit}

@@ -7,6 +7,7 @@ interface UpdatePhysicalInstanceParams {
   agencyId: string;
   data: {
     physicalInstanceLabel: string;
+    physicalInstanceDescription?: string;
     dataRelationshipLabel: string;
     logicalRecordLabel: string;
     groupId: string;

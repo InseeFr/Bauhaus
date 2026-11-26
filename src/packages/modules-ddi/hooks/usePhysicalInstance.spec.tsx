@@ -113,6 +113,39 @@ describe("usePhysicalInstancesData", () => {
     expect(result.current.variables[0]).toMatchObject({ name: "AGE_EN", label: "Age" });
   });
 
+  it("reads the description in the default Colectica language", async () => {
+    const result = await renderWithSuccessfulFetch(
+      envelope({
+        PhysicalInstance: [
+          {
+            ID: "pi",
+            Citation: {
+              Title: [{ "@language": "fr-FR", "@value": "20260930" }],
+              DublinCoreDescription: [
+                { "@language": "en-GB", "@value": "September file" },
+                { "@language": "fr-FR", "@value": "Fichier de septembre" },
+              ],
+            },
+          },
+        ],
+      }),
+    );
+
+    expect(result.current.description).toBe("Fichier de septembre");
+  });
+
+  it("reads an empty description when the physical instance has none", async () => {
+    const result = await renderWithSuccessfulFetch(
+      envelope({
+        PhysicalInstance: [
+          { ID: "pi", Citation: { Title: [{ "@language": "fr-FR", "@value": "20260930" }] } },
+        ],
+      }),
+    );
+
+    expect(result.current.description).toBe("");
+  });
+
   it("should fetch and transform data successfully", async () => {
     const result = await renderWithSuccessfulFetch(mockApiResponse);
 

@@ -179,6 +179,25 @@ describe("SearchableList", () => {
     expect(screen.getByText("THIRD ITEM")).toBeInTheDocument();
   });
 
+  it("renders the details of an item under its link, outside of it", () => {
+    render(
+      <MemoryRouter>
+        <SearchableList
+          items={mockItems}
+          childPath="items"
+          itemDetails={(item: { id: string }) =>
+            item.id === "1" ? <span>Détails du premier</span> : null
+          }
+        />
+      </MemoryRouter>,
+    );
+
+    const details = screen.getByText("Détails du premier");
+    expect(details.closest("a")).toBeNull();
+    expect(details.closest("td")).toHaveTextContent("First Item");
+    expect(screen.getByRole("link", { name: "First Item" })).toBeInTheDocument();
+  });
+
   it("renders search input with default placeholder", () => {
     render(
       <MemoryRouter>
