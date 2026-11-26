@@ -25,6 +25,7 @@ export interface AppProperties {
   defaultAgencyId: string;
   enableDevTools?: boolean;
   colecticaLangs?: string[];
+  hiddenFields?: Record<string, string[]>;
 }
 
 interface AppContextTypes {

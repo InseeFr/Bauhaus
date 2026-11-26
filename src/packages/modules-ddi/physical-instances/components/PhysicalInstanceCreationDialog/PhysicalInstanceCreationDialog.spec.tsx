@@ -29,6 +29,11 @@ vi.mock("react-i18next", () => ({
   }),
 }));
 
+let hiddenFields: Record<string, string[]> | undefined;
+vi.mock("../../../../application/app-context", () => ({
+  useAppContext: () => ({ properties: { hiddenFields } }),
+}));
+
 let defaultLocale = "fr-FR";
 vi.mock("../../../hooks/useDefaultLocale", () => ({
   useDefaultLocale: () => defaultLocale,
@@ -222,6 +227,7 @@ describe("PhysicalInstanceDialog", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     defaultLocale = "fr-FR";
+    hiddenFields = undefined;
   });
 
   describe("Create mode", () => {
@@ -301,6 +307,22 @@ describe("PhysicalInstanceDialog", () => {
           expect.objectContaining({ description: "Fichier de septembre" }),
         );
       });
+    });
+
+    it("hides the description and leaves it out of the submitted data when the configuration hides it", async () => {
+      hiddenFields = { "physical-instance": ["description"] };
+      mockOnSubmitCreate.mockResolvedValue(undefined);
+      render(<PhysicalInstanceDialog {...defaultCreateProps} />);
+
+      expect(screen.queryByLabelText("Description")).not.toBeInTheDocument();
+
+      await fillCreateForm();
+      fireEvent.click(screen.getByText("Create"));
+
+      await waitFor(() => {
+        expect(mockOnSubmitCreate).toHaveBeenCalled();
+      });
+      expect(mockOnSubmitCreate.mock.calls[0][0]).not.toHaveProperty("description");
     });
 
     it("should call onHide when cancel button is clicked", () => {
@@ -443,6 +465,36 @@ describe("PhysicalInstanceDialog", () => {
           expect.objectContaining({ description: "Nouvelle description" }),
         );
       });
+    });
+  });
+
+  describe("Edit mode with a hidden description", () => {
+    it("hides the description and leaves the current one out of the submitted data", async () => {
+      hiddenFields = { "physical-instance": ["description"] };
+      mockOnSubmitEdit.mockResolvedValue(undefined);
+      render(
+        <PhysicalInstanceDialog
+          visible
+          onHide={mockOnHide}
+          mode="edit"
+          initialData={{
+            label: "Existing Label",
+            description: "Ancienne description",
+            group: { id: "group-1", agency: "agency-1" },
+            studyUnit: { id: "study-1", agency: "agency-1" },
+          }}
+          onSubmitEdit={mockOnSubmitEdit}
+        />,
+      );
+
+      expect(screen.queryByLabelText("Description")).not.toBeInTheDocument();
+
+      await clickSaveOnceEnabled();
+
+      await waitFor(() => {
+        expect(mockOnSubmitEdit).toHaveBeenCalled();
+      });
+      expect(mockOnSubmitEdit.mock.calls[0][0]).not.toHaveProperty("description");
     });
   });
 
