@@ -214,6 +214,7 @@
       "copyXml": "Copier le XML",
       "downloadCode": "Télécharger",
       "date": {
+        "format": "Format de date",
         "selectType": "Sélectionnez un type de date",
         "type": "Type de date"
       },
