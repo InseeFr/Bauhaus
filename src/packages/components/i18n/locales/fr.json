@@ -83,5 +83,6 @@
   "btnDuplicate": "Dupliquer",
   "btnClose": "Fermer",
   "btnCompare": "Comparer",
-  "btnTree": "Voir l'arborescence"
+  "btnTree": "Voir l'arborescence",
+  "skipLink": "Aller au contenu principal"
 }

@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 
 import { ApplicationTitle } from "@components/application-title";
 import { BackToTop } from "@components/back-to-top";
+import { MAIN_CONTENT_ID, SkipLink } from "@components/skip-link";
 
 import { setAuthType } from "@sdk/build-api";
 import { GeneralApi } from "@sdk/general-api";
@@ -51,7 +52,7 @@ const renderApp = (page: ReactNode, initState: Partial<InitState>) => {
 
   setAuthType(authType);
 
-  document.querySelector("html")!.setAttribute("lang", getLang());
+  document.querySelector("html")!.setAttribute("lang", lg1 || getLang());
 
   const container = document.getElementById("root");
   const root = createRoot(container!);
@@ -66,9 +67,10 @@ const renderApp = (page: ReactNode, initState: Partial<InitState>) => {
           properties={properties as AppProperties}
           authType={authType}
         >
+          <SkipLink />
           <ApplicationTitle />
           <GlobalErrorToast />
-          <main>
+          <main id={MAIN_CONTENT_ID} tabIndex={-1}>
             {page}
             <BackToTop />
           </main>

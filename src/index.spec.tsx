@@ -20,4 +20,12 @@ describe("application startup", () => {
 
     expect(await screen.findByRole("heading", { name: /erreur|error/i })).toBeDefined();
   });
+
+  it("déclare la langue principale configurée côté back (lg1) sur la page", async () => {
+    await startAppWithInitResponse(
+      Response.json({ lg1: "fr", lg2: "en", authType: "NoAuthImpl", modules: [] }),
+    );
+
+    expect(document.documentElement.getAttribute("lang")).toBe("fr");
+  });
 });
