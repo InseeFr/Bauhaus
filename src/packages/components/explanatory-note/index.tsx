@@ -1,6 +1,6 @@
 import Editor from "@uiw/react-md-editor/nohighlight";
-import DOMPurify from "dompurify";
 
+import { sanitizeHtml } from "../../utils/sanitize-html";
 import { Note } from "../note";
 
 interface ExplanatoryNoteTypes {
@@ -31,7 +31,7 @@ export const ExplanatoryNote = ({ text, title, alone, md }: Readonly<Explanatory
       text={
         <div
           dangerouslySetInnerHTML={{
-            __html: DOMPurify.sanitize(newText),
+            __html: sanitizeHtml(newText),
           }}
         />
       }

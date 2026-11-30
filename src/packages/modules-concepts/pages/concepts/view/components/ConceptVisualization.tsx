@@ -102,14 +102,12 @@ export const ConceptVisualization = ({
         id="validation-concept-modal"
         isOpen={modalValid}
         title="Confirmation de la validation"
-        body={
-          getModalMessage([
-            {
-              prefLabelLg1: general.prefLabelLg1,
-              valid: general.valid ?? "",
-            },
-          ]) as unknown as Node
-        }
+        body={getModalMessage([
+          {
+            prefLabelLg1: general.prefLabelLg1,
+            valid: general.valid ?? "",
+          },
+        ])}
         modalButtons={modalButtons}
         closeCancel={handleCancelValidation}
       />

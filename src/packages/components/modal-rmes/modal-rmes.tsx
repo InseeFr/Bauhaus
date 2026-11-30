@@ -1,6 +1,6 @@
-import DOMPurify from "dompurify";
 import { ReactNode } from "react";
 
+import { sanitizeHtml } from "../../utils/sanitize-html";
 import { Dialog } from "../ui/dialog";
 import "./modal-rmes.css";
 
@@ -15,8 +15,8 @@ export interface ModalRmesTypes {
   id?: string;
   isOpen?: boolean;
   title?: string;
-  body?: Node;
-  footer?: Node;
+  body?: string;
+  footer?: string;
   closeCancel: VoidFunction;
   modalButtons: ModalButton[];
 }
@@ -59,7 +59,7 @@ export const ModalRmes = ({
               style={{ textAlign: "left", marginTop: "20px" }}
               className="red"
               dangerouslySetInnerHTML={{
-                __html: DOMPurify.sanitize(footer),
+                __html: sanitizeHtml(footer),
               }}
             />
           )}
@@ -69,7 +69,7 @@ export const ModalRmes = ({
       {body && (
         <div
           dangerouslySetInnerHTML={{
-            __html: DOMPurify.sanitize(body),
+            __html: sanitizeHtml(body),
           }}
         />
       )}

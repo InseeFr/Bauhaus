@@ -94,7 +94,7 @@ export const ConceptsToValidate = ({
         id="validation-concept-modal"
         isOpen={idWithValid.length > 0}
         title="Confirmation de la validation"
-        body={getModalMessage(idWithValid) as unknown as Node}
+        body={getModalMessage(idWithValid)}
         modalButtons={modalButtons}
         closeCancel={handleCancelValidation}
       />

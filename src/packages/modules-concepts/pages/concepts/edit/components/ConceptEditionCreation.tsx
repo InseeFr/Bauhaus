@@ -415,7 +415,7 @@ export const ConceptEditionCreation = (props: ConceptEditionCreationProps) => {
             id="versioning-modal"
             isOpen={showModal}
             title={t("concept.versioning.title")}
-            body={modalBody as unknown as Node}
+            body={modalBody}
             modalButtons={modalButtons}
             closeCancel={() => closeModal()}
           />

@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
@@ -14,6 +15,21 @@ describe("ExplanatoryNote", () => {
     const { container } = render(<ExplanatoryNote title="MD Title" text={"**bold**"} md />);
 
     expect(container.querySelector(".wmde-markdown strong")).toHaveTextContent("bold");
+  });
+
+  it("renders the HTML content without scripts nor event handlers", () => {
+    const { container } = render(
+      <ExplanatoryNote
+        title="HTML"
+        text={
+          '<p>Note <b>explicative</b></p><script>alert(1)</script><img src="x" onerror="alert(1)">'
+        }
+      />,
+    );
+
+    expect(container.querySelector("b")).toHaveTextContent("explicative");
+    expect(container.querySelector("script")).toBeNull();
+    expect(container.querySelector("img")).not.toHaveAttribute("onerror");
   });
 
   it("uses the full-width column when alone is true", () => {
