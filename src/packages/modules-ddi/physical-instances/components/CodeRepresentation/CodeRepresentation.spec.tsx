@@ -7,6 +7,7 @@ import type {
   CodeRepresentation as CodeRepresentationType,
   CodeList,
   Category,
+  Code,
 } from "../../types/api";
 import { envelope } from "../../types/ddi4Items.testing";
 import { CodeRepresentation } from "./CodeRepresentation";
@@ -288,8 +289,14 @@ const renderHarness = (
 vi.mock("@mantle-ui/react/inputtext", () => import("./primereact.testing"));
 
 vi.mock("@mantle-ui/react/button", () => ({
-  Button: ({ icon, label, onClick, disabled, tooltip }: any) => (
-    <button type="button" onClick={onClick} disabled={disabled} title={tooltip}>
+  Button: ({ icon, label, onClick, disabled, tooltip, "aria-label": ariaLabel }: any) => (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      title={tooltip}
+      aria-label={ariaLabel}
+    >
       {label || icon}
     </button>
   ),
@@ -1663,6 +1670,195 @@ describe("CodeRepresentation", () => {
         await screen.findByText("physicalInstance.view.code.csvImport.errors.notCsv"),
       ).toBeInTheDocument();
       expect(mockOnChange).not.toHaveBeenCalled();
+    });
+  });
+  describe("hierarchical code list", () => {
+    const category = (id: string, label: string): Category => ({
+      ...mockCategories[0],
+      URN: `urn:ddi:fr.insee:${id}:1`,
+      ID: id,
+      Label: fr(label),
+    });
+    const code = (id: string, value: string, categoryId: string, children?: Code[]): Code => ({
+      ...mockCodeList.Code![0],
+      URN: `urn:ddi:fr.insee:${id}:1`,
+      ID: id,
+      Value: { StringValue: value },
+      CategoryReference: { ...mockCodeList.Code![0].CategoryReference!, ID: categoryId },
+      ...(children ? { Code: children } : {}),
+    });
+    const hierarchicalCategories = [
+      category("cat-A", "Agriculture"),
+      category("cat-01", "Culture"),
+      category("cat-B", "Industrie"),
+    ];
+    const hierarchicalCodeList: CodeList = {
+      ...mockCodeList,
+      Code: [
+        code("code-A", "A", "cat-A", [code("code-01", "01", "cat-01")]),
+        code("code-B", "B", "cat-B"),
+      ],
+    };
+
+    const renderHierarchical = () =>
+      renderCodeRepresentation({
+        codeList: hierarchicalCodeList,
+        categories: hierarchicalCategories,
+      });
+
+    const rows = () => within(screen.getByTestId("data-table")).getAllByRole("row");
+    const rowOf = (value: string) => rows().find((row) => within(row).queryByDisplayValue(value))!;
+    const clickInRow = (value: string, label: string) =>
+      fireEvent.click(within(rowOf(value)).getByText(label));
+
+    const shape = (codes: Code[] | undefined): unknown[] =>
+      (codes ?? []).map((c) =>
+        c.Code?.length ? { [c.Value!.StringValue!]: shape(c.Code) } : c.Value?.StringValue,
+      );
+    const lastCodeList = () => lastChange()[1] as CodeList;
+    const waitForChange = (times = 1) =>
+      waitFor(() => expect(mockOnChange).toHaveBeenCalledTimes(times));
+
+    it("shows the sub-codes right under their parent", () => {
+      renderHierarchical();
+
+      expect(valueInputs().map((input) => input.value)).toEqual(["A", "01", "B"]);
+      expect(within(rowOf("01")).getByDisplayValue("Culture")).toBeInTheDocument();
+    });
+
+    it("hides and shows again the sub-codes of a collapsed code", () => {
+      renderHierarchical();
+
+      fireEvent.click(within(rowOf("A")).getByLabelText("physicalInstance.view.code.collapse"));
+      expect(valueInputs().map((input) => input.value)).toEqual(["A", "B"]);
+
+      fireEvent.click(within(rowOf("A")).getByLabelText("physicalInstance.view.code.expand"));
+      expect(valueInputs().map((input) => input.value)).toEqual(["A", "01", "B"]);
+    });
+
+    it("edits a sub-code in place, keeping the hierarchy", () => {
+      renderHierarchical();
+
+      editField(within(rowOf("01")).getByDisplayValue("01"), "02");
+
+      expect(shape(lastCodeList().Code)).toEqual([{ A: ["02"] }, "B"]);
+    });
+
+    it("deletes a code with its sub-codes and their categories", async () => {
+      renderHierarchical();
+
+      clickInRow("A", "Supprimer");
+      await waitForChange();
+
+      expect(shape(lastCodeList().Code)).toEqual(["B"]);
+      expect((lastChange()[2] as Category[]).map((cat) => cat.ID)).toEqual(["cat-B"]);
+      expect(valueInputs().map((input) => input.value)).toEqual(["B"]);
+    });
+
+    it("adds a sub-code with its own category under a code", async () => {
+      renderHierarchical();
+
+      clickInRow("B", "physicalInstance.view.code.addChildCode");
+      await waitForChange();
+
+      const [b] = lastCodeList().Code!.slice(1);
+      expect(b.Code).toHaveLength(1);
+      const categories = lastChange()[2] as Category[];
+      expect(categories.map((cat) => cat.ID)).toContain(b.Code![0].CategoryReference!.ID);
+      expect(valueInputs().map((input) => input.value)).toEqual(["A", "01", "B", ""]);
+    });
+
+    it("moves a code under its previous sibling, then back to its parent's level", async () => {
+      const changes = renderHarness({
+        representation: mockRepresentation,
+        codeList: hierarchicalCodeList,
+        categories: hierarchicalCategories,
+      });
+
+      clickInRow("B", "physicalInstance.view.code.indent");
+      await waitFor(() => expect(shape(changes.last[1]?.Code)).toEqual([{ A: ["01", "B"] }]));
+      expect(valueInputs().map((input) => input.value)).toEqual(["A", "01", "B"]);
+
+      clickInRow("B", "physicalInstance.view.code.outdent");
+      await waitFor(() => expect(shape(changes.last[1]?.Code)).toEqual([{ A: ["01"] }, "B"]));
+    });
+
+    it("moves a code up and down among its siblings only", async () => {
+      renderHierarchical();
+
+      expect(within(rowOf("01")).queryByText("Monter")).not.toBeInTheDocument();
+      expect(within(rowOf("01")).queryByText("Descendre")).not.toBeInTheDocument();
+
+      clickInRow("B", "Monter");
+      await waitForChange();
+
+      expect(shape(lastCodeList().Code)).toEqual(["B", { A: ["01"] }]);
+      expect(valueInputs().map((input) => input.value)).toEqual(["B", "A", "01"]);
+    });
+
+    it("imports a CSV file whose third column holds the parent code", async () => {
+      renderCodeRepresentation();
+
+      fireEvent.click(screen.getByText("Importer un CSV"));
+      fireEvent.change(screen.getByLabelText("Fichier CSV"), {
+        target: {
+          files: [
+            new File(["CODE,VALUE,PARENT\nA,Agriculture,\n01,Culture,A\nB,Industrie,"], "naf.csv"),
+          ],
+        },
+      });
+
+      await waitFor(() => expect(mockOnChange).toHaveBeenCalled());
+      expect(shape(lastCodeList().Code)).toEqual([{ A: ["01"] }, "B"]);
+      expect(valueInputs().map((input) => input.value)).toEqual(["A", "01", "B"]);
+    });
+
+    it("rejects a CSV file whose parent codes are unknown or loop", async () => {
+      renderCodeRepresentation();
+
+      fireEvent.click(screen.getByText("Importer un CSV"));
+      fireEvent.change(screen.getByLabelText("Fichier CSV"), {
+        target: {
+          files: [new File(["CODE,VALUE,PARENT\nA,Agriculture,Z\nB,Industrie,B"], "naf.csv")],
+        },
+      });
+
+      expect(
+        await screen.findByText(
+          'physicalInstance.view.code.csvImport.errors.unknownParent|{"parent":"Z"}',
+        ),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText('physicalInstance.view.code.csvImport.errors.parentCycle|{"code":"B"}'),
+      ).toBeInTheDocument();
+      expect(mockOnChange).not.toHaveBeenCalled();
+    });
+
+    it("shows the sub-codes of a mutualized list read-only", () => {
+      mockAllCodeLists([{ id: "mut-1", label: "Liste mutualisée", mutualized: true }]);
+      const mutualizedCodes = {
+        agencyId: "fr.insee",
+        id: "mut-1",
+        version: "1",
+        label: "Liste mutualisée",
+        codes: [
+          {
+            id: "code-A",
+            value: "A",
+            label: "Agriculture",
+            codes: [{ id: "code-01", value: "01", label: "Culture" }],
+          },
+        ],
+      };
+      mockUseMutualizedCodeListCodes.mockImplementation((agency: string, id: string) => ({
+        data: agency === "fr.insee" && id === "mut-1" ? mutualizedCodes : undefined,
+        isLoading: false,
+      }));
+      renderWithoutCodeList();
+
+      reuseCodeList("mut-1");
+
+      expect(valueInputs().map((input) => input.value)).toEqual(["A", "01"]);
     });
   });
 });

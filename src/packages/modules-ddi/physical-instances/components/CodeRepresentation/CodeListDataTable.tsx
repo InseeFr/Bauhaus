@@ -15,6 +15,9 @@ export interface CodeTableRow {
   label: string;
   categoryId: string;
   isNew?: boolean;
+  depth?: number;
+  parentId?: string;
+  hasChildren?: boolean;
 }
 
 interface CodeListDataTableProps {
@@ -44,6 +47,9 @@ interface CodeListDataTableProps {
   onDeleteCode: (codeId: string) => void;
   onAddCode: (value: string, label: string) => void;
   onMoveCode?: (codeId: string, direction: "up" | "down") => void;
+  onAddChildCode?: (parentId: string) => void;
+  onIndentCode?: (codeId: string) => void;
+  onOutdentCode?: (codeId: string) => void;
   /** Ouvre les usages de la catégorie du code ; l'entrée de menu est masquée sans ce handler. */
   onShowCategoryUsage?: (rowData: CodeTableRow) => void;
   readOnly?: boolean;
@@ -67,6 +73,21 @@ const scrollHeightFor = (rowCount: number) => {
   return `${Math.min(rowsHeight, Math.floor(window.innerHeight * 0.6))}px`;
 };
 
+const visibleRows = (codes: CodeTableRow[], collapsedIds: ReadonlySet<string>) => {
+  if (collapsedIds.size === 0) return codes;
+  const hidden = new Set<string>();
+  return codes.filter((row) => {
+    if (
+      row.parentId !== undefined &&
+      (hidden.has(row.parentId) || collapsedIds.has(row.parentId))
+    ) {
+      hidden.add(row.id);
+      return false;
+    }
+    return true;
+  });
+};
+
 export const CodeListDataTable = ({
   codeListId,
   codeListLabel,
@@ -78,12 +99,16 @@ export const CodeListDataTable = ({
   onDeleteCode,
   onAddCode,
   onMoveCode,
+  onAddChildCode,
+  onIndentCode,
+  onOutdentCode,
   onShowCategoryUsage,
   readOnly = false,
 }: Readonly<CodeListDataTableProps>) => {
   const { t } = useTranslation();
   // Grise les champs d'une liste réutilisée (mutualisée) pour signaler qu'ils ne sont pas éditables.
   const readOnlyClassName = readOnly ? "code-list-readonly-input" : "";
+  const hasHierarchy = codes.some((code) => code.hasChildren);
   const overlayRefs = useRef<Map<string, OverlayPanel | null>>(new Map());
   const inputRefs = useRef<Map<string, HTMLInputElement | null>>(new Map());
   const tableRef = useRef<DataTable<CodeTableRow[]>>(null);
@@ -93,7 +118,15 @@ export const CodeListDataTable = ({
   const pendingFocusId = useRef<string | null>(null);
   const [shouldFocusNewCode, setShouldFocusNewCode] = useState(false);
   const previousCodesLength = useRef(codes.length);
-  const scrollHeight = scrollHeightFor(codes.length);
+  const [collapsedIds, setCollapsedIds] = useState<ReadonlySet<string>>(new Set());
+  const visibleCodes = visibleRows(codes, collapsedIds);
+  const scrollHeight = scrollHeightFor(visibleCodes.length);
+  const toggleCollapsed = (id: string) =>
+    setCollapsedIds((current) => {
+      const next = new Set(current);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
 
   useEffect(() => {
     if (shouldFocusNewCode && codes.length > previousCodesLength.current) {
@@ -248,18 +281,37 @@ export const CodeListDataTable = ({
   });
 
   const valueEditor = (rowData: CodeTableRow) => (
-    <InputText
-      {...editorProps(rowData, "value")}
-      ref={(el) => {
-        if (el) {
-          inputRefs.current.set(rowData.id, el);
-          if (pendingFocusId.current === rowData.id) {
-            pendingFocusId.current = null;
-            el.focus();
+    <div className="code-list-tree-cell" style={{ paddingLeft: `${(rowData.depth ?? 0) * 20}px` }}>
+      {rowData.hasChildren ? (
+        <Button
+          type="button"
+          icon={collapsedIds.has(rowData.id) ? "pi pi-chevron-right" : "pi pi-chevron-down"}
+          rounded
+          text
+          onClick={() => toggleCollapsed(rowData.id)}
+          aria-expanded={!collapsedIds.has(rowData.id)}
+          aria-label={t(
+            collapsedIds.has(rowData.id)
+              ? "physicalInstance.view.code.expand"
+              : "physicalInstance.view.code.collapse",
+          )}
+        />
+      ) : (
+        hasHierarchy && <span className="code-list-tree-spacer" />
+      )}
+      <InputText
+        {...editorProps(rowData, "value")}
+        ref={(el) => {
+          if (el) {
+            inputRefs.current.set(rowData.id, el);
+            if (pendingFocusId.current === rowData.id) {
+              pendingFocusId.current = null;
+              el.focus();
+            }
           }
-        }
-      }}
-    />
+        }}
+      />
+    </div>
   );
 
   const labelEditor = (rowData: CodeTableRow) => <InputText {...editorProps(rowData, "label")} />;
@@ -283,9 +335,14 @@ export const CodeListDataTable = ({
     };
 
     // Always recalculate index from current codes array
-    const currentIndex = codes.findIndex((c) => c.id === rowData.id);
+    const siblings = codes.filter((c) => c.parentId === rowData.parentId);
+    const currentIndex = siblings.findIndex((c) => c.id === rowData.id);
     const canMoveUp = onMoveCode && currentIndex > 0;
-    const canMoveDown = onMoveCode && currentIndex < codes.length - 1;
+    const canMoveDown = onMoveCode && currentIndex < siblings.length - 1;
+    const runAndClose = (action: () => void) => () => {
+      action();
+      overlayRefs.current.get(rowData.id)?.hide();
+    };
 
     return (
       <div className="flex gap-2">
@@ -313,6 +370,33 @@ export const CodeListDataTable = ({
                   onMoveCode(rowData.id, "down");
                   overlayRefs.current.get(rowData.id)?.hide();
                 }}
+              />
+            )}
+            {onAddChildCode && (
+              <Button
+                type="button"
+                label={t("physicalInstance.view.code.addChildCode")}
+                icon="pi pi-plus"
+                text
+                onClick={runAndClose(() => onAddChildCode(rowData.id))}
+              />
+            )}
+            {onIndentCode && currentIndex > 0 && (
+              <Button
+                type="button"
+                label={t("physicalInstance.view.code.indent")}
+                icon="pi pi-angle-double-right"
+                text
+                onClick={runAndClose(() => onIndentCode(rowData.id))}
+              />
+            )}
+            {onOutdentCode && rowData.parentId !== undefined && (
+              <Button
+                type="button"
+                label={t("physicalInstance.view.code.outdent")}
+                icon="pi pi-angle-double-left"
+                text
+                onClick={runAndClose(() => onOutdentCode(rowData.id))}
               />
             )}
             {onShowCategoryUsage && (
@@ -370,7 +454,7 @@ export const CodeListDataTable = ({
       </div>
       <DataTable
         ref={tableRef}
-        value={codes}
+        value={visibleCodes}
         className="code-list-table"
         header={
           codes.length > 0 && (

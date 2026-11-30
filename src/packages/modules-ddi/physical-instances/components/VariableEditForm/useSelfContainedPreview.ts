@@ -18,6 +18,7 @@ import {
   createDefaultRepresentation,
   createLabel,
 } from "../CodeRepresentation/CodeRepresentation.utils";
+import { allCodes } from "../CodeRepresentation/codeTree";
 
 /**
  * Item MMVR reconstruit depuis la vue partielle du groupe, pour une MMVR seulement réutilisée :
@@ -53,7 +54,7 @@ const codeListItems = (
   const codeList = itemsOfType(content, "CodeList").find((cl) => cl.ID === codeListId);
   if (!codeList) return [];
 
-  const categoryIds = new Set((codeList.Code ?? []).map((code) => code.CategoryReference?.ID));
+  const categoryIds = new Set(allCodes(codeList.Code).map((code) => code.CategoryReference?.ID));
   const categories = itemsOfType(content, "Category").filter((cat: Category) =>
     categoryIds.has(cat.ID),
   );
@@ -77,7 +78,7 @@ const withoutCodeList = (
   if (!removed) return envelope;
 
   const categoryIdsOf = (codeList: CodeList) =>
-    (codeList.Code ?? []).map((code) => code.CategoryReference?.ID);
+    allCodes(codeList.Code).map((code) => code.CategoryReference?.ID);
   const stillReferenced = new Set(codeLists.filter((cl) => cl !== removed).flatMap(categoryIdsOf));
   const orphaned = new Set(categoryIdsOf(removed).filter((id) => !stillReferenced.has(id)));
 

@@ -4,11 +4,14 @@ export const MAX_CSV_IMPORT_ROWS = 5000;
 export interface CsvCodeRow {
   code: string;
   value: string;
+  parent?: string;
 }
 
 export type CsvImportError =
   | { line: number; kind: "emptyCode" | "emptyValue" | "invalidColumnCount" | "unclosedQuote" }
   | { line: number; kind: "duplicateCode"; code: string }
+  | { line: number; kind: "unknownParent"; parent: string }
+  | { line: number; kind: "parentCycle"; code: string }
   | { kind: "noData" }
   | { kind: "tooManyRows"; max: number };
 
@@ -115,6 +118,30 @@ const rowErrors = (
   return errors;
 };
 
+const hierarchyErrors = (rows: CsvCodeRow[], lines: number[]): CsvImportError[] => {
+  const parentOf = new Map(
+    rows.map((row) => [row.code.toLowerCase(), row.parent?.toLowerCase()] as const),
+  );
+  const inCycle = (code: string) => {
+    const visited = new Set<string>();
+    let current: string | undefined = code;
+    while (current !== undefined && parentOf.has(current)) {
+      if (visited.has(current)) return current === code;
+      visited.add(current);
+      current = parentOf.get(current);
+    }
+    return false;
+  };
+  return rows.flatMap((row, index): CsvImportError[] => {
+    if (!row.parent) return [];
+    const line = lines[index];
+    if (!parentOf.has(row.parent.toLowerCase())) {
+      return [{ line, kind: "unknownParent", parent: row.parent }];
+    }
+    return inCycle(row.code.toLowerCase()) ? [{ line, kind: "parentCycle", code: row.code }] : [];
+  });
+};
+
 /**
  * Lit un fichier CSV de deux colonnes (code, valeur de la catégorie). La première ligne est
  * toujours considérée comme un en-tête. Le fichier est validé en entier : l'appelant ne doit rien
@@ -122,7 +149,8 @@ const rowErrors = (
  */
 export const parseCodeListCsv = (text: string): CsvImportResult => {
   const normalized = text.replace(/^﻿/, "").replace(/\r\n?/g, "\n");
-  const [, ...dataRecords] = tokenize(normalized, detectSeparator(normalized));
+  const [header, ...dataRecords] = tokenize(normalized, detectSeparator(normalized));
+  const columnCount = header?.fields.length === 3 ? 3 : 2;
 
   if (dataRecords.length === 0) {
     return { rows: [], errors: [{ kind: "noData" }] };
@@ -132,6 +160,7 @@ export const parseCodeListCsv = (text: string): CsvImportResult => {
   }
 
   const rows: CsvCodeRow[] = [];
+  const rowLines: number[] = [];
   const errors: CsvImportError[] = [];
   const seenCodes = new Set<string>();
 
@@ -140,15 +169,17 @@ export const parseCodeListCsv = (text: string): CsvImportResult => {
       errors.push({ line, kind: "unclosedQuote" });
       continue;
     }
-    if (fields.length !== 2) {
+    if (fields.length !== columnCount) {
       errors.push({ line, kind: "invalidColumnCount" });
       continue;
     }
-    const [code, value] = fields.map((f) => f.trim());
-    const row = { code, value };
+    const [code, value, parent] = fields.map((f) => f.trim());
+    const row: CsvCodeRow = parent ? { code, value, parent } : { code, value };
     errors.push(...rowErrors(line, row, seenCodes));
     rows.push(row);
+    rowLines.push(line);
   }
+  errors.push(...hierarchyErrors(rows, rowLines));
 
   return { rows, errors };
 };

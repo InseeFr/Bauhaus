@@ -34,6 +34,7 @@ import { useUpdatePhysicalInstance } from "../../../hooks/useUpdatePhysicalInsta
 import { useValidateDdi4 } from "../../../hooks/useValidateDdi4";
 import { errorToastTiming } from "../../../utils/error-toast";
 import { pickLang, singletonEntries } from "../../../utils/multilingual";
+import { withoutEmptyCodes } from "../../components/CodeRepresentation/CodeRepresentation.utils";
 import { DdiDevTools } from "../../components/DdiDevTools/DdiDevTools";
 import { DdiToast } from "../../components/DdiToast/DdiToast";
 import { GlobalActionsCard } from "../../components/GlobalActionsCard/GlobalActionsCard";
@@ -48,7 +49,6 @@ import type {
   VariableTableData,
   Variable,
   CodeList,
-  Code,
   Category,
   LogicalRecord,
 } from "../../types/api";
@@ -740,38 +740,16 @@ export const Component = () => {
             // Ajouter la CodeList et les Categories si elles existent
             if (localVar.codeList) {
               // Filtrer les codes vides (sans valeur ET sans label)
-              const filteredCodeList = {
-                ...localVar.codeList,
-                Code: (localVar.codeList.Code || []).filter((code: Code) => {
-                  const category = localVar.categories?.find(
-                    (cat) => cat.ID === code.CategoryReference?.ID,
-                  );
-                  const label = pickLang(category?.Label, lang) ?? "";
-                  const value = code.Value?.StringValue ?? "";
-                  return value.trim() !== "" || label.trim() !== "";
-                }),
-              };
-              codeListMap.set(filteredCodeList.ID, filteredCodeList);
-            }
-            if (localVar.categories) {
-              // Ne garder que les catégories liées aux codes valides
-              const validCategoryIds = new Set(
-                (localVar.codeList?.Code || [])
-                  .filter((code: Code) => {
-                    const category = localVar.categories?.find(
-                      (cat) => cat.ID === code.CategoryReference?.ID,
-                    );
-                    const label = pickLang(category?.Label, lang) ?? "";
-                    const value = code.Value?.StringValue ?? "";
-                    return value.trim() !== "" || label.trim() !== "";
-                  })
-                  .map((code: Code) => code.CategoryReference?.ID),
+              const { codeList: filteredCodeList, categories: validCategories } = withoutEmptyCodes(
+                localVar.codeList,
+                localVar.categories ?? [],
+                lang,
               );
-              localVar.categories
-                .filter((cat) => validCategoryIds.has(cat.ID))
-                .forEach((cat) => {
-                  categoryMap.set(cat.ID, cat);
-                });
+              codeListMap.set(filteredCodeList.ID, filteredCodeList);
+              // Ne garder que les catégories liées aux codes valides
+              validCategories.forEach((cat) => {
+                categoryMap.set(cat.ID, cat);
+              });
             }
 
             // S'assurer que la CodeListReference pointe vers le bon ID. Elle est optionnelle au

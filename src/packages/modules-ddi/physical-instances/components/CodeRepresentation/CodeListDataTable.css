@@ -21,3 +21,14 @@
 .code-list-table {
   margin-top: 12px;
 }
+
+.code-list-tree-cell {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.code-list-tree-spacer {
+  flex: 0 0 auto;
+  width: 32px;
+}

@@ -17,6 +17,7 @@ import {
   isCategorySharedWithOtherLists,
   isCodeListSharedWithOthers,
 } from "./CodeRepresentation.utils";
+import { mapCodes } from "./codeTree";
 import type { OverrideDialogCase } from "./overrideDialogTexts";
 
 /**
@@ -170,7 +171,7 @@ export const useSharedEditGuard = ({
       );
       const codeList: CodeList = {
         ...editedCodeList,
-        Code: editedCodeList.Code?.map((code) =>
+        Code: mapCodes(editedCodeList.Code, (code) =>
           code.CategoryReference?.ID === row.categoryId
             ? {
                 ...code,

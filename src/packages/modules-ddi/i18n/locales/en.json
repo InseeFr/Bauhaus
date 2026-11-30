@@ -84,7 +84,7 @@
           "dropzone": "Drag and drop a CSV file here, or",
           "chooseFile": "Choose a file",
           "fileInput": "CSV file",
-          "help": "Two columns: the code, then its category label. The first line is a header and is always ignored. Separator \",\" or \";\", UTF-8 encoding, {{max, number}} lines at most. The import creates a new list for the variable.",
+          "help": "Two or three columns: the code, its category label, then, for a hierarchical list, the code of its parent (empty for a top-level code). The first line is a header and is always ignored; its number of columns sets that of the following lines. Separator \",\" or \";\", UTF-8 encoding, {{max, number}} lines at most. The import creates a new list for the variable.",
           "rejected_one": "Import rejected, no code was created: fix the error below and import the file again.",
           "rejected_other": "Import rejected, no code was created: fix the {{count}} errors below and import the file again.",
           "errorsCaption": "CSV file errors",
@@ -95,12 +95,14 @@
           "errors": {
             "emptyCode": "Code is empty",
             "emptyValue": "Value is empty",
-            "invalidColumnCount": "Invalid number of columns (2 expected)",
+            "invalidColumnCount": "Number of columns differs from the header",
             "unclosedQuote": "Quote opened but never closed",
             "duplicateCode": "Code {{code}} is duplicated",
             "noData": "The file contains no data line",
             "tooManyRows": "The file exceeds the limit of {{max, number}} data lines",
-            "notCsv": "Only .csv files are supported"
+            "notCsv": "Only .csv files are supported",
+            "unknownParent": "Parent code {{parent}} does not exist in the file",
+            "parentCycle": "Code {{code}} is its own ancestor"
           }
         },
         "deleteCode": "Delete",
@@ -181,7 +183,12 @@
         "sharedNotice": {
           "message_one": "Code list shared with 1 other variable",
           "message_other": "Code list shared with {{count}} other variables"
-        }
+        },
+        "addChildCode": "Add a sub-code",
+        "indent": "Move under the previous code",
+        "outdent": "Move up one level",
+        "expand": "Expand",
+        "collapse": "Collapse"
       },
       "sentinel": {
         "title": "Sentinel values",

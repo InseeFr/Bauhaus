@@ -158,7 +158,14 @@ export interface MutualizedCodeListCodes {
   id: string;
   version: string;
   label: string;
-  codes: { id: string; value: string; label: string }[];
+  codes: MutualizedCodeListEntry[];
+}
+
+export interface MutualizedCodeListEntry {
+  id: string;
+  value: string;
+  label: string;
+  codes?: MutualizedCodeListEntry[];
 }
 
 // UI-only row model used by the variables table; not a DDI type.

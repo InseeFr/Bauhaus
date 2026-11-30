@@ -55,6 +55,37 @@ describe("loadCodeListForVariable", () => {
     expect(catIds).toEqual(["cat-1", "cat-2"]);
   });
 
+  it("keeps the categories of the sub-codes of a hierarchical list", async () => {
+    vi.mocked(DDIApi.getMutualizedCodeList).mockResolvedValue(
+      envelope({
+        CodeList: [
+          {
+            $type: "CodeList",
+            Agency: "fr.insee",
+            ID: "cl-1",
+            Code: [
+              {
+                ID: "c-A",
+                CategoryReference: { ID: "cat-A" },
+                Code: [{ ID: "c-01", CategoryReference: { ID: "cat-01" } }],
+              },
+            ],
+          },
+        ],
+        Category: [
+          { $type: "Category", ID: "cat-A" },
+          { $type: "Category", ID: "cat-01" },
+        ],
+      } as any) as any,
+    );
+
+    const result = await loadCodeListForVariable(newQueryClient(), {
+      CodeListReference: { Agency: "fr.insee", ID: "cl-1", Version: "1" },
+    } as any);
+
+    expect((result.categories ?? []).map((c) => c.ID).sort()).toEqual(["cat-01", "cat-A"]);
+  });
+
   it("returns an empty result and does not call the API when the reference lacks Agency or ID", async () => {
     const result = await loadCodeListForVariable(newQueryClient(), {
       CodeListReference: {},
