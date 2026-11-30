@@ -6,7 +6,6 @@
     // ESNext.Disposable est requis par le mot-clé `using` (Symbol.dispose) employé dans
     // les specs ; le reste des APIs reste borné à ES2022 pour coller au baseline ci-dessus.
     "lib": ["ES2022", "ESNext.Disposable", "DOM", "DOM.Iterable"],
-    "allowJs": true,
     "skipLibCheck": true,
     "esModuleInterop": true,
     "allowSyntheticDefaultImports": true,
