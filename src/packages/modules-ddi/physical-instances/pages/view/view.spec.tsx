@@ -45,13 +45,14 @@ vi.mock("../../../../application/visible-modules", () => ({
   useVisibleModules: () => [],
 }));
 
-let colecticaLangs = ["fr-FR"];
+const appProperties = vi.hoisted(() => ({
+  defaultAgencyId: "fr.insee",
+  colecticaLangs: undefined as string[] | undefined,
+}));
+
 vi.mock("../../../../application/app-context", () => ({
   useAppContext: () => ({
-    properties: {
-      defaultAgencyId: "fr.insee",
-      colecticaLangs,
-    },
+    properties: appProperties,
   }),
 }));
 
@@ -539,6 +540,7 @@ describe("View Component", () => {
   const renderView = () => render(<Component />, { wrapper });
 
   beforeEach(() => {
+    appProperties.colecticaLangs = undefined;
     queryClient = new QueryClient({
       defaultOptions: {
         queries: {
@@ -547,7 +549,6 @@ describe("View Component", () => {
       },
     });
     vi.clearAllMocks();
-    colecticaLangs = ["fr-FR"];
     mockConvertToDDI3.mockResolvedValue("<ddi3-xml-content></ddi3-xml-content>");
 
     // Reset blocker state
@@ -1304,6 +1305,23 @@ describe("View Component", () => {
           expect.objectContaining({ VariableName: fr("NewVariable") }),
         ]),
       );
+    });
+
+    it("should save new variables in the configured Colectica language", async () => {
+      appProperties.colecticaLangs = ["en-GB"];
+      const mutateAsyncMock = mockPublish();
+
+      renderView();
+
+      createTestVariable("NewVariable", "New Variable Label");
+      const savedData = await saveAll(mutateAsyncMock);
+
+      expect(itemsOfType(savedData, "Variable")).toEqual([
+        expect.objectContaining({
+          VariableName: [{ "@language": "en-GB", "@value": "NewVariable" }],
+          Label: [{ "@language": "en-GB", "@value": "New Variable Label" }],
+        }),
+      ]);
     });
 
     it("should clear local variables after successful save", async () => {
@@ -2136,7 +2154,7 @@ describe("View Component", () => {
     });
 
     it("should label the reusable variables in the default Colectica language", () => {
-      colecticaLangs = ["en-GB"];
+      appProperties.colecticaLangs = ["en-GB"];
       renderView();
 
       fireEvent.click(screen.getByLabelText("physicalInstance.view.reuseVariable.open"));
@@ -2145,7 +2163,7 @@ describe("View Component", () => {
     });
 
     it("should save an edited variable in the default Colectica language", async () => {
-      colecticaLangs = ["en-GB"];
+      appProperties.colecticaLangs = ["en-GB"];
       const mutateAsync = mockPublish();
       renderView();
 

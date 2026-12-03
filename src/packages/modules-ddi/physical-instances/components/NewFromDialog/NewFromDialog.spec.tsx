@@ -32,9 +32,9 @@ vi.mock("../../../hooks/useRollover");
 vi.mock("../../../hooks/useGroupDetails");
 vi.mock("../../../hooks/useStudyUnitVariables");
 
-let defaultLocale = "fr-FR";
-vi.mock("../../../hooks/useDefaultLocale", () => ({
-  useDefaultLocale: () => defaultLocale,
+const appProperties = vi.hoisted(() => ({ colecticaLangs: undefined as string[] | undefined }));
+vi.mock("../../../../application/app-context", () => ({
+  useAppContext: () => ({ properties: appProperties }),
 }));
 
 const mockNavigate = vi.fn();
@@ -133,7 +133,7 @@ const derived = (id: string, name: string, basedOnId: string) => ({
 
 beforeEach(() => {
   vi.clearAllMocks();
-  defaultLocale = "fr-FR";
+  appProperties.colecticaLangs = undefined;
   vi.mocked(usePhysicalInstancesSearch).mockReturnValue({ data: rows, isLoading: false } as any);
   vi.mocked(usePhysicalInstanceParents).mockReturnValue({
     data: {
@@ -446,7 +446,32 @@ describe("NewFromDialog", () => {
     });
 
     it("libelle les opérations de la série dans la langue Colectica par défaut", async () => {
-      defaultLocale = "en-GB";
+      appProperties.colecticaLangs = ["en-GB"];
+      vi.mocked(useGroupDetails).mockReturnValue({
+        data: {
+          items: [
+            { $type: "Group", Agency: "fr.insee", ID: "g-1", StudyUnitReference: [] },
+            {
+              ...studyUnit("su-2026", "Recensement 2026"),
+              Citation: {
+                Title: [
+                  { "@language": "fr-FR", "@value": "Recensement 2026" },
+                  { "@language": "en-GB", "@value": "Census 2026" },
+                ],
+              },
+            },
+          ],
+        },
+        isLoading: false,
+      } as any);
+      await goToRolloverForm();
+
+      const select = screen.getByLabelText("physicalInstance.creation.studyUnit");
+      expect(within(select).getByRole("option", { name: "Census 2026" })).toBeInTheDocument();
+    });
+
+    it("libelle les opérations dans la première langue Colectica configurée qui est renseignée", async () => {
+      appProperties.colecticaLangs = ["de-DE", "en-GB"];
       vi.mocked(useGroupDetails).mockReturnValue({
         data: {
           items: [
