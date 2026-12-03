@@ -77,6 +77,8 @@
         "addCode": "Add a code",
         "addCodeTooltip": "Add this code",
         "codeListLabel": "Code list label",
+        "levelName": "Level {{number}} name",
+        "levels": "List levels",
         "codes": "Codes",
         "createNewList": "Create new list",
         "csvImport": {

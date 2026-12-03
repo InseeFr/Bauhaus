@@ -1,4 +1,4 @@
-import type { Code, MutualizedCodeListEntry } from "../../types/api";
+import type { Code, CodeList, MutualizedCodeListEntry } from "../../types/api";
 import type { CodeTableRow } from "./CodeListDataTable";
 
 export interface FlatCode {
@@ -134,3 +134,48 @@ export const mutualizedCodeRows = (
     },
     ...mutualizedCodeRows(entry.codes ?? [], depth + 1, entry.id),
   ]);
+
+type Level = NonNullable<CodeList["Level"]>[number];
+
+const FIRST_LEVEL = 1;
+
+const withoutLevelNumber = ({ LevelNumber: _removed, ...rest }: Code): Code => rest as Code;
+
+export const levelCount = (codes: Code[] | undefined): number =>
+  Math.max(0, ...flattenCodes(codes).map(({ depth }) => depth + 1));
+
+export const withLevels = (codeList: CodeList): CodeList => {
+  const { Level: _previous, ...rest } = codeList;
+  const depthCount = levelCount(codeList.Code);
+  if (depthCount < 2) {
+    return codeList.Code ? { ...rest, Code: mapCodes(codeList.Code, withoutLevelNumber) } : rest;
+  }
+  const numberCodes = (codes: Code[], levelNumber: number): Code[] =>
+    codes.map((code) => ({
+      ...code,
+      LevelNumber: levelNumber,
+      ...(code.Code ? { Code: numberCodes(code.Code, levelNumber + 1) } : {}),
+    }));
+  const levels: Level[] = Array.from({ length: depthCount }, (_, depth) => {
+    const levelNumber = FIRST_LEVEL + depth;
+    const levelName = codeList.Level?.find((l) => l.LevelNumber === levelNumber)?.LevelName;
+    return {
+      LevelNumber: levelNumber,
+      ...(levelName ? { LevelName: levelName } : {}),
+      CategoryRelationship: "Nominal",
+    };
+  });
+  return { ...rest, Level: levels, Code: numberCodes(codeList.Code ?? [], FIRST_LEVEL) };
+};
+
+export const withLevelName = (
+  codeList: CodeList,
+  levelNumber: number,
+  levelName: Level["LevelName"],
+): CodeList => {
+  const others = (codeList.Level ?? []).filter((level) => level.LevelNumber !== levelNumber);
+  const named: Level[] = levelName?.length
+    ? [{ LevelNumber: levelNumber, LevelName: levelName, CategoryRelationship: "Nominal" }]
+    : [];
+  return withLevels({ ...codeList, Level: [...others, ...named] });
+};

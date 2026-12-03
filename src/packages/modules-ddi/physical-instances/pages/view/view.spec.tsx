@@ -7,6 +7,7 @@ import { DDIApi } from "@sdk/ddi-api";
 
 import { appI18n } from "../../../../i18n";
 import { sdkRejection } from "../../../../tests/sdk-rejection.testing";
+import { withScreenLayout } from "../../components/CodeRepresentation/virtualScrollerLayout.testing";
 import { itemsOfType } from "../../types/ddi4Items";
 import { envelope } from "../../types/ddi4Items.testing";
 import { Component } from "./view";
@@ -1478,6 +1479,35 @@ describe("View Component", () => {
         // CodeList and Category should be arrays (not null)
         expect(Array.isArray(itemsOfType(savedData, "CodeList"))).toBe(true);
         expect(Array.isArray(itemsOfType(savedData, "Category"))).toBe(true);
+      });
+
+      it("should number the levels of a hierarchical code list on save (#1595)", async () => {
+        using _layout = withScreenLayout();
+        using _catalogSpy = vi.spyOn(DDIApi, "getMutualizedCodeLists").mockResolvedValue([]);
+        renderView();
+
+        fillNewVariable("CodeVar", "Code Variable", "code");
+        fireEvent.click(await screen.findByText("physicalInstance.view.code.createNewList"));
+        fireEvent.change(await screen.findByLabelText("physicalInstance.view.code.value"), {
+          target: { value: "A" },
+        });
+        fireEvent.click(screen.getByLabelText("physicalInstance.view.code.actionsMenu"));
+        fireEvent.click(await screen.findByText("physicalInstance.view.code.addChildCode"));
+        await waitFor(() =>
+          expect(screen.getAllByLabelText("physicalInstance.view.code.value")).toHaveLength(2),
+        );
+        const childValue = screen.getAllByLabelText("physicalInstance.view.code.value")[1];
+        fireEvent.change(childValue, { target: { value: "A1" } });
+        leaveField(childValue);
+        const savedData = await saveAll(mutateAsyncMock);
+
+        const codeList = itemsOfType(savedData, "CodeList")[0];
+        expect(codeList.Level).toEqual([
+          { LevelNumber: 1, CategoryRelationship: "Nominal" },
+          { LevelNumber: 2, CategoryRelationship: "Nominal" },
+        ]);
+        expect(codeList.Code[0].LevelNumber).toBe(1);
+        expect(codeList.Code[0].Code[0].LevelNumber).toBe(2);
       });
 
       it("should ensure CodeListReference ID matches CodeList ID", async () => {

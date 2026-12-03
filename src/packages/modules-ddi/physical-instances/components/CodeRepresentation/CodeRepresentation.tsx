@@ -25,6 +25,7 @@ import { CategoryUsageDialog } from "./CategoryUsageDialog";
 import type { CsvCodeRow } from "./codeListCsv";
 import { CodeListCsvImport } from "./CodeListCsvImport";
 import { CodeListDataTable, CodeTableRow } from "./CodeListDataTable";
+import { CodeListLevelNames, type LevelNameRow } from "./CodeListLevelNames";
 import { CodeListUsersPanel } from "./CodeListUsersPanel";
 import { codeRepresentationReducer, initialState } from "./CodeRepresentation.reducer";
 import {
@@ -42,11 +43,13 @@ import {
   allCodes,
   codeRows,
   indentCode,
+  levelCount,
   mapCodes,
   moveCode,
   mutualizedCodeRows,
   outdentCode,
   removeCode,
+  withLevelName,
 } from "./codeTree";
 import { OverrideDialog } from "./OverrideDialog";
 import { ReuseCodeListSelect } from "./ReuseCodeListSelect";
@@ -383,6 +386,32 @@ export const CodeRepresentation = ({
         undo: () => applyCodeListLabel(previousValue)(onChange),
       }),
     [withOverrideGuard, applyCodeListLabel, onChange],
+  );
+
+  const levelNameRows: LevelNameRow[] = Array.from(
+    { length: levelCount(codeList?.Code) },
+    (_, depth) => ({
+      levelNumber: depth + 1,
+      name:
+        getLocalizedText(
+          codeList?.Level?.find((level) => level.LevelNumber === depth + 1)?.LevelName,
+          defaultLocale,
+        ) ?? "",
+    }),
+  );
+
+  const handleLevelNameCommit = useCallback(
+    (levelNumber: number, name: string) => {
+      if (!codeList) return;
+      void withOverrideGuard((commit) =>
+        commit(
+          representation,
+          withLevelName(codeList, levelNumber, name ? createLabel(name, defaultLocale) : undefined),
+          categories,
+        ),
+      );
+    },
+    [codeList, representation, categories, defaultLocale, withOverrideGuard],
   );
 
   const handleDeleteCode = useCallback(
@@ -805,6 +834,14 @@ export const CodeRepresentation = ({
       {showDataTable && !isLoadingCodes && !readOnly && (
         <SharedCodeListNotice
           otherVariableNames={otherVariableNames(codeListUsages, currentVariableId)}
+        />
+      )}
+      {showDataTable && !isLoadingCodes && levelNameRows.length > 1 && (
+        <CodeListLevelNames
+          key={referencedCodeListId}
+          levels={levelNameRows}
+          onCommit={handleLevelNameCommit}
+          readOnly={readOnly}
         />
       )}
       {showDataTable && !isLoadingCodes && (

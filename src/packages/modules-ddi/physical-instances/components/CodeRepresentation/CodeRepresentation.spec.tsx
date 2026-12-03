@@ -1672,6 +1672,12 @@ describe("CodeRepresentation", () => {
       expect(mockOnChange).not.toHaveBeenCalled();
     });
   });
+  it("offers no level name field for a flat list (#1595)", () => {
+    renderCodeRepresentation();
+
+    expect(screen.queryByText(/physicalInstance\.view\.code\.levelName/)).not.toBeInTheDocument();
+  });
+
   describe("hierarchical code list", () => {
     const category = (id: string, label: string): Category => ({
       ...mockCategories[0],
@@ -1718,6 +1724,44 @@ describe("CodeRepresentation", () => {
     const lastCodeList = () => lastChange()[1] as CodeList;
     const waitForChange = (times = 1) =>
       waitFor(() => expect(mockOnChange).toHaveBeenCalledTimes(times));
+
+    const levelNameField = (levelNumber: number) =>
+      screen.getByLabelText(
+        `physicalInstance.view.code.levelName|${JSON.stringify({ number: levelNumber })}`,
+      );
+
+    it("offers a name field for each level of a hierarchical list (#1595)", () => {
+      renderHierarchical();
+
+      expect(levelNameField(1)).toBeInTheDocument();
+      expect(levelNameField(2)).toBeInTheDocument();
+    });
+
+    it("shows the level names already defined on the list (#1595)", () => {
+      renderCodeRepresentation({
+        codeList: {
+          ...hierarchicalCodeList,
+          Level: [{ LevelNumber: 2, LevelName: fr("Division"), CategoryRelationship: "Nominal" }],
+        },
+        categories: hierarchicalCategories,
+      });
+
+      expect(levelNameField(1)).toHaveValue("");
+      expect(levelNameField(2)).toHaveValue("Division");
+    });
+
+    it("stores the typed level name on the code list when leaving the field (#1595)", async () => {
+      renderHierarchical();
+
+      fireEvent.change(levelNameField(2), { target: { value: "Division" } });
+      fireEvent.blur(levelNameField(2));
+      await waitForChange();
+
+      expect(lastCodeList().Level).toEqual([
+        { LevelNumber: 1, CategoryRelationship: "Nominal" },
+        { LevelNumber: 2, LevelName: fr("Division"), CategoryRelationship: "Nominal" },
+      ]);
+    });
 
     it("shows the sub-codes right under their parent", () => {
       renderHierarchical();

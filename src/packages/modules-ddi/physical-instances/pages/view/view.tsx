@@ -35,6 +35,7 @@ import { useValidateDdi4 } from "../../../hooks/useValidateDdi4";
 import { errorToastTiming } from "../../../utils/error-toast";
 import { pickLang, singletonEntries } from "../../../utils/multilingual";
 import { withoutEmptyCodes } from "../../components/CodeRepresentation/CodeRepresentation.utils";
+import { withLevels } from "../../components/CodeRepresentation/codeTree";
 import { DdiDevTools } from "../../components/DdiDevTools/DdiDevTools";
 import { DdiToast } from "../../components/DdiToast/DdiToast";
 import { GlobalActionsCard } from "../../components/GlobalActionsCard/GlobalActionsCard";
@@ -745,7 +746,7 @@ export const Component = () => {
                 localVar.categories ?? [],
                 lang,
               );
-              codeListMap.set(filteredCodeList.ID, filteredCodeList);
+              codeListMap.set(filteredCodeList.ID, withLevels(filteredCodeList));
               // Ne garder que les catégories liées aux codes valides
               validCategories.forEach((cat) => {
                 categoryMap.set(cat.ID, cat);
