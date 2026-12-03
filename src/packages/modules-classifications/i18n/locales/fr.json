@@ -84,7 +84,16 @@
     "coreContentNote": "Contenu central",
     "additionalContentNote": "Contenu limite",
     "exclusionNote": "Note d'exclusions",
-    "changeNoteLabel": "Note de changement"
+    "changeNoteLabel": "Note de changement",
+    "validityBetween": "Valide du {{validFrom}} au {{validUntil}}",
+    "validityFrom": "Valide à partir du {{validFrom}}",
+    "validityUntil": "Valide jusqu'au {{validUntil}}",
+    "validFrom": "Début de validité",
+    "validUntil": "Fin de validité",
+    "notes": "Notes",
+    "summary": "Sommaire du poste",
+    "lg1": "Français",
+    "lg2": "Anglais"
   },
   "level": {
     "broaderLevel": "Niveau supérieur",

@@ -1,0 +1,32 @@
+.item-edition {
+  display: grid;
+  grid-template-columns: 21em minmax(0, 1fr);
+  gap: 2em;
+  align-items: start;
+}
+
+.item-edition__section > h2 {
+  margin-top: 0;
+}
+
+@media (width <= 768px) {
+  .item-edition {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .item-edition .summary-nav {
+    position: static;
+  }
+}
+
+.item-edition__note-lang {
+  border: 0;
+  margin: 0;
+  min-width: 0;
+}
+
+.item-edition__note-lang > legend {
+  font-size: 1em;
+  font-weight: 600;
+  margin-bottom: 0.5em;
+}

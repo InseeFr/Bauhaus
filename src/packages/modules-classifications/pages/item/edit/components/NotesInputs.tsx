@@ -1,11 +1,17 @@
+import { DatePicker } from "@components/date-picker";
 import { Row } from "@components/layout";
 import { MDEditor } from "@components/rich-editor/react-md-editor";
 
 import { classificationsI18n } from "../../../../i18n";
+import { hasLanguage } from "../../../../utils/noteLanguages";
 
-type Key = `${string}Lg1` | `${string}Lg2`;
+type Notes = Record<string, string | undefined>;
 
-const titleMapping: Record<string, string> = {
+type Lang = "Lg1" | "Lg2";
+
+const LANGUAGES: Record<Lang, string> = { Lg1: "fr", Lg2: "en" };
+
+export const noteTitles: Record<string, string> = {
   definition: "item.definition",
   scopeNote: "item.scopeNote",
   coreContentNote: "item.coreContentNote",
@@ -14,122 +20,96 @@ const titleMapping: Record<string, string> = {
   changeNote: "item.changeNoteLabel",
 };
 
-const NoteLangInput = ({
+export const editableNoteTypes = (notes: Notes) =>
+  Object.keys(noteTitles).filter(
+    (noteType) => !!notes[`${noteType}Lg1Uri`] || !!notes[`${noteType}Lg2Uri`],
+  );
+
+const otherLang = (lang: Lang): Lang => (lang === "Lg1" ? "Lg2" : "Lg1");
+
+const DateInput = ({
   label,
-  value,
   id,
+  value,
   onChange,
 }: Readonly<{
   label: string;
+  id: string;
   value?: string;
-  id: Key;
   onChange: (value?: string) => void;
-}>) => {
-  return (
-    <div className="col-12 lg:col-6 bauhaus-form-group">
-      {value && (
-        <>
-          <label htmlFor={id}>{label}</label>
-          <MDEditor id={id} text={value} handleChange={onChange} />
-        </>
-      )}
-    </div>
-  );
-};
+}>) => (
+  <div className="col-12 lg:col-6 bauhaus-form-group flex flex-column gap-1">
+    <label htmlFor={id}>{label}</label>
+    <DatePicker inputId={id} value={value} onChange={onChange} />
+  </div>
+);
 
-const NoteInput = ({
-  dictionaryKey,
-  values,
-  onChange,
-}: Readonly<{
-  dictionaryKey: string;
-  values: [Key, string?][];
-  onChange: (values: [Key, string?][]) => void;
-}>) => {
-  const [[firstNoteKey, firstNodeValue], [secondNoteKey, secondNoteValue]] = values;
-
-  return (
-    <Row>
-      <NoteLangInput
-        label={classificationsI18n.t(titleMapping[dictionaryKey], {
-          lng: "fr",
-        })}
-        id={firstNoteKey}
-        value={firstNodeValue}
-        onChange={(value) =>
-          onChange([
-            [firstNoteKey, value],
-            [secondNoteKey, secondNoteValue],
-          ])
-        }
-      />
-      <NoteLangInput
-        label={classificationsI18n.t(titleMapping[dictionaryKey], {
-          lng: "en",
-        })}
-        id={secondNoteKey}
-        value={secondNoteValue}
-        onChange={(value) =>
-          onChange([
-            [firstNoteKey, firstNodeValue],
-            [secondNoteKey, value],
-          ])
-        }
-      />
-    </Row>
-  );
-};
-
-export const NotesInputs = ({
+const NoteLangInputs = ({
+  noteType,
+  lang,
   value,
   onChange,
 }: Readonly<{
-  value: Record<string, string>;
-  onChange: (value: Record<string, string | undefined>) => void;
+  noteType: string;
+  lang: Lang;
+  value: Notes;
+  onChange: (value: Notes) => void;
 }>) => {
-  const notesGroupByKey = Object.keys(value)
-    .filter((noteKey) => noteKey !== "version")
-    .reduce((acc: Record<string, Record<string, string>>, noteKey) => {
-      const prefixNoteKey: string = noteKey
-        .replace("Lg1", "")
-        .replace("Lg2", "")
-        .replace("Uri", "")
-        .replace("Date", "");
-      return {
-        ...acc,
-        [prefixNoteKey]: {
-          ...(acc[prefixNoteKey] ?? {}),
-          [noteKey]: value[noteKey],
-        },
-      };
-    }, {});
+  const key = `${noteType}${lang}`;
+  const otherKey = `${noteType}${otherLang(lang)}`;
+  const validFromKey = `${key}ValidFrom`;
+  const validUntilKey = `${key}ValidUntil`;
+  const lng = LANGUAGES[lang];
 
-  return Object.entries(notesGroupByKey).map(([key, values]) => {
-    const keyLg1: Key = `${key}Lg1`;
-    const keyLg2: Key = `${key}Lg2`;
-    const keyLg1Uri = `${keyLg1}Uri`;
-    const keyLg2Uri = `${keyLg2}Uri`;
-
-    if (!values[keyLg1Uri] && !values[keyLg2Uri]) {
-      return null;
-    }
-
-    return (
-      <NoteInput
-        key={key}
-        dictionaryKey={key}
-        values={[
-          [keyLg1, values[keyLg1]],
-          [keyLg2, values[keyLg2]],
-        ]}
-        onChange={(v) => {
-          const [[firstNoteKey, firstNodeValue], [secondNoteKey, secondNoteValue]] = v;
-          onChange({
-            [firstNoteKey]: firstNodeValue,
-            [secondNoteKey]: secondNoteValue,
-          });
-        }}
-      />
-    );
-  });
+  return (
+    <fieldset className="col-12 lg:col-6 item-edition__note-lang">
+      <legend>{classificationsI18n.t(`item.${lang.toLowerCase()}`)}</legend>
+      <div className="bauhaus-form-group">
+        <label htmlFor={key}>{classificationsI18n.t(noteTitles[noteType], { lng })}</label>
+        <MDEditor
+          id={key}
+          text={value[key] ?? ""}
+          handleChange={(text?: string) => onChange({ [key]: text, [otherKey]: value[otherKey] })}
+        />
+      </div>
+      <Row>
+        <DateInput
+          label={classificationsI18n.t("item.validFrom")}
+          id={validFromKey}
+          value={value[validFromKey]}
+          onChange={(date) => onChange({ [validFromKey]: date })}
+        />
+        <DateInput
+          label={classificationsI18n.t("item.validUntil")}
+          id={validUntilKey}
+          value={value[validUntilKey]}
+          onChange={(date) => onChange({ [validUntilKey]: date })}
+        />
+      </Row>
+    </fieldset>
+  );
 };
+
+export const NoteInputs = ({
+  noteType,
+  value,
+  onChange,
+}: Readonly<{
+  noteType: string;
+  value: Notes;
+  onChange: (value: Notes) => void;
+}>) => (
+  <Row>
+    {(["Lg1", "Lg2"] as const)
+      .filter((lang) => hasLanguage(value, noteType, lang))
+      .map((lang) => (
+        <NoteLangInputs
+          key={lang}
+          noteType={noteType}
+          lang={lang}
+          value={value}
+          onChange={onChange}
+        />
+      ))}
+  </Row>
+);

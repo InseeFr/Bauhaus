@@ -8,12 +8,22 @@ interface ExplanatoryNoteTypes {
   title: string;
   alone?: boolean;
   md?: boolean;
+  allowEmpty?: boolean;
 }
 
-export const ExplanatoryNote = ({ text, title, alone, md }: Readonly<ExplanatoryNoteTypes>) => {
+export const ExplanatoryNote = ({
+  text,
+  title,
+  alone,
+  md,
+  allowEmpty,
+}: Readonly<ExplanatoryNoteTypes>) => {
   const cl = alone ? "col-12" : "col-12 lg:col-6";
 
-  if (!text) return <div className={cl} />;
+  if (!text) {
+    if (allowEmpty) return <Note title={title} alone={alone} allowEmpty />;
+    return <div className={cl} />;
+  }
 
   const newText = text.replace(
     /href="http:\/\/.+?\/codes\/(.+?)\/.+?\/(.+?)"/g,
