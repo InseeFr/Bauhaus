@@ -52,7 +52,8 @@
     "seriesStatus": "État de la série",
     "operationStatus": "État de l'opération",
     "indicatorStatus": "État de l'indicateur",
-    "simsStatus": "État du SIMS"
+    "simsStatus": "État du SIMS",
+    "seriesGroupsTitle": "Groupes de séries"
   },
   "families": {
     "createTitle": "Créer une nouvelle famille",
@@ -180,5 +181,16 @@
     "studyUnit": "Étude",
     "create": "Créer",
     "cancel": "Annuler"
+  },
+  "seriesGroups": {
+    "searchTitle": "Groupes de séries",
+    "status": "Groupe de séries",
+    "members": "Séries membres",
+    "availableSeries": "Séries disponibles ({{size}})",
+    "selectedSeries": "Séries du groupe ({{size}})",
+    "identifier": "Identifiant",
+    "label": "Libellé",
+    "description": "Description",
+    "invalidIdentifier": "Seuls les caractères a-z, A-Z, 0-9, - et _ sont autorisés"
   }
 }

@@ -12,6 +12,7 @@ vi.mock("react-i18next", async () => {
         const translations: Record<string, string> = {
           "common.familiesTitle": "Families",
           "common.seriesTitle": "Series",
+          "common.seriesGroupsTitle": "Series groups",
           "common.operationsTitle": "Operations",
           "common.indicatorsTitle": "Indicators",
           "app.help": "Help",
@@ -70,6 +71,7 @@ describe("MenuOperations Component", () => {
 
     screen.getByRole("link", { name: "Families" });
     screen.getByRole("link", { name: "Series" });
+    screen.getByRole("link", { name: "Series groups" });
     screen.getByRole("link", { name: "Operations" });
     screen.getByRole("link", { name: "Indicators" });
     screen.getByRole("link", { name: "Document / Link" });
@@ -96,6 +98,14 @@ describe("MenuOperations Component", () => {
     {
       url: "/operations/series/1/sims/create",
       title: "Series",
+    },
+    {
+      url: "/operations/series-groups",
+      title: "Series groups",
+    },
+    {
+      url: "/operations/series-group/g1",
+      title: "Series groups",
     },
     {
       url: "/operations/operations",
@@ -136,5 +146,20 @@ describe("MenuOperations Component", () => {
 
     const helpMenuItem = screen.getByRole("link", { name: "Help" });
     expect(helpMenuItem.getAttribute("target")).toBe("_blank");
+  });
+});
+
+describe("MenuOperations — groupes de séries", () => {
+  it("n'active pas les séries sur une page de groupe de séries", () => {
+    (useLocation as Mock).mockReturnValue({ pathname: "/operations/series-groups" });
+    renderWithRouter(
+      <QueryClientProvider client={queryClient}>
+        <Menu />
+      </QueryClientProvider>,
+    );
+
+    expect(screen.getByRole("link", { name: "Series" }).parentElement?.classList).not.toContain(
+      "active",
+    );
   });
 });

@@ -52,7 +52,8 @@
     "seriesStatus": "State of the series",
     "operationStatus": "State of the operation",
     "indicatorStatus": "State of the indicator",
-    "simsStatus": "State of the SIMS"
+    "simsStatus": "State of the SIMS",
+    "seriesGroupsTitle": "Series groups"
   },
   "families": {
     "createTitle": "Create a new family",
@@ -180,5 +181,16 @@
     "studyUnit": "Study",
     "create": "Create",
     "cancel": "Cancel"
+  },
+  "seriesGroups": {
+    "searchTitle": "Series groups",
+    "status": "Series group",
+    "members": "Member series",
+    "availableSeries": "Available series ({{size}})",
+    "selectedSeries": "Group series ({{size}})",
+    "identifier": "Identifier",
+    "label": "Label",
+    "description": "Description",
+    "invalidIdentifier": "Only the characters a-z, A-Z, 0-9, - and _ are allowed"
   }
 }

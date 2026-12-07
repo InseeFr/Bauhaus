@@ -14,10 +14,13 @@ import { useAppContext } from "../../../../application/app-context";
 import { CL_FREQ, CL_SOURCE_CATEGORY } from "../../../../constants/code-lists";
 import { useFamilies } from "../../../hooks/useFamilies";
 import { useIndicators } from "../../../hooks/useIndicators";
+import { useGroupsOfSeries, useSeriesGroups } from "../../../hooks/useSeriesGroups";
 import { OperationsSerieEdition, SerieEditItem } from "./components/OperationsSerieEdition";
 
 // En création, le formulaire part d'une série vide : aucun appel au back n'est fait.
 const NEW_SERIE: Partial<SerieEditItem> = {};
+
+const NO_GROUPS: { id: string }[] = [];
 
 export const Component = () => {
   const { t } = useTranslation();
@@ -31,6 +34,10 @@ export const Component = () => {
   const { data: indicators = [], error: indicatorsError } = useIndicators();
 
   const { data: series = [], error: seriesError } = useSeries();
+
+  const { data: seriesGroups, error: seriesGroupsError } = useSeriesGroups();
+
+  const { data: groupsOfSeries, error: groupsOfSeriesError } = useGroupsOfSeries(id);
 
   const frequencies = useCodelist(CL_FREQ);
 
@@ -46,11 +53,17 @@ export const Component = () => {
     properties: { extraMandatoryFields },
   } = useAppContext();
 
-  const loadError = serieError ?? familiesError ?? indicatorsError ?? seriesError;
+  const loadError =
+    serieError ??
+    familiesError ??
+    indicatorsError ??
+    seriesError ??
+    seriesGroupsError ??
+    groupsOfSeriesError;
 
   if (loadError) return <LoadingErrorBloc error={loadError} />;
 
-  if (!serie.id && id) return <Loading />;
+  if ((!serie.id && id) || !seriesGroups || (id && !groupsOfSeries)) return <Loading />;
 
   return (
     <OperationsSerieEdition
@@ -61,6 +74,8 @@ export const Component = () => {
       series={series}
       families={families}
       indicators={indicators}
+      seriesGroups={seriesGroups}
+      initialSeriesGroups={(groupsOfSeries ?? NO_GROUPS).map((group) => group.id)}
       frequencies={frequencies}
       goBack={goBack}
       // `AppProperties.extraMandatoryFields` is declared as a raw `string` in

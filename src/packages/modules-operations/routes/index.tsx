@@ -45,6 +45,22 @@ export const routes: RouteObject[] = [
     path: "series/:id/modify",
     lazy: () => import("../pages/series/edit/page"),
   },
+  {
+    path: "series-groups",
+    lazy: () => import("../pages/series-groups/home/page"),
+  },
+  {
+    path: "series-groups/create",
+    lazy: () => import("../pages/series-groups/edit/page"),
+  },
+  {
+    path: "series-group/:id",
+    lazy: () => import("../pages/series-groups/view/page"),
+  },
+  {
+    path: "series-group/:id/modify",
+    lazy: () => import("../pages/series-groups/edit/page"),
+  },
   // Operations pages
   {
     path: "operations",

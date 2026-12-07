@@ -33,6 +33,7 @@ vi.mock("@sdk/operations-api", () => ({
   OperationsApi: {
     postSeries: vi.fn(),
     putSeries: vi.fn(),
+    putGroupsOfSeries: vi.fn(),
   },
 }));
 
@@ -46,6 +47,10 @@ const defaultProps = {
     { id: "other", label: "Autre série" },
   ],
   indicators: [{ id: "i1", label: "Indicateur 1" }],
+  seriesGroups: [
+    { id: "g1", label: "Groupe 1" },
+    { id: "g2", label: "Groupe 2" },
+  ],
   organizations: [],
   categories: { codes: [{ code: "S", labelLg1: "Enquête" }] },
   frequencies: { codes: [{ code: "A", labelLg1: "Annuelle" }] },
@@ -490,5 +495,53 @@ describe("OperationsSerieEdition — réactivation du bouton Sauvegarder", () =>
 
     expect(field("prefLabelLg1")).not.toHaveAttribute("aria-invalid", "true");
     expect(field("prefLabelLg2")).toHaveAttribute("aria-invalid", "true");
+  });
+});
+
+describe("OperationsSerieEdition — groupes de séries", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    OperationsApi.putSeries.mockResolvedValue(undefined);
+    OperationsApi.postSeries.mockResolvedValue("s9");
+    OperationsApi.putGroupsOfSeries.mockResolvedValue(undefined);
+  });
+
+  it("enregistre les groupes choisis pour une série existante, en plus de ceux déjà rattachés", async () => {
+    renderEdition({ serie: completeSerie, initialSeriesGroups: ["g1"] });
+
+    chooseIn("Groupes de séries", "Groupe 2");
+    fireEvent.click(screen.getByRole("button", { name: /save|sauvegarder/i }));
+
+    await waitFor(() =>
+      expect(OperationsApi.putGroupsOfSeries).toHaveBeenCalledWith("s1", ["g1", "g2"]),
+    );
+    expect(defaultProps.goBack).toHaveBeenCalledWith("/operations/series/s1", false);
+  });
+
+  it("rattache une série nouvellement créée aux groupes choisis, sous l'identifiant renvoyé", async () => {
+    renderEdition({ serie: { ...completeSerie, id: undefined } });
+
+    chooseIn("Groupes de séries", "Groupe 1");
+    fireEvent.click(screen.getByRole("button", { name: /save|sauvegarder/i }));
+
+    await waitFor(() => expect(OperationsApi.putGroupsOfSeries).toHaveBeenCalledWith("s9", ["g1"]));
+  });
+
+  it("n'envoie pas les groupes dans le corps de la série", async () => {
+    renderEdition({ serie: completeSerie, initialSeriesGroups: ["g1"] });
+
+    fireEvent.click(screen.getByRole("button", { name: /save|sauvegarder/i }));
+
+    await waitFor(() => expect(OperationsApi.putSeries).toHaveBeenCalled());
+    expect(OperationsApi.putSeries.mock.calls[0][0]).not.toHaveProperty("seriesGroups");
+  });
+
+  it("n'appelle pas l'API des groupes quand ils n'ont pas changé", async () => {
+    renderEdition({ serie: completeSerie, initialSeriesGroups: ["g1"] });
+
+    fireEvent.click(screen.getByRole("button", { name: /save|sauvegarder/i }));
+
+    await waitFor(() => expect(defaultProps.goBack).toHaveBeenCalled());
+    expect(OperationsApi.putGroupsOfSeries).not.toHaveBeenCalled();
   });
 });

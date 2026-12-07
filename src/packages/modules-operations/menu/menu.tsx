@@ -21,18 +21,26 @@ const buildDefaultPaths = (t: (key: string) => string): Record<string, UIMenuIte
   },
   series: {
     path: "/operations/series",
-    pathKey: /operations\/series/,
+    pathKey: /operations\/series(?!-group)/,
     className: null,
     attrs: null,
     order: 2,
     label: t("common.seriesTitle"),
+  },
+  seriesGroups: {
+    path: "/operations/series-groups",
+    pathKey: /operations\/series-group/,
+    className: null,
+    attrs: null,
+    order: 3,
+    label: t("common.seriesGroupsTitle"),
   },
   indicators: {
     path: "/operations/indicators",
     pathKey: /operations\/indicator/,
     className: null,
     attrs: null,
-    order: 4,
+    order: 5,
     label: t("common.indicatorsTitle"),
   },
   help: {
@@ -43,7 +51,7 @@ const buildDefaultPaths = (t: (key: string) => string): Record<string, UIMenuIte
     pathKey: /help/,
     className: null,
     alignToRight: true,
-    order: 6,
+    order: 7,
     label: t("app.help"),
   },
   document: {
@@ -52,7 +60,7 @@ const buildDefaultPaths = (t: (key: string) => string): Record<string, UIMenuIte
     className: null,
     attrs: null,
     alignToRight: true,
-    order: 5,
+    order: 6,
     label: `${t("documents.document")} / ${t("documents.titleLink")}`,
   },
   operations: {
@@ -60,7 +68,7 @@ const buildDefaultPaths = (t: (key: string) => string): Record<string, UIMenuIte
     pathKey: /operations\/operation/,
     className: "active",
     attrs: defaultAttrs,
-    order: 3,
+    order: 4,
     label: t("common.operationsTitle"),
   },
 });
