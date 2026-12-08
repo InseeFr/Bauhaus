@@ -11,7 +11,7 @@ export const ApplicationTitle = () => {
       <div className="application-title-container">
         <div className="application-title-wrapper flex">
           <h1 className="flex">
-            <img src="/img/logo.svg" alt="application logo" />
+            <img src="/img/logo.svg" alt="" />
             <span className="application-title-text">{t("welcome")}</span>
           </h1>
         </div>

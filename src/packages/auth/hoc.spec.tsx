@@ -64,4 +64,15 @@ describe("auth HOC", () => {
 
     expect(screen.getByText("Erreur d'authentification")).toBeInTheDocument();
   });
+
+  it("announces the authentication error politely as a status", () => {
+    (useAppContext as Mock).mockReturnValue({ authType: "UNKNOWN_AUTH" });
+    (useOidc as Mock).mockReturnValue({ isUserLoggedIn: false });
+
+    render(<AuthTestComponent />);
+
+    const status = screen.getByRole("status");
+    expect(status).toHaveTextContent("Erreur d'authentification");
+    expect(status).not.toHaveAttribute("aria-live");
+  });
 });

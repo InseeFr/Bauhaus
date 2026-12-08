@@ -6,7 +6,7 @@ on:
     # même sans rapport avec la documentation — installait les dépendances de
     # l'application et reconstruisait l'intégralité de Storybook.
     paths:
-      - .github/
+      - .github/**
       - documentation/**
       - .storybook/**
       - src/**
