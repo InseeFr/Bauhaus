@@ -22,4 +22,15 @@ describe("useTheme", () => {
     expect(document.body).toHaveClass("p-overflow-hidden");
     expect(document.body).not.toHaveClass("structures");
   });
+
+  it("applies the module theme only once, on the body", () => {
+    const rootApp = document.createElement("div");
+    rootApp.id = "root-app";
+    document.body.append(rootApp);
+
+    renderHook(() => useTheme("operations"));
+
+    expect(rootApp).not.toHaveClass("operations");
+    rootApp.remove();
+  });
 });
