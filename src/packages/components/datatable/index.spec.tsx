@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 
 import { Column } from "@components/ui/table-column";
 
@@ -52,5 +53,52 @@ describe("DataTable", () => {
     const header = screen.getByRole("columnheader");
     expect(header).toHaveAttribute("scope", "col");
     expect(header).toHaveClass("custom-header");
+  });
+
+  describe("keyboard access with pagination", () => {
+    const manyRows = Array.from({ length: 7 }, (_, i) => ({
+      id: `${i + 1}`,
+      label: `Ligne ${i + 1}`,
+    }));
+
+    it("lets the keyboard reach the first row of the second page", async () => {
+      const user = userEvent.setup();
+      render(
+        <>
+          <button type="button">Avant</button>
+          <DataTable value={manyRows}>
+            <Column field="label" header="Libellé" />
+          </DataTable>
+        </>,
+      );
+
+      await user.click(screen.getByRole("button", { name: "Page 2" }));
+      screen.getByRole("button", { name: "Avant" }).focus();
+      await user.tab();
+
+      expect(screen.getByRole("row", { name: "Ligne 6" })).toHaveFocus();
+    });
+
+    it("brings the keyboard back to the first row of the second page after leaving the table", async () => {
+      const user = userEvent.setup();
+      render(
+        <>
+          <button type="button">Avant</button>
+          <DataTable value={manyRows} paginatorTemplate="PageLinks">
+            <Column field="label" header="Libellé" />
+          </DataTable>
+        </>,
+      );
+
+      await user.click(screen.getByRole("button", { name: "Page 2" }));
+      screen.getByRole("button", { name: "Avant" }).focus();
+      await user.tab();
+      await user.keyboard("{ArrowDown}");
+      await user.tab();
+      screen.getByRole("button", { name: "Page 1" }).focus();
+      await user.tab({ shift: true });
+
+      expect(screen.getByRole("row", { name: "Ligne 6" })).toHaveFocus();
+    });
   });
 });

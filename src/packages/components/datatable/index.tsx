@@ -5,6 +5,7 @@ import { InputIcon } from "@mantle-ui/react/inputicon";
 import { InputText } from "@mantle-ui/react/inputtext";
 import {
   ChangeEvent,
+  KeyboardEvent,
   ComponentPropsWithoutRef,
   PropsWithChildren,
   RefObject,
@@ -18,6 +19,7 @@ import { componentsI18n } from "../i18n";
 
 type PrimeDataTableProps = ComponentPropsWithoutRef<typeof PrimeDataTable>;
 type DataTablePassThrough = NonNullable<PrimeDataTableProps["pt"]>;
+type BodyRowContext = { index?: number; selectable?: boolean };
 
 interface DataTableTypes {
   withPagination?: boolean;
@@ -34,6 +36,36 @@ const withColumnHeaderScope = (pt: PrimeDataTableProps["pt"]): DataTablePassThro
         ...(typeof headerCell === "function" ? headerCell(options) : headerCell),
         scope: "col",
       }),
+    },
+  };
+};
+
+const resetRowFocusOnTab = (event: KeyboardEvent<HTMLTableRowElement>) => {
+  if (event.code !== "Tab") return;
+  const body = event.currentTarget.parentNode;
+  if (!body) return;
+  const rows = Array.from(
+    body.querySelectorAll<HTMLTableRowElement>('tr[data-p-selectable-row="true"]'),
+  );
+  const tabbableRow =
+    body.querySelector<HTMLTableRowElement>('tr[data-p-highlight="true"]') ?? rows[0];
+  rows.forEach((row) => {
+    row.tabIndex = row === tabbableRow ? 0 : -1;
+  });
+};
+
+const withPageRelativeRowFocus = (pt: DataTablePassThrough): DataTablePassThrough => {
+  const bodyRow = pt.bodyRow;
+  return {
+    ...pt,
+    bodyRow: (options) => {
+      const context = options?.context as BodyRowContext | undefined;
+      return {
+        ...(typeof bodyRow === "function" ? bodyRow(options) : bodyRow),
+        ...(context?.selectable
+          ? { tabIndex: context.index === 0 ? 0 : -1, onKeyDownCapture: resetRowFocusOnTab }
+          : {}),
+      };
     },
   };
 };
@@ -105,7 +137,7 @@ export const DataTable = ({
       selectionMode="single"
       {...props}
       ref={tableRef}
-      pt={withColumnHeaderScope(pt)}
+      pt={withPageRelativeRowFocus(withColumnHeaderScope(pt))}
     >
       {children}
     </PrimeDataTable>
