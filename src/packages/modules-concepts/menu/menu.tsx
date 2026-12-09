@@ -26,7 +26,6 @@ export const Menu = () => {
     {
       path: import.meta.env.VITE_CONCEPTS_DOCUMENTATION,
       pathKey: "help",
-      className: null,
       order: 4,
       attrs: {
         target: "_blank",
@@ -37,7 +36,6 @@ export const Menu = () => {
     {
       path: "/concepts/collections",
       pathKey: "collection",
-      className: null,
       attrs: null,
       order: 2,
       label: t("collection.title"),
@@ -45,7 +43,6 @@ export const Menu = () => {
     {
       path: "/concepts",
       pathKey: "concept",
-      className: null,
       order: 1,
       label: t("concept.title"),
     },
@@ -56,7 +53,6 @@ export const Menu = () => {
       {
         path: "/concepts/administration",
         pathKey: "administration",
-        className: null,
         attrs: null,
         label: t("common.administrationTitle"),
         order: 3,
@@ -71,7 +67,6 @@ export const Menu = () => {
   });
 
   if (currentPath) {
-    currentPath.className = "active";
     currentPath.attrs = defaultAttrs;
   }
 

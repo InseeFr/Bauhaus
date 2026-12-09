@@ -17,7 +17,6 @@ export const Menu = () => {
     {
       path: "/classifications/families",
       pathKey: "classifications/famil",
-      className: null,
       attrs: null,
       label: t("family.pluralTitle"),
       order: 0,
@@ -25,7 +24,6 @@ export const Menu = () => {
     {
       path: "/classifications/series",
       pathKey: "classifications/series",
-      className: null,
       attrs: null,
       label: t("serie.pluralTitle"),
       order: 1,
@@ -33,7 +31,6 @@ export const Menu = () => {
     {
       path: "/classifications/correspondences",
       pathKey: "classifications/correspondence",
-      className: null,
       attrs: null,
       label: t("correspondence.pluralTitle"),
       order: 3,
@@ -41,7 +38,6 @@ export const Menu = () => {
     {
       path: "/classifications",
       pathKey: "classification",
-      className: null,
       attrs: null,
       label: t("classification.pluralTitle"),
       order: 2,
@@ -53,7 +49,6 @@ export const Menu = () => {
   });
 
   if (currentPath) {
-    currentPath.className = "active";
     currentPath.attrs = defaultAttrs;
   }
 

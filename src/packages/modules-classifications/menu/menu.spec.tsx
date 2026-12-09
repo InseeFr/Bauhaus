@@ -55,7 +55,6 @@ const expectMenuWithActivePath = (activePath: string) =>
         const active = menuPath.path === activePath;
         return {
           ...menuPath,
-          className: active ? "active" : null,
           attrs: active ? { "aria-current": "page" } : null,
         };
       }),

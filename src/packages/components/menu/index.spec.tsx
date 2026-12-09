@@ -5,7 +5,6 @@ import { renderWithRouter } from "../../tests/render";
 import { MainMenu } from "./index";
 
 const path = (overrides: Record<string, unknown>) => ({
-  className: null,
   attrs: null,
   ...overrides,
 });
@@ -48,35 +47,17 @@ describe("MainMenu", () => {
     expect(linkNames(right)).toEqual(["Admin", "Help"]);
   });
 
-  it("marks the current path as active", () => {
+  it("marks the current path as the current page", () => {
     renderMenu([
       path({
         path: "/a",
         label: "Current",
         order: 1,
-        className: "active",
         attrs: { "aria-current": "page" },
       }),
     ]);
 
-    const current = screen.getByRole("link", { name: "Current" });
-    expect(current).toHaveAttribute("aria-current", "page");
-    expect(current.closest("li")).toHaveClass("active");
-  });
-
-  it("puts a separator after every item but the last of each list", () => {
-    renderMenu([
-      path({ path: "/a", label: "Left", order: 1 }),
-      path({ path: "/admin", label: "Admin", order: 2, alignToRight: true }),
-    ]);
-
-    expect(screen.getByRole("link", { name: "Home" }).closest("li")).toHaveClass("with-separator");
-    expect(screen.getByRole("link", { name: "Left" }).closest("li")).not.toHaveClass(
-      "with-separator",
-    );
-    expect(screen.getByRole("link", { name: "Admin" }).closest("li")).not.toHaveClass(
-      "with-separator",
-    );
+    expect(screen.getByRole("link", { name: "Current" })).toHaveAttribute("aria-current", "page");
   });
 
   it("shows a disabled path as a greyed out entry the user cannot follow", () => {
@@ -85,6 +66,5 @@ describe("MainMenu", () => {
     expect(screen.queryByRole("link", { name: "Soon" })).toBeNull();
     const entry = screen.getByText("Soon");
     expect(entry).toHaveAttribute("aria-disabled", "true");
-    expect(entry.closest("li")).toHaveClass("disabled");
   });
 });

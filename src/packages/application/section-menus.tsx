@@ -36,7 +36,6 @@ const SectionMenu = ({ items }: Readonly<{ items: SectionMenuItem[] }>) => {
     label: t(item.labelKey),
     order: index,
     disabled: item.disabled,
-    className: item.path === currentPath ? "active" : null,
     attrs: item.path === currentPath ? { "aria-current": "page" } : null,
   }));
 

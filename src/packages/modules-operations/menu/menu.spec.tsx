@@ -132,11 +132,11 @@ describe("MenuOperations Component", () => {
       title: "Indicators",
     },
   ].forEach(({ url, title }) => {
-    it(`applies active class to the ${title} item when url is ${url}`, () => {
+    it(`marks the ${title} item as the current page when url is ${url}`, () => {
       (useLocation as Mock).mockReturnValue({ pathname: url });
       renderComponent();
       const seriesMenuItem = screen.getByRole("link", { name: title });
-      expect(seriesMenuItem.parentElement?.classList).toContain("active");
+      expect(seriesMenuItem).toHaveAttribute("aria-current", "page");
     });
   });
 
@@ -158,8 +158,6 @@ describe("MenuOperations — groupes de séries", () => {
       </QueryClientProvider>,
     );
 
-    expect(screen.getByRole("link", { name: "Series" }).parentElement?.classList).not.toContain(
-      "active",
-    );
+    expect(screen.getByRole("link", { name: "Series" })).not.toHaveAttribute("aria-current");
   });
 });
