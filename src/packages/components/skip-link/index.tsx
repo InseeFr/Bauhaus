@@ -1,3 +1,4 @@
+import { PropsWithChildren } from "react";
 import { useTranslation } from "react-i18next";
 
 import { componentsI18n } from "../i18n";
@@ -14,3 +15,9 @@ export const SkipLink = () => {
     </a>
   );
 };
+
+export const MainContent = ({ children }: PropsWithChildren) => (
+  <main id={MAIN_CONTENT_ID} tabIndex={-1}>
+    {children}
+  </main>
+);

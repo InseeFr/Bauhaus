@@ -1,4 +1,4 @@
-import { fireEvent, screen } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
 import { useLocation } from "react-router";
 import { Mock, vi } from "vitest";
 
@@ -89,5 +89,21 @@ describe("RBACLink Component", () => {
     fireEvent.click(logoutButton);
 
     expect(logout).toHaveBeenCalled();
+  });
+
+  it("renders the page in the main landmark and the footer outside of it", () => {
+    (useLocation as Mock).mockReturnValue({ pathname: "/" });
+    (useOidc as Mock).mockReturnValue({ isUserLoggedIn: true });
+    (useAppContext as Mock).mockReturnValue({ version: "2.0.0" });
+
+    renderWithAppContext(
+      <RBACLink>
+        <div>Child Component</div>
+      </RBACLink>,
+    );
+
+    const main = screen.getByRole("main");
+    within(main).getByText("Child Component");
+    expect(main).not.toContainElement(screen.getByRole("contentinfo"));
   });
 });

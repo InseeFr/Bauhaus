@@ -4,6 +4,7 @@ import { useRouteError } from "react-router";
 
 import { Loading } from "@components/loading";
 import { PageTitle } from "@components/page-title";
+import { MainContent } from "@components/skip-link";
 
 import { appI18n } from "../../i18n";
 
@@ -38,12 +39,18 @@ export const RootError = () => {
   }, [reloading]);
 
   if (reloading) {
-    return <Loading />;
+    return (
+      <MainContent>
+        <Loading />
+      </MainContent>
+    );
   }
 
   return (
-    <div className="container">
-      <PageTitle title={t("routeError.title")} />
-    </div>
+    <MainContent>
+      <div className="container">
+        <PageTitle title={t("routeError.title")} />
+      </div>
+    </MainContent>
   );
 };

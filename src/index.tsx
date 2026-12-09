@@ -4,8 +4,7 @@ import { createRoot } from "react-dom/client";
 import { useTranslation } from "react-i18next";
 
 import { ApplicationTitle } from "@components/application-title";
-import { BackToTop } from "@components/back-to-top";
-import { MAIN_CONTENT_ID, SkipLink } from "@components/skip-link";
+import { MainContent, SkipLink } from "@components/skip-link";
 
 import { setAuthType } from "@sdk/build-api";
 import { GeneralApi } from "@sdk/general-api";
@@ -25,12 +24,12 @@ const ErrorBlock = () => {
   const { t } = useTranslation("translation", { i18n: appI18n });
 
   return (
-    <div>
+    <MainContent>
       <div className="container">
         <h1 className="text-center">{t("home.errorTitle")}</h1>
         <p className="text-center">{t("home.errorBody")}</p>
       </div>
-    </div>
+    </MainContent>
   );
 };
 
@@ -70,10 +69,7 @@ const renderApp = (page: ReactNode, initState: Partial<InitState>) => {
           <SkipLink />
           <ApplicationTitle />
           <GlobalErrorToast />
-          <main id={MAIN_CONTENT_ID} tabIndex={-1}>
-            {page}
-            <BackToTop />
-          </main>
+          {page}
         </AppContextProvider>
       </QueryClientProvider>
     </OidcInitializationGate>,

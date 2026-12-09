@@ -1,6 +1,9 @@
 import { PropsWithChildren } from "react";
 import { useTranslation } from "react-i18next";
 
+import { BackToTop } from "@components/back-to-top";
+import { MainContent } from "@components/skip-link";
+
 import { useOidc } from "../../auth/create-oidc";
 import { appI18n } from "../../i18n";
 import { useAppContext } from "../app-context";
@@ -26,7 +29,10 @@ export const RBACLink = ({ children }: PropsWithChildren<unknown>) => {
 
   return (
     <>
-      <div id="root-app">{children}</div>
+      <MainContent>
+        <div id="root-app">{children}</div>
+        <BackToTop />
+      </MainContent>
       <footer className="text-center">
         <button type="button" onClick={logoutAndRemoveFromStorage} className="footer-logout">
           {t("auth.logout")}
