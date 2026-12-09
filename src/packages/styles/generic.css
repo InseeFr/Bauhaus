@@ -6,11 +6,12 @@ body {
 }
 
 /* Sticky footer. Structure réelle :
-     #root > header.application-title + main
-     main  > #root-app (contenu) + footer
-   #root empile header puis main ; main occupe la hauteur restante et
-   #root-app (flex: 1) pousse le footer en bas tant que le contenu ne
-   remplit pas le viewport. Le header garde sa hauteur naturelle. */
+     #root > header.application-title + main + footer
+     main  > #root-app (contenu)
+   #root empile header, main puis footer ; main (flex: 1) occupe la hauteur
+   restante et pousse le footer en bas tant que le contenu ne remplit pas le
+   viewport. Le footer reste hors de main pour être exposé comme contentinfo.
+   Le header et le footer gardent leur hauteur naturelle. */
 #root {
   min-height: 100dvh;
   display: flex;
