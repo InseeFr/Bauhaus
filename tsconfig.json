@@ -20,7 +20,7 @@
     "isolatedModules": true,
     "noEmit": true,
     "jsx": "react-jsx",
-    "types": ["vitest/globals", "vite/client", "@testing-library/jest-dom"],
+    "types": ["vitest/globals", "vite/client", "@testing-library/jest-dom/vitest"],
     "paths": {
       "@components/*": ["./src/packages/components/*"],
       "@model/*": ["./src/packages/model/*"],

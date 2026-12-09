@@ -1,5 +1,24 @@
-import { screen } from "@testing-library/react";
+import { act, screen } from "@testing-library/react";
+import type { Root } from "react-dom/client";
 import { vi } from "vitest";
+
+const roots = vi.hoisted(() => [] as Root[]);
+
+vi.mock("react-dom/client", async (importOriginal) => {
+  const client = await importOriginal<typeof import("react-dom/client")>();
+  return {
+    ...client,
+    createRoot: (...args: Parameters<typeof client.createRoot>) => {
+      const root = client.createRoot(...args);
+      roots.push(root);
+      return root;
+    },
+  };
+});
+
+afterEach(() => {
+  act(() => roots.splice(0).forEach((root) => root.unmount()));
+});
 
 const startAppWithInitResponse = async (response: Response) => {
   vi.resetModules();
