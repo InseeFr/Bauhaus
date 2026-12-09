@@ -9,7 +9,7 @@ import { CreationUpdateItems } from "@components/creation-update-items";
 import { DisseminationStatusVisualization } from "@components/dissemination-status/disseminationStatus";
 import { ErrorBloc } from "@components/errors-bloc";
 import { Row } from "@components/layout";
-import { Note } from "@components/note";
+import { Note, SecondaryLanguageNote } from "@components/note";
 import { ValidationState } from "@components/status";
 import { PublicationStatusItem } from "@components/status/PublicationStatusItem";
 import { ValidationButton } from "@components/validationButton";
@@ -154,7 +154,7 @@ export const PartialCodelistDetailView = ({
           allowEmpty={true}
         />
         {secondLang && (
-          <Note
+          <SecondaryLanguageNote
             text={descriptionLg2}
             title={t("partial-codelists.description", { lng: "en" })}
             alone={false}

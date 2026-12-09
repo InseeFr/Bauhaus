@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 
 import { CreationUpdateItems } from "@components/creation-update-items";
 import { Row } from "@components/layout";
-import { Note } from "@components/note";
+import { Note, SecondaryLanguageNote } from "@components/note";
 import { PublicationStatusItem } from "@components/status/PublicationStatusItem";
 
 import { Operation } from "@model/Operation";
@@ -61,7 +61,7 @@ export function OperationsOperationVisualization({
           allowEmpty={true}
         />
         {secondLang && (
-          <Note
+          <SecondaryLanguageNote
             text={attr.altLabelLg2}
             title={t("app.altLabel", { lng: "en" })}
             alone={false}

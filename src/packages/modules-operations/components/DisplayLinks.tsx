@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
 import { Row } from "@components/layout";
-import { Note } from "@components/note";
+import { Note, SecondaryLanguageNote } from "@components/note";
 
 import { EMPTY_ARRAY } from "@utils/array-utils";
 
@@ -57,7 +57,7 @@ export function DisplayLinks({
         allowEmpty={true}
       />
       {secondLang && (
-        <Note
+        <SecondaryLanguageNote
           text={links.length === 1 ? displayItem(labelLg2) : displayList(labelLg2)}
           title={t(`common.${title}`, { lng: "en" })}
           alone={false}

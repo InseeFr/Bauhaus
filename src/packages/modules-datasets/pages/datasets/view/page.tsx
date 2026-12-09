@@ -15,7 +15,7 @@ import { DisseminationStatusVisualization } from "@components/dissemination-stat
 import { ErrorBloc, LoadingErrorBloc } from "@components/errors-bloc";
 import { Row } from "@components/layout";
 import { Deleting, Loading, Publishing } from "@components/loading";
-import { Note } from "@components/note";
+import { Note, SecondaryLanguageNote } from "@components/note";
 import { PageTitleBlock } from "@components/page-title-block";
 import { List } from "@components/ui/list";
 
@@ -133,7 +133,7 @@ const Dataset = (props: Readonly<DatasetTypes>) => {
           allowEmpty={true}
         />
         {secondLang && (
-          <Note
+          <SecondaryLanguageNote
             text={dataset.subTitleLg2}
             title={t("dataset.globalInformation.subtitle", { lng: "en" })}
             alone={false}
@@ -149,7 +149,7 @@ const Dataset = (props: Readonly<DatasetTypes>) => {
           allowEmpty={true}
         />
         {secondLang && (
-          <Note
+          <SecondaryLanguageNote
             text={dataset.landingPageLg2}
             title={t("dataset.globalInformation.landingPage", { lng: "en" })}
             alone={false}
@@ -216,7 +216,7 @@ const Dataset = (props: Readonly<DatasetTypes>) => {
           allowEmpty={true}
         />
         {secondLang && (
-          <Note
+          <SecondaryLanguageNote
             text={<Editor.Markdown source={dataset.descriptionLg2} />}
             title={t("dataset.notes.description", { lng: "en" })}
             alone={false}
@@ -232,7 +232,7 @@ const Dataset = (props: Readonly<DatasetTypes>) => {
           allowEmpty={true}
         />
         {secondLang && (
-          <Note
+          <SecondaryLanguageNote
             text={<Editor.Markdown source={dataset.abstractLg2} />}
             title={t("dataset.notes.abstract", { lng: "en" })}
             alone={false}
@@ -248,7 +248,7 @@ const Dataset = (props: Readonly<DatasetTypes>) => {
           allowEmpty={true}
         />
         {secondLang && (
-          <Note
+          <SecondaryLanguageNote
             text={<Editor.Markdown source={dataset.cautionLg2} />}
             title={t("dataset.notes.warning", { lng: "en" })}
             alone={false}

@@ -35,6 +35,7 @@ export const CompareNotes = ({
 
   const notesVersion1 = buildNotes(notes[select1] ?? {});
   const notesVersion2 = buildNotes(notes[select2] ?? {});
+  const lang = secondLang ? "lg2" : undefined;
 
   return (
     <div>
@@ -62,8 +63,14 @@ export const CompareNotes = ({
             text={secondLang ? notesVersion1[i]["lg2"] : notesVersion1[i]["lg1"]}
             title={t(notesVersion1[i].title)}
             alone={false}
+            lang={lang}
           />
-          <ExplanatoryNote text={secondLang ? n.lg2 : n.lg1} title={t(n.title)} alone={false} />
+          <ExplanatoryNote
+            text={secondLang ? n.lg2 : n.lg1}
+            title={t(n.title)}
+            alone={false}
+            lang={lang}
+          />
         </Row>
       ))}
     </div>

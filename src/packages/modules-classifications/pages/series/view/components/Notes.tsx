@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 
-import { ExplanatoryNote } from "@components/explanatory-note";
+import { ExplanatoryNote, SecondaryLanguageExplanatoryNote } from "@components/explanatory-note";
 import { Row } from "@components/layout";
 
 interface SeriesNotes {
@@ -26,7 +26,7 @@ export const Notes = ({ notes: { scopeNoteLg1, scopeNoteLg2 }, secondLang }: Pro
             alone={!secondLang}
           />
           {secondLang && (
-            <ExplanatoryNote
+            <SecondaryLanguageExplanatoryNote
               text={scopeNoteLg2}
               title={t("serie.scopeNote", { lng: "en" })}
               alone={false}

@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 
 import { Row } from "@components/layout";
 import { ExternalLink } from "@components/link";
-import { Note } from "@components/note";
+import { Note, SecondaryLanguageNote } from "@components/note";
 import { PublicationStatusItem } from "@components/status/PublicationStatusItem";
 
 import { Distribution } from "@model/Dataset";
@@ -70,7 +70,7 @@ export const ViewMainBlock = ({ distribution }: Readonly<{ distribution: Distrib
           allowEmpty={true}
         />
         {secondLang && (
-          <Note
+          <SecondaryLanguageNote
             text={<Editor.Markdown source={distribution.descriptionLg2} />}
             title={t("distribution.description", { lng: "en" })}
             alone={false}

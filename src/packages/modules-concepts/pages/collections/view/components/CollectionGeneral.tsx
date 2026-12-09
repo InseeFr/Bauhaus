@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { InseeOrganization } from "@components/business/organizations/organizations";
 import { CreationUpdateItems } from "@components/creation-update-items";
 import { Row } from "@components/layout";
-import { Note } from "@components/note";
+import { Note, SecondaryLanguageNote } from "@components/note";
 import type { ValidationState } from "@components/status";
 import { PublicationStatusItem } from "@components/status/PublicationStatusItem";
 
@@ -112,7 +112,7 @@ export function CollectionGeneral({ attr, secondLang }: Readonly<CollectionGener
             alone={!secondLang}
           />
           {secondLang && (
-            <Note
+            <SecondaryLanguageNote
               text={attr.descriptionLg2}
               title={t("common.descriptionTitle", {
                 lng: "en",

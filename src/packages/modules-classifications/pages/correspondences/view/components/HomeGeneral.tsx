@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 
 import { CheckSecondLang } from "@components/check-second-lang";
-import { ExplanatoryNote } from "@components/explanatory-note";
+import { ExplanatoryNote, SecondaryLanguageExplanatoryNote } from "@components/explanatory-note";
 import { Row } from "@components/layout";
 import { Note } from "@components/note";
 import { PageTitle } from "@components/page-title";
@@ -50,7 +50,7 @@ export const HomeGeneral = ({
               alone={!secondLang}
             />
             {secondLang && (
-              <ExplanatoryNote
+              <SecondaryLanguageExplanatoryNote
                 text={correspondence.descriptionLg2}
                 title={t("correspondence.description", { lng: "en" })}
                 alone={false}

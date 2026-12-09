@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 
 import { Row } from "@components/layout";
-import { Note } from "@components/note";
+import { Note, SecondaryLanguageNote } from "@components/note";
 import { SearchableList } from "@components/searchable-list";
 
 interface LevelMember {
@@ -47,7 +47,7 @@ export const Members = ({ members, classificationId, secondLang }: Props) => {
         allowEmpty={true}
       />
       {secondLang && (
-        <Note
+        <SecondaryLanguageNote
           text={
             <SearchableList
               items={membersLg2}

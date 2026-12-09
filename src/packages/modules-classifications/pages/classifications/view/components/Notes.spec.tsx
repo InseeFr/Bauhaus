@@ -5,14 +5,15 @@ import { renderNotes } from "./Notes.testing";
 
 vi.mock("@components/layout", () => import("../../../../testing/component-mocks.testing"));
 
-vi.mock("@components/explanatory-note", () => ({
-  ExplanatoryNote: ({ title, text }: any) => (
+vi.mock("@components/explanatory-note", () => {
+  const ExplanatoryNote = ({ title, text }: any) => (
     <div>
       <span data-testid="note-title">{title}</span>
       <div>{text}</div>
     </div>
-  ),
-}));
+  );
+  return { ExplanatoryNote, SecondaryLanguageExplanatoryNote: ExplanatoryNote };
+});
 
 vi.mock(
   "@uiw/react-md-editor/nohighlight",

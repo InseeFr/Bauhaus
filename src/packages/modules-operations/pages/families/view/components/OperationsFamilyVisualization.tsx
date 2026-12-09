@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { InseeOrganizationNotes } from "@components/business/creators-view";
 import { CreationUpdateItems } from "@components/creation-update-items";
 import { Row } from "@components/layout";
-import { Note } from "@components/note";
+import { Note, SecondaryLanguageNote } from "@components/note";
 import { PublicationStatusItem } from "@components/status/PublicationStatusItem";
 
 import { Family } from "@model/operations/family";
@@ -52,7 +52,7 @@ export function OperationsFamilyVisualization({
           allowEmpty={true}
         />
         {secondLang && (
-          <Note
+          <SecondaryLanguageNote
             text={renderMarkdownElement(attr.abstractLg2)}
             title={t("common.summary", { lng: "en" })}
             alone={false}

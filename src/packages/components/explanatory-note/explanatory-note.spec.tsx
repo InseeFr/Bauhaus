@@ -1,8 +1,16 @@
 // @vitest-environment jsdom
-import { render } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
+import type { PropsWithChildren } from "react";
 import { describe, expect, it } from "vitest";
 
-import { ExplanatoryNote } from "./";
+import { AppContextProvider, AppProperties } from "../../application/app-context";
+import { ExplanatoryNote, SecondaryLanguageExplanatoryNote } from "./";
+
+const SpanishSecondLang = ({ children }: PropsWithChildren) => (
+  <AppContextProvider lg1="fr" lg2="es" properties={{} as AppProperties}>
+    {children}
+  </AppContextProvider>
+);
 
 describe("ExplanatoryNote", () => {
   it("renders nothing when text is undefined", () => {
@@ -41,5 +49,13 @@ describe("ExplanatoryNote", () => {
   it("uses the half-width column when alone is false", () => {
     const { container } = render(<ExplanatoryNote title="Not Alone" text="Hello" />);
     expect(container.querySelector(".lg\\:col-6")).toBeInTheDocument();
+  });
+
+  it("declares the configured second language on a secondary language note", () => {
+    render(<SecondaryLanguageExplanatoryNote title="Resumen" text="Un resumen" />, {
+      wrapper: SpanishSecondLang,
+    });
+
+    expect(screen.getByText("Un resumen").closest("[lang]")).toHaveAttribute("lang", "es");
   });
 });

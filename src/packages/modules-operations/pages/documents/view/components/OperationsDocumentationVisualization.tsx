@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 
 import { Row } from "@components/layout";
 import { ExternalLink } from "@components/link";
-import { Note } from "@components/note";
+import { Note, SecondaryLanguageNote } from "@components/note";
 
 import { Codelist } from "@model/Codelist";
 import { Document } from "@model/operations/document";
@@ -105,7 +105,7 @@ export function OperationsDocumentationVisualization({
           allowEmpty={true}
         />
         {secondLang && (
-          <Note
+          <SecondaryLanguageNote
             text={attr.descriptionLg2}
             title={t("app.descriptionTitle", { lng: "en" })}
             alone={false}

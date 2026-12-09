@@ -4,7 +4,7 @@ import { Link } from "react-router";
 import { InseeOrganizationNotes } from "@components/business/creators-view";
 import { CreationUpdateItems } from "@components/creation-update-items";
 import { Row } from "@components/layout";
-import { Note } from "@components/note";
+import { Note, SecondaryLanguageNote } from "@components/note";
 import { PublicationStatusItem } from "@components/status/PublicationStatusItem";
 
 import { SeriesGroup } from "@model/operations/series-group";
@@ -46,7 +46,7 @@ export const SeriesGroupVisualization = ({
           allowEmpty={true}
         />
         {secondLang && (
-          <Note
+          <SecondaryLanguageNote
             text={group.descriptionLg2}
             title={t("seriesGroups.description", { lng: "en" })}
             alone={false}

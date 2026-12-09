@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 
-import { ExplanatoryNote } from "@components/explanatory-note";
+import { ExplanatoryNote, SecondaryLanguageExplanatoryNote } from "@components/explanatory-note";
 import { Row } from "@components/layout";
 
 import { componentsI18n } from "../i18n";
@@ -28,7 +28,7 @@ export const NoteVisualization = ({ params, secondLang, md }: Readonly<NoteVizua
           allowEmpty={note.showEmptyLg1}
         />
         {secondLang && (
-          <ExplanatoryNote
+          <SecondaryLanguageExplanatoryNote
             text={note.lg2}
             title={withSuffix(t(note.title, { lng: "en" }), note.titleSuffixLg2)}
             alone={false}

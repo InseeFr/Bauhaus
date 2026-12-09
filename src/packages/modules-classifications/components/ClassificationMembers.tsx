@@ -2,7 +2,7 @@ import type { ReactElement } from "react";
 import { Link } from "react-router";
 
 import { Row } from "@components/layout";
-import { Note } from "@components/note";
+import { Note, SecondaryLanguageNote } from "@components/note";
 
 type Member = {
   id: string;
@@ -47,7 +47,7 @@ export const ClassificationMembers = ({
     <Row>
       <Note title={titleD1} text={<ul>{membersLg1}</ul>} alone={!secondLang} />
       {secondLang && isMembersLg2 && (
-        <Note title={titleD2} text={<ul>{membersLg2}</ul>} alone={false} />
+        <SecondaryLanguageNote title={titleD2} text={<ul>{membersLg2}</ul>} alone={false} />
       )}
     </Row>
   );
