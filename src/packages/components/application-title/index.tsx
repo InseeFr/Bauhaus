@@ -8,14 +8,10 @@ export const ApplicationTitle = () => {
 
   return (
     <header className="application-title">
-      <div className="application-title-container">
-        <div className="application-title-wrapper flex">
-          <h1 className="flex">
-            <img src="/img/logo.svg" alt="" />
-            <span className="application-title-text">{t("welcome")}</span>
-          </h1>
-        </div>
-      </div>
+      <h1>
+        <img src="/img/logo.svg" alt="" />
+        <span className="application-title-text">{t("welcome")}</span>
+      </h1>
     </header>
   );
 };
