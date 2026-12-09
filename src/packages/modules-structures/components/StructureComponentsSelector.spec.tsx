@@ -243,4 +243,10 @@ describe("StructureComponentsSelector", () => {
     expect(screen.getByText("Composante c3")).toBeInTheDocument();
     expect(screen.queryByText("Composante c1")).toBeNull();
   });
+
+  it("nomme le tableau des composantes", () => {
+    renderSelector();
+
+    expect(screen.getByRole("table", { name: "Components" })).toBeInTheDocument();
+  });
 });

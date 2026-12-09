@@ -51,6 +51,7 @@
     "totalColumn": "Total",
     "provisionalCountLabel": "dont « provisoires »",
     "concepts": {
+      "listCaption": "Liste des {{type}} de concepts",
       "labelColumn": "Concepts",
       "disseminationColumn": "Statut de diffusion",
       "statusValid": "Publié",
@@ -66,6 +67,7 @@
       }
     },
     "collections": {
+      "listCaption": "Liste des {{type}} de collections",
       "labelColumn": "Collections",
       "membersColumn": "Nombre de concepts",
       "statusValid": "Publiée",

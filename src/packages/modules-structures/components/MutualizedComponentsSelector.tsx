@@ -98,7 +98,14 @@ export const MutualizedComponentsSelector = ({
       hidden={hidden}
       title={t("component.mutualizedComponents") + " "}
     >
-      {error ? <ErrorBloc error={error} /> : <ComponentsTable components={componentsWithActions} />}
+      {error ? (
+        <ErrorBloc error={error} />
+      ) : (
+        <ComponentsTable
+          caption={t("component.mutualizedComponents")}
+          components={componentsWithActions}
+        />
+      )}
       <RightSlidingPanel isOpen={openPanel} onHide={() => setOpenPanel(false)}>
         <ComponentDetail
           component={selectedComponent}

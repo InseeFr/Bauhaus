@@ -1,3 +1,5 @@
+import { screen } from "@testing-library/react";
+
 import { renderWithRouter } from "../../../../../tests/render";
 import { HomeAssociations } from "./HomeAssociations";
 
@@ -29,5 +31,17 @@ describe("correspondence-home-associations", () => {
         secondLang={false}
       />,
     );
+  });
+
+  it("names the associations table with a caption", () => {
+    renderWithRouter(
+      <HomeAssociations
+        associations={associations}
+        correspondence={correspondence}
+        secondLang={false}
+      />,
+    );
+
+    expect(screen.getByRole("table", { name: "Association list" })).toBeInTheDocument();
   });
 });

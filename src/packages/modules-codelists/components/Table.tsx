@@ -34,6 +34,7 @@ export const Table = ({
 
   return (
     <DataTable
+      caption={t("codes.pluralTitle")}
       loading={loading}
       lazy
       first={state.first}

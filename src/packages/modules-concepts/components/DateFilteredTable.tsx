@@ -14,6 +14,7 @@ type Props<T extends object> = {
   data: T[];
   dateField: keyof T & string;
   typeByLang: string;
+  caption: string;
   globalFilterFields: string[];
   onRowClick: (item: T) => void;
   children: React.ReactNode;
@@ -23,6 +24,7 @@ export function DateFilteredTable<T extends object>({
   data,
   dateField,
   typeByLang,
+  caption,
   globalFilterFields,
   onRowClick,
   children,
@@ -50,6 +52,7 @@ export function DateFilteredTable<T extends object>({
       </p>
       <Panel>
         <DataTable
+          caption={caption}
           value={filteredData}
           globalFilterFields={globalFilterFields}
           onRowClick={({ data: item }) => onRowClick(item as T)}

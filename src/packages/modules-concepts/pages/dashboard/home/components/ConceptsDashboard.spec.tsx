@@ -35,7 +35,9 @@ describe("dashboard-home", () => {
   it("affiche le récapitulatif des concepts par défaut", () => {
     render();
 
-    expect(screen.getByText(/State of the concepts repository at/)).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: /State of the concepts repository at/ }),
+    ).toBeInTheDocument();
     expect(screen.queryByText(/State of the collections repository at/)).not.toBeInTheDocument();
   });
 
@@ -44,7 +46,9 @@ describe("dashboard-home", () => {
 
     fireEvent.click(entries()[5]);
 
-    expect(screen.getByText(/State of the collections repository at/)).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: /State of the collections repository at/ }),
+    ).toBeInTheDocument();
     expect(screen.queryByText(/State of the concepts repository at/)).not.toBeInTheDocument();
   });
 

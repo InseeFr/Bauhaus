@@ -51,6 +51,7 @@
     "totalColumn": "Total",
     "provisionalCountLabel": "of which \"provisional\"",
     "concepts": {
+      "listCaption": "Concepts {{type}} list",
       "labelColumn": "Concepts",
       "disseminationColumn": "Dissemination status",
       "statusValid": "Published",
@@ -66,6 +67,7 @@
       }
     },
     "collections": {
+      "listCaption": "Collections {{type}} list",
       "labelColumn": "Collections",
       "membersColumn": "Number of concepts",
       "statusValid": "Published",

@@ -60,13 +60,21 @@ export function CollectionsSummary({
         {t("dashboard.collections.summary.title")} {today()}
       </h3>
       <Panel>
-        <DataTable value={data} withPagination={false}>
+        <DataTable
+          caption={`${t("dashboard.collections.summary.title")} ${today()}`}
+          value={data}
+          withPagination={false}
+        >
           <Column field="type" header=""></Column>
           <Column field="total" header={t("dashboard.totalColumn")}></Column>
         </DataTable>
       </Panel>
       <Panel>
-        <DataTable value={dataStamps} globalFilterFields={["stamp"]}>
+        <DataTable
+          caption={t("dashboard.collections.summary.byOwnerColumn")}
+          value={dataStamps}
+          globalFilterFields={["stamp"]}
+        >
           <Column
             field="stamp"
             header={t("dashboard.collections.summary.byOwnerColumn")}
