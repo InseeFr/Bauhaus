@@ -20,7 +20,10 @@ import {
 } from "../../../hooks/usePhysicalInstancesSearch";
 import { useReuseVariables } from "../../../hooks/useReuseVariables";
 import { useRollover } from "../../../hooks/useRollover";
-import { useStudyUnitVariables } from "../../../hooks/useStudyUnitVariables";
+import {
+  useStudyUnitVariableUsages,
+  useStudyUnitVariables,
+} from "../../../hooks/useStudyUnitVariables";
 import { NewFromDialog } from "./NewFromDialog";
 
 vi.mock("react-i18next", () => import("../../../i18n.testing"));
@@ -165,6 +168,7 @@ beforeEach(() => {
     isLoading: false,
   } as any);
   vi.mocked(useStudyUnitVariables).mockReturnValue({ data: [], isLoading: false } as any);
+  vi.mocked(useStudyUnitVariableUsages).mockReturnValue({ data: [], isLoading: false } as any);
 });
 
 const wrapper = ({ children }: { children: ReactNode }) => {
@@ -602,6 +606,41 @@ describe("NewFromDialog", () => {
           }),
         }),
       );
+    });
+
+    it("distingue les variables homonymes par le titre de leur fichier de données", async () => {
+      vi.mocked(useStudyUnitVariables).mockReturnValue({
+        data: [derived("VAR_1_A", "RESIDENCE", "VAR_1"), derived("VAR_1_B", "RESIDENCE", "VAR_1")],
+        isLoading: false,
+      } as any);
+      const usage = (variableId: string, physicalInstanceLabel: string) => ({
+        studyUnitAgencyId: "fr.insee",
+        studyUnitId: "su-2026",
+        studyUnitLabel: "Recensement 2026",
+        physicalInstanceAgencyId: "fr.insee",
+        physicalInstanceId: `pi-${variableId}`,
+        physicalInstanceLabel,
+        variableAgencyId: "fr.insee",
+        variableId,
+        variableLabel: null,
+      });
+      vi.mocked(useStudyUnitVariableUsages).mockReturnValue({
+        data: [usage("VAR_1_A", "Individus 2026"), usage("VAR_1_B", "Logements 2026")],
+        isLoading: false,
+      } as any);
+      const user = await goToRolloverForm();
+      await chooseTarget(user);
+
+      const group = choiceGroup("SEXE");
+      expect(within(group).getByRole("radio", { name: /Individus 2026/ })).toHaveAttribute(
+        "value",
+        "VAR_1_A",
+      );
+      expect(within(group).getByRole("radio", { name: /Logements 2026/ })).toHaveAttribute(
+        "value",
+        "VAR_1_B",
+      );
+      expect(vi.mocked(useStudyUnitVariableUsages)).toHaveBeenLastCalledWith("fr.insee", "su-2026");
     });
 
     it("laisse dupliquer malgré une variable déjà dérivée", async () => {

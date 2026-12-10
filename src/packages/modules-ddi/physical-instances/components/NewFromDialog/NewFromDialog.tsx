@@ -32,11 +32,14 @@ import {
 } from "../../../hooks/usePhysicalInstancesSearch";
 import { useReuseVariables } from "../../../hooks/useReuseVariables";
 import { RolloverVariable, useRollover } from "../../../hooks/useRollover";
-import { useStudyUnitVariables } from "../../../hooks/useStudyUnitVariables";
+import {
+  useStudyUnitVariableUsages,
+  useStudyUnitVariables,
+} from "../../../hooks/useStudyUnitVariables";
 import { formatDate } from "../../../utils/formatDate";
 import { pickLang } from "../../../utils/multilingual";
 import { buildDataRelationshipLabel, buildLogicalRecordLabel } from "../../constants";
-import type { Variable } from "../../types/api";
+import type { CodeListUsage, Variable } from "../../types/api";
 import { itemsOfType } from "../../types/ddi4Items";
 import "./NewFromDialog.css";
 
@@ -517,6 +520,18 @@ const indexDerivedBySource = (targetVariables: Variable[]) => {
   return bySource;
 };
 
+const indexFileTitlesByVariable = (usages: CodeListUsage[]) => {
+  const byVariable = new Map<string, string[]>();
+  for (const { variableId, physicalInstanceLabel } of usages) {
+    if (!physicalInstanceLabel) continue;
+    const titles = byVariable.get(variableId) ?? [];
+    if (!titles.includes(physicalInstanceLabel)) {
+      byVariable.set(variableId, [...titles, physicalInstanceLabel]);
+    }
+  }
+  return byVariable;
+};
+
 interface RolloverStepProps {
   source: SourceInstance;
   onBack: () => void;
@@ -586,6 +601,11 @@ const RolloverStep = ({ source, onBack, onSubmittingChange }: Readonly<RolloverS
     error: targetVariablesError,
   } = useStudyUnitVariables(target?.Agency ?? "", target?.ID ?? "", !!target);
   const derivedBySource = useMemo(() => indexDerivedBySource(targetVariables), [targetVariables]);
+  const { data: targetUsages } = useStudyUnitVariableUsages(target?.Agency ?? "", target?.ID ?? "");
+  const fileTitlesByVariable = useMemo(
+    () => indexFileTitlesByVariable(targetUsages ?? []),
+    [targetUsages],
+  );
   const candidatesOf = (sourceId: string) => derivedBySource.get(sourceId) ?? NO_CANDIDATES;
   const isTargetReady = !!target && !isLoadingTargetVariables && !targetVariablesError;
 
@@ -794,6 +814,11 @@ const RolloverStep = ({ source, onBack, onSubmittingChange }: Readonly<RolloverS
                                 ? ` — ${pickLang(candidate.Label, lang)}`
                                 : ""}
                             </span>
+                            {fileTitlesByVariable.has(candidate.ID) && (
+                              <span className="new-from-choice-detail">
+                                {` (${fileTitlesByVariable.get(candidate.ID)?.join(", ")})`}
+                              </span>
+                            )}
                           </label>
                         </div>
                       );

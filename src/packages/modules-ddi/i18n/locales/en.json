@@ -41,7 +41,7 @@
         "choice": "Rollover of variable {{name}}",
         "ambiguous": "Several variables of the chosen study unit derive from this one: choose the one to reuse, or duplicate.",
         "loadingTarget": "Looking for variables already rolled over into this study unit…",
-        "copy": "Create a new copy",
+        "copy": "Create a new variant",
         "alreadyRolledOver": "This variable has already been rolled over into the chosen study unit.",
         "reuse": "Reuse {{name}}",
         "summary": "{{copied}} variable(s) duplicated, {{reused}} reused, {{pending}} choice(s) left to make."

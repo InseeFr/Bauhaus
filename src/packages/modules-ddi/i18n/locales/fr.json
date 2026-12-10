@@ -41,7 +41,7 @@
         "choice": "Reprise de la variable {{name}}",
         "ambiguous": "Plusieurs variables de l'opération choisie dérivent de celle-ci : choisissez celle à réutiliser, ou dupliquez.",
         "loadingTarget": "Recherche des variables déjà reprises dans cette opération…",
-        "copy": "Créer une nouvelle copie",
+        "copy": "Créer une nouvelle variante",
         "alreadyRolledOver": "Cette variable a déjà été reprise dans l'opération choisie.",
         "reuse": "Réutiliser {{name}}",
         "summary": "{{copied}} variable(s) dupliquée(s), {{reused}} réutilisée(s), {{pending}} choix restant à faire."
