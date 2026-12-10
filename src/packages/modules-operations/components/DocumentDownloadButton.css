@@ -1,0 +1,14 @@
+.document-download-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--p-primary-color, #337ab7);
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.document-download-button:disabled {
+  cursor: progress;
+}
