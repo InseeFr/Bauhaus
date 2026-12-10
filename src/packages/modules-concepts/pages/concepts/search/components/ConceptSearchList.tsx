@@ -1,4 +1,4 @@
-import { ReactElement } from "react";
+import { ReactElement, useId } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
@@ -42,6 +42,49 @@ const defaultFormState = {
   dateModifiedEnd: "",
   disseminationStatus: "",
   validationStatus: "",
+};
+
+const DateRangeField = ({
+  label,
+  transition,
+  startLabel,
+  endLabel,
+  start,
+  end,
+  onStartChange,
+  onEndChange,
+}: Readonly<{
+  label: string;
+  transition: string;
+  startLabel: string;
+  endLabel: string;
+  start: string;
+  end: string;
+  onStartChange: (value: string) => void;
+  onEndChange: (value: string) => void;
+}>) => {
+  const labelId = useId();
+
+  return (
+    <fieldset className="field col-12 md:col-6" aria-labelledby={labelId}>
+      <label id={labelId}>{label}</label>
+      <div className="flex align-items-center gap-2">
+        <DatePicker
+          className="flex-1"
+          ariaLabel={startLabel}
+          value={start}
+          onChange={(value?: string) => onStartChange(value ?? "")}
+        />
+        <span className="white-space-nowrap">{transition}</span>
+        <DatePicker
+          className="flex-1"
+          ariaLabel={endLabel}
+          value={end}
+          onChange={(value?: string) => onEndChange(value ?? "")}
+        />
+      </div>
+    </fieldset>
+  );
 };
 
 interface ConceptSearchListProps {
@@ -159,38 +202,26 @@ export const ConceptSearchList = ({
                 />
               )}
             </SearchField>
-            <div className="field col-12 md:col-6">
-              <label>{t("concept.dateMessage.creation")}</label>
-              <div className="flex align-items-center gap-2">
-                <DatePicker
-                  className="flex-1"
-                  value={dateCreatedStart}
-                  onChange={(value?: string) => handleChange("dateCreatedStart", value ?? "")}
-                />
-                <span className="white-space-nowrap">{t("concept.dateMessage.transition")}</span>
-                <DatePicker
-                  className="flex-1"
-                  value={dateCreatedEnd}
-                  onChange={(value?: string) => handleChange("dateCreatedEnd", value ?? "")}
-                />
-              </div>
-            </div>
-            <div className="field col-12 md:col-6">
-              <label>{t("concept.dateMessage.update")}</label>
-              <div className="flex align-items-center gap-2">
-                <DatePicker
-                  className="flex-1"
-                  value={dateModifiedStart}
-                  onChange={(value?: string) => handleChange("dateModifiedStart", value ?? "")}
-                />
-                <span className="white-space-nowrap">{t("concept.dateMessage.transition")}</span>
-                <DatePicker
-                  className="flex-1"
-                  value={dateModifiedEnd}
-                  onChange={(value?: string) => handleChange("dateModifiedEnd", value ?? "")}
-                />
-              </div>
-            </div>
+            <DateRangeField
+              label={t("concept.dateMessage.creation")}
+              transition={t("concept.dateMessage.transition")}
+              startLabel={t("concept.dateMessage.creationStart")}
+              endLabel={t("concept.dateMessage.creationEnd")}
+              start={dateCreatedStart}
+              end={dateCreatedEnd}
+              onStartChange={(value) => handleChange("dateCreatedStart", value)}
+              onEndChange={(value) => handleChange("dateCreatedEnd", value)}
+            />
+            <DateRangeField
+              label={t("concept.dateMessage.update")}
+              transition={t("concept.dateMessage.transition")}
+              startLabel={t("concept.dateMessage.updateStart")}
+              endLabel={t("concept.dateMessage.updateEnd")}
+              start={dateModifiedStart}
+              end={dateModifiedEnd}
+              onStartChange={(value) => handleChange("dateModifiedStart", value)}
+              onEndChange={(value) => handleChange("dateModifiedEnd", value)}
+            />
           </AdvancedSearchCard>
         </>
       }

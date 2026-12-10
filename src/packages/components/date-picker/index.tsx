@@ -6,6 +6,7 @@ interface DatePickerTypes {
   value?: string;
   onChange?: (value?: string) => void;
   inputId?: string;
+  ariaLabel?: string;
   disabled?: boolean;
   className?: string;
 }
@@ -14,6 +15,7 @@ export const DatePicker = ({
   value,
   onChange,
   inputId,
+  ariaLabel,
   disabled,
   className,
 }: Readonly<DatePickerTypes>) => {
@@ -23,6 +25,7 @@ export const DatePicker = ({
     <Calendar
       className={className}
       inputId={inputId}
+      ariaLabel={ariaLabel}
       dateFormat="dd/mm/yy"
       value={date}
       disabled={disabled}

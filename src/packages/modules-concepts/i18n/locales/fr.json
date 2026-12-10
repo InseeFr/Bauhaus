@@ -175,7 +175,11 @@
     "dateMessage": {
       "creation": "Concept créé entre le",
       "update": "Concept modifié entre le",
-      "transition": "et le"
+      "transition": "et le",
+      "creationStart": "Date de création – début",
+      "creationEnd": "Date de création – fin",
+      "updateStart": "Date de modification – début",
+      "updateEnd": "Date de modification – fin"
     },
     "general": {
       "globalInformationsTitle": "Informations générales",

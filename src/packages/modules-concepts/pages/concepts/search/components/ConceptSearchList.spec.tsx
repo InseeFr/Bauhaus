@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { Route, Routes } from "react-router";
 
@@ -73,6 +73,24 @@ describe("concepts-advanced-search", () => {
       expect(container.querySelector(`label[for="${id}"]`)).not.toBeNull();
     });
   });
+
+  it.each([
+    ["Concept created between", "Creation date – from", "Creation date – to"],
+    ["Concept modified between", "Modification date – from", "Modification date – to"],
+  ])(
+    "gives each date input of the %s range an explicit accessible name",
+    (rangeLabel, startLabel, endLabel) => {
+      renderSearch();
+
+      const range = screen.getByRole("group", { name: rangeLabel });
+      expect(within(range).getByRole("combobox", { name: startLabel })).toBeInstanceOf(
+        HTMLInputElement,
+      );
+      expect(within(range).getByRole("combobox", { name: endLabel })).toBeInstanceOf(
+        HTMLInputElement,
+      );
+    },
+  );
 
   it("lets the user filter creators by organization (HIE) and not by stamp", () => {
     renderSearch();
