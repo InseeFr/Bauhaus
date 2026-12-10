@@ -27,34 +27,22 @@ footer {
   /* Reprend à l'identique ce que le bouton tenait de Bootstrap (`btn btn-primary`), en px :
      la racine à 10px réduirait les `rem`. */
   > .footer-logout {
-    display: inline-flex;
-    align-items: center;
-    justify-content: flex-start;
-    gap: 0.5em;
-    margin-top: 24px;
-    margin-bottom: 24px;
+    display: block;
+    margin: 24px auto;
     padding: 6px 12px;
     border: 1px solid #585e76;
     border-radius: 4px;
     background-color: #585e76;
-    background-image: none;
     color: #fff;
     font-size: 14px;
-    font-weight: normal;
     line-height: 1.4286;
-    text-align: left;
-    white-space: nowrap;
-    vertical-align: middle;
     cursor: pointer;
-    touch-action: manipulation;
-    user-select: none;
 
     &:hover,
     &:focus,
     &:active {
       border-color: #474c61;
       background-color: #474c61;
-      color: #fff;
     }
 
     &:active {
@@ -67,37 +55,32 @@ footer {
     }
   }
 
-  p {
-    color: #0b0b55;
-    font-weight: bold;
-  }
-
-  > div {
-    background-color: #f2f2f2;
+  > .footer-bar {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     align-items: center;
     min-height: 90px;
-
-    > #bauhausVersion {
-      padding-left: 30px;
-
-      p {
-        color: #62646b;
-      }
-    }
+    background-color: #f2f2f2;
   }
+}
 
-  a:first-child {
-    border-right: 2px solid #82848b;
-    padding-right: 20px;
-  }
+.footer-version {
+  margin: 0;
+  padding-left: 30px;
+  color: #62646b;
+  font-weight: bold;
+}
 
-  a:nth-of-type(2) {
+.footer-logos {
+  text-align: center;
+
+  > a + a {
+    margin-left: 20px;
     padding-left: 20px;
+    border-left: 2px solid #82848b;
   }
 
-  a > img {
+  img {
     width: 20%;
   }
 }
@@ -106,46 +89,38 @@ footer {
 @media (width <= 750px) {
   footer {
     > .footer-logout {
-      margin-top: 30px;
-      margin-bottom: 30px;
+      margin-block: 30px;
     }
 
-    > div {
+    > .footer-bar {
       grid-template-columns: 1fr;
       justify-items: center;
       gap: 1.5em;
       padding: 1.5em 0;
     }
+  }
 
-    #bauhausVersion {
-      padding-left: 0;
+  .footer-version {
+    padding-left: 0;
+    text-align: center;
+  }
 
-      p {
-        margin: 0;
-        text-align: center;
-      }
-    }
-
-    .footer-logos {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 1.5em;
-    }
+  .footer-logos {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.5em;
 
     /* Le séparateur vertical entre les deux logos devient horizontal. */
-    a:first-child {
-      border-right: none;
-      border-bottom: 2px solid #82848b;
-      padding-right: 0;
-      padding-bottom: 1.5em;
-    }
-
-    a:nth-of-type(2) {
+    > a + a {
+      margin-left: 0;
+      padding-top: 1.5em;
       padding-left: 0;
+      border-top: 2px solid #82848b;
+      border-left: none;
     }
 
-    a > img {
+    img {
       width: 120px;
     }
   }

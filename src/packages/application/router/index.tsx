@@ -33,14 +33,12 @@ export const RBACLink = ({ children }: PropsWithChildren<unknown>) => {
         <div id="root-app">{children}</div>
         <BackToTop />
       </MainContent>
-      <footer className="text-center">
+      <footer>
         <button type="button" onClick={logoutAndRemoveFromStorage} className="footer-logout">
           {t("auth.logout")}
         </button>
-        <div>
-          <div id="bauhausVersion">
-            <p className="text-left">{footer}</p>
-          </div>
+        <div className="footer-bar">
+          <p className="footer-version">{footer}</p>
           <div className="footer-logos">
             <a href="https://www.insee.fr">
               <img src="/img/insee_logo_bas_de_page-01.svg" alt="logo insee" />
