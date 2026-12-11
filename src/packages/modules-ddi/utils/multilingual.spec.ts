@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 
-import { pickLang, makeEntry, type LangString } from "./multilingual";
+import { pickFirstLang, pickLang, makeEntry, type LangString } from "./multilingual";
 
 const entries: LangString[] = [
   { "@language": "fr-FR", "@value": "Titre FR" },
@@ -18,12 +18,22 @@ describe("pickLang", () => {
     expect(pickLang(subtagEntries, "fr-FR")).toBe("Titre FR subtag");
   });
 
-  it("returns undefined when no entry matches", () => {
-    expect(pickLang(entries, "de-DE")).toBeUndefined();
+  it("falls back to the first available entry when the requested language is missing", () => {
+    expect(pickLang(entries, "de-DE")).toBe("Titre FR");
   });
 
   it("returns undefined when input is undefined", () => {
     expect(pickLang(undefined, "fr-FR")).toBeUndefined();
+  });
+});
+
+describe("pickFirstLang", () => {
+  it("falls back on the next configured language when the first one is missing", () => {
+    expect(pickFirstLang(entries, ["de-DE", "en-GB"])).toBe("Title EN");
+  });
+
+  it("returns the first entry when none of the configured languages is present", () => {
+    expect(pickFirstLang(entries, ["de-DE", "it-IT"])).toBe("Titre FR");
   });
 });
 

@@ -10,7 +10,7 @@ export const pickLang = (entries: LangString[] | undefined, lang: string): strin
   if (exact) return exact["@value"];
   const target = primaryTag(lang);
   const fallback = entries.find((e) => primaryTag(e["@language"]) === target);
-  return fallback?.["@value"];
+  return (fallback ?? entries[0])["@value"];
 };
 
 export const pickFirstLang = (
@@ -19,8 +19,10 @@ export const pickFirstLang = (
 ): string | undefined => {
   if (!entries || entries.length === 0) return undefined;
   for (const lang of langs) {
-    const value = pickLang(entries, lang);
-    if (value !== undefined) return value;
+    const match =
+      entries.find((e) => e["@language"] === lang) ??
+      entries.find((e) => primaryTag(e["@language"]) === primaryTag(lang));
+    if (match) return match["@value"];
   }
   return entries[0]["@value"];
 };

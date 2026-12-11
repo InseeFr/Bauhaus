@@ -107,6 +107,32 @@ describe("usePhysicalInstancesData", () => {
     vi.clearAllMocks();
   });
 
+  it("reads the title and the variables in the default Colectica language", async () => {
+    appProperties.colecticaLangs = ["en-GB"];
+    const bilingual = (fr: string, en: string) => [
+      { "@language": "fr-FR", "@value": fr },
+      { "@language": "en-GB", "@value": en },
+    ];
+
+    const result = await renderWithSuccessfulFetch(
+      envelope({
+        PhysicalInstance: [{ ID: "pi", Citation: { Title: bilingual("Enquête", "Survey") } }],
+        DataRelationship: [{ ID: "dr", Label: bilingual("Relation", "Relationship") }],
+        Variable: [
+          {
+            ID: "1",
+            VariableName: bilingual("AGE_FR", "AGE_EN"),
+            Label: bilingual("Âge", "Age"),
+          },
+        ],
+      }),
+    );
+
+    expect(result.current.title).toBe("Survey");
+    expect(result.current.dataRelationshipName).toBe("Relationship");
+    expect(result.current.variables[0]).toMatchObject({ name: "AGE_EN", label: "Age" });
+  });
+
   it("should fetch and transform data successfully", async () => {
     const result = await renderWithSuccessfulFetch(mockApiResponse);
 

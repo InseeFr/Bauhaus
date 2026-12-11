@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { DDIApi } from "@sdk/index";
+import { DDIApi } from "@sdk/ddi-api";
 
 import { createQueryClient } from "../../application/query-client";
 import { mountAgainLongAfter } from "../../tests/query-freshness.testing";
@@ -15,7 +15,7 @@ vi.mock("../../application/app-context", () => ({
   useAppContext: () => ({ properties: {} }),
 }));
 
-vi.mock("../../sdk", () => ({
+vi.mock("@sdk/ddi-api", () => ({
   DDIApi: {
     getPhysicalInstance: vi.fn(),
     getMutualizedCodeList: vi.fn(),

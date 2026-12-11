@@ -7,13 +7,12 @@ import { Note } from "@components/note";
 import { Codelist } from "@model/Codelist";
 import { Document } from "@model/operations/document";
 
-import { getBaseURI } from "@sdk/index";
-
 import { getLang } from "@utils/dictionary";
 import { formatFileSize } from "@utils/file-size";
 import { useTitle } from "@utils/hooks/useTitle";
 
 import { LINK } from "../../../../../constants/documentType";
+import { DocumentDownloadButton } from "../../../../components/DocumentDownloadButton";
 import { RelationsView } from "../../../../components/RelationsView";
 import { isDocument } from "../../../../utils/isDocument";
 import { isLink } from "../../../../utils/isLink";
@@ -93,8 +92,6 @@ export function OperationsDocumentationVisualization({
 
   const sims = formatSims(attr.sims!);
 
-  const baseURI = getBaseURI();
-
   return (
     <>
       <Row>
@@ -128,9 +125,7 @@ export function OperationsDocumentationVisualization({
           <Note
             text={
               <>
-                <ExternalLink href={`${baseURI}/documents/document/${id}/file`}>
-                  {attr.labelLg1}
-                </ExternalLink>
+                <DocumentDownloadButton id={id!} label={attr.labelLg1} />
                 {attr.size !== undefined && <FileSize bytes={attr.size} />}
               </>
             }

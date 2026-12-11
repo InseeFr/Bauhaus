@@ -7,6 +7,8 @@ import { Document } from "@model/operations/document";
 
 import { getLang } from "@utils/dictionary";
 
+import { expectNoBootstrapClass } from "../../../../../tests/bootstrap-classes.testing";
+import { createQueryWrapper } from "../../../../hooks/queryClientWrapper.testing";
 import {
   DocumentsStoreContextType,
   DocumentsStoreProvider,
@@ -15,6 +17,7 @@ import { DocumentsBloc } from "./DocumentsBloc";
 
 vi.mock("@sdk/build-api", () => ({
   getBaseURI: vi.fn().mockReturnValue("http://base-uri"),
+  buildApi: vi.fn().mockReturnValue({}),
 }));
 
 const translations: Record<string, string> = {
@@ -68,7 +71,9 @@ const documents = [
 const NO_DOCUMENTS: Document[] = [];
 
 const renderWithStoreValue = (value: DocumentsStoreContextType, component: ReactElement) =>
-  render(<DocumentsStoreProvider value={value}>{component}</DocumentsStoreProvider>);
+  render(<DocumentsStoreProvider value={value}>{component}</DocumentsStoreProvider>, {
+    wrapper: createQueryWrapper().wrapper,
+  });
 
 export const renderWithStore = async (component: ReactElement) =>
   renderWithStoreValue(
@@ -84,6 +89,19 @@ export const renderWithStore = async (component: ReactElement) =>
 describe("DocumentsBloc", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+  });
+
+  it("ne pose aucune classe Bootstrap sur le sélecteur de documents", async () => {
+    await renderWithStore(
+      <DocumentsBloc
+        documents={documents}
+        localPrefix="Lg1"
+        editMode={true}
+        objectType="documents"
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Add a document" }));
+    expectNoBootstrapClass();
   });
 
   it("should display nothing if the documents props is not defined", async () => {

@@ -2,11 +2,10 @@ import { render, screen } from "@testing-library/react";
 
 import { Document } from "@model/operations/document";
 
+import { createQueryWrapper } from "../../../../hooks/queryClientWrapper.testing";
 import { OperationsDocumentationVisualization } from "./OperationsDocumentationVisualization";
 
-vi.mock("../../../../../sdk", () => ({
-  getBaseURI: vi.fn().mockReturnValue("http://base-uri"),
-}));
+vi.mock("@sdk/general-api", () => ({ GeneralApi: { getDocumentFile: vi.fn() } }));
 
 const document = {
   descriptionLg1: "descriptionLg1",
@@ -18,7 +17,9 @@ const document = {
 } as unknown as Document;
 
 const renderDocumentation = (attr: Document, secondLang: boolean) =>
-  render(<OperationsDocumentationVisualization attr={attr} secondLang={secondLang} />);
+  render(<OperationsDocumentationVisualization attr={attr} secondLang={secondLang} />, {
+    wrapper: createQueryWrapper().wrapper,
+  });
 
 describe("OperationsDocumentationVisualization", () => {
   beforeEach(() => {
@@ -66,7 +67,7 @@ describe("OperationsDocumentationVisualization", () => {
       false,
     );
 
-    const link = screen.getByRole("link", { name: "Note technique" });
+    const link = screen.getByRole("button", { name: "Note technique" });
     const size = screen.getByText("(130 kB)");
     expect(link.nextElementSibling).toContainElement(size);
     expect(size).toHaveAttribute("aria-hidden", "true");
@@ -76,7 +77,14 @@ describe("OperationsDocumentationVisualization", () => {
   it("should not display any size when the file size is unknown", async () => {
     renderDocumentation({ ...document, uri: "/document/uri", labelLg1: "Note technique" }, false);
 
-    expect(screen.getByRole("link", { name: "Note technique" }).nextElementSibling).toBeNull();
+    expect(screen.getByRole("button", { name: "Note technique" }).nextElementSibling).toBeNull();
+  });
+
+  it("should download the file with a button instead of opening it in a new tab", async () => {
+    renderDocumentation({ ...document, uri: "/document/uri", labelLg1: "Note technique" }, false);
+
+    screen.getByRole("button", { name: "Note technique" });
+    expect(screen.queryByRole("link", { name: "Note technique" })).toBeNull();
   });
 
   it("should not display the date if this one is not valid", async () => {

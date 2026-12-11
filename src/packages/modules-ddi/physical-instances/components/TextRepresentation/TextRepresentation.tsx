@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { InputText } from "@components/ui/input-text";
@@ -22,11 +22,13 @@ export const TextRepresentation = ({
   const [maxLength, setMaxLength] = useState(toInputValue(representation?.MaxLength));
   const [regExp, setRegExp] = useState(representation?.RegExp || "");
 
-  useEffect(() => {
+  const [previousRepresentation, setPreviousRepresentation] = useState(representation);
+  if (representation !== previousRepresentation) {
+    setPreviousRepresentation(representation);
     setMinLength(toInputValue(representation?.MinLength));
     setMaxLength(toInputValue(representation?.MaxLength));
     setRegExp(representation?.RegExp || "");
-  }, [representation]);
+  }
 
   const emit = (min: string, max: string, reg: string) => {
     const newRepresentation: TextRepresentationType = {
