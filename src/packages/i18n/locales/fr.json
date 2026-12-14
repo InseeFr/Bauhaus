@@ -7,6 +7,10 @@
     "login": "Se connecter",
     "logout": "Se déconnecter"
   },
+  "footer": {
+    "inseeLink": "Site de l'Insee (insee.fr)",
+    "casdLink": "Site du CASD (casd.eu)"
+  },
   "validationState": {
     "validated": {
       "m": "Publié",

@@ -41,10 +41,10 @@ export const RBACLink = ({ children }: PropsWithChildren<unknown>) => {
           <p className="footer-version">{footer}</p>
           <div className="footer-logos">
             <a href="https://www.insee.fr">
-              <img src="/img/insee_logo_bas_de_page-01.svg" alt="logo insee" />
+              <img src="/img/insee_logo_bas_de_page-01.svg" alt={t("footer.inseeLink")} />
             </a>
             <a href="https://www.casd.eu/">
-              <img src="/img/casd_logo_bas_de_page-01.svg" alt="logo CASD" />
+              <img src="/img/casd_logo_bas_de_page-01.svg" alt={t("footer.casdLink")} />
             </a>
           </div>
         </div>

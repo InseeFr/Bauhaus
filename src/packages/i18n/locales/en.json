@@ -7,6 +7,10 @@
     "login": "Login",
     "logout": "Logout"
   },
+  "footer": {
+    "inseeLink": "Insee website (insee.fr)",
+    "casdLink": "CASD website (casd.eu)"
+  },
   "validationState": {
     "validated": {
       "m": "Published",

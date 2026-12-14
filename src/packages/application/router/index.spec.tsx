@@ -67,8 +67,26 @@ describe("RBACLink Component", () => {
 
     screen.getByText("Child Component");
     screen.getByText("TestApp - IHM 1.0.0 - API 2.0.0");
-    screen.getByAltText("logo insee");
-    screen.getByAltText("logo CASD");
+  });
+
+  it("nomme les liens logo du pied de page par leur destination", () => {
+    (useLocation as Mock).mockReturnValue({ pathname: "/" });
+    (useOidc as Mock).mockReturnValue({ isUserLoggedIn: true });
+    (useAppContext as Mock).mockReturnValue({ version: "2.0.0" });
+
+    renderWithAppContext(
+      <RBACLink>
+        <div>Child Component</div>
+      </RBACLink>,
+    );
+
+    const footer = screen.getByRole("contentinfo");
+    expect(
+      within(footer).getByRole("link", { name: appI18n.t("footer.inseeLink") }),
+    ).toHaveAttribute("href", "https://www.insee.fr");
+    expect(
+      within(footer).getByRole("link", { name: appI18n.t("footer.casdLink") }),
+    ).toHaveAttribute("href", "https://www.casd.eu/");
   });
 
   it("should call logout and remove token when logout button is clicked", () => {
