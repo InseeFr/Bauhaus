@@ -10,6 +10,8 @@ interface GlobalActionsCardProps {
   onExport: (format: "DDI3" | "DDI4") => void;
   /** Outil de mise au point : le bouton n'est rendu qu'en local. */
   onValidateDdi4?: () => void;
+  onExportMenuShow?: () => void;
+  exportSize?: number;
   onRowClick?: (data: any) => void;
   onDeleteClick?: (data: any) => void;
   unsavedVariableIds?: string[];
@@ -28,6 +30,8 @@ export const GlobalActionsCard = ({
   variables,
   onExport,
   onValidateDdi4,
+  onExportMenuShow,
+  exportSize,
   onRowClick,
   onDeleteClick,
   unsavedVariableIds = [],
@@ -41,7 +45,12 @@ export const GlobalActionsCard = ({
 
   return (
     <Card title={t("physicalInstance.view.globalActions")}>
-      <GlobalActionToolbar onExport={onExport} onValidateDdi4={onValidateDdi4} />
+      <GlobalActionToolbar
+        onExport={onExport}
+        onValidateDdi4={onValidateDdi4}
+        onExportMenuShow={onExportMenuShow}
+        exportSize={exportSize}
+      />
       <PhysicalInstancesDataTable
         variables={variables}
         onRowClick={onRowClick}

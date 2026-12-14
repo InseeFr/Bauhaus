@@ -5,7 +5,7 @@ import { Picker } from "@components/picker-page";
 
 import { useTitle } from "@utils/hooks/useTitle";
 
-import { ExportButtons } from "../../../components/ExportButtons";
+import { ConceptExportButtons } from "../../../components/EstimatedExportButtons";
 import { useConceptExporter } from "../../../hooks/useConceptExporter";
 import { useConcepts } from "../../../hooks/useConcepts";
 
@@ -38,7 +38,8 @@ export const Component = () => {
           context="concepts"
           serverSideError={error}
           ValidationButton={({ selectedIds }) => (
-            <ExportButtons
+            <ConceptExportButtons
+              ids={selectedIds}
               exportHandler={(type, withConcepts, lang = "lg1") =>
                 exportConcept({ ids: selectedIds, type, withConcepts, lang })
               }

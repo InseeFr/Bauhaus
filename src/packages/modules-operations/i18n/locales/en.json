@@ -131,7 +131,10 @@
     "exportDocument": "Export documents",
     "exportSimsIncludeEmptyMas": "Include the empty rubrics",
     "simsWithoutObject": "Not applicable",
-    "simsConfirmationMessage": "You are about to delete the data for this rubric. Do you wish to confirm?"
+    "simsConfirmationMessage": "You are about to delete the data for this rubric. Do you wish to confirm?",
+    "exportSize": "Estimated size:",
+    "exportSizeUnknownDocuments_one": "{{count, number}} document of unknown size is estimated at the average size of the others.",
+    "exportSizeUnknownDocuments_other": "{{count, number}} documents of unknown size are estimated at the average size of the others."
   },
   "app": {
     "help": "Help",

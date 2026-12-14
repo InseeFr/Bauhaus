@@ -98,7 +98,10 @@ vi.mock("@components/status/PublicationStatusItem", () => ({
   PublicationStatusItem: () => null,
 }));
 vi.mock("@sdk/operations-api", () => ({
-  OperationsApi: { deleteSims: vi.fn(() => Promise.resolve()) },
+  OperationsApi: {
+    deleteSims: vi.fn(() => Promise.resolve()),
+    getSimsExportSize: vi.fn(() => Promise.resolve({ bytes: 120_000, documentsOfUnknownSize: 0 })),
+  },
 }));
 vi.mock("../../components/RubricEssentialMsg", () => ({
   RubricEssentialMsg: () => null,
@@ -373,6 +376,30 @@ describe("SimsVisualization - export", () => {
       "2253",
       { emptyMas: true, lg1: true, lg2: true, document: true },
       mockSims,
+    );
+  });
+
+  it("estimates the size of the export again when an option changes", async () => {
+    renderComponent(vi.fn());
+
+    fireEvent.click(screen.getByTestId("export-btn"));
+    const dialog = screen.getByRole("dialog", { name: /^app\.btnExport\[/ });
+
+    expect(await within(dialog).findByText(/^sims\.exportSize/)).toBeInTheDocument();
+    expect(OperationsApi.getSimsExportSize).toHaveBeenLastCalledWith(
+      "2253",
+      { emptyMas: true, lg1: true, lg2: true, document: true },
+      mockSims,
+    );
+
+    fireEvent.click(within(dialog).getByRole("checkbox", { name: /sims\.exportSimsIncludeLg2/ }));
+
+    await waitFor(() =>
+      expect(OperationsApi.getSimsExportSize).toHaveBeenLastCalledWith(
+        "2253",
+        { emptyMas: true, lg1: true, lg2: false, document: true },
+        mockSims,
+      ),
     );
   });
 

@@ -25,6 +25,7 @@ import { useNavigationBlocker } from "@utils/hooks/useNavigationBlocker";
 import { appI18n } from "../../../../i18n";
 import { useDefaultLocale } from "../../../hooks/useDefaultLocale";
 import { useExport } from "../../../hooks/useExport";
+import { useExportSize } from "../../../hooks/useExportSize";
 import { usePhysicalInstancesData } from "../../../hooks/usePhysicalInstance";
 import { usePhysicalInstanceByLangs } from "../../../hooks/usePhysicalInstanceByLangs";
 import { usePhysicalInstanceParents } from "../../../hooks/usePhysicalInstanceParents";
@@ -368,6 +369,7 @@ export const Component = () => {
   }, [mergedVariables, state.searchValue, state.typeFilter]);
 
   const handleExport = useExport(data, title, toast);
+  const { size: exportSize, measure: measureExport } = useExportSize(data);
   const { validate: handleValidateDdi4, isValidating } = useValidateDdi4(data, toast);
 
   const handleSearchChange = useCallback((value: string) => {
@@ -1049,6 +1051,8 @@ export const Component = () => {
           <GlobalActionsCard
             variables={filteredVariables}
             onExport={handleExport}
+            onExportMenuShow={measureExport}
+            exportSize={exportSize}
             onValidateDdi4={handleValidateDdi4}
             onRowClick={handleVariableClick}
             onDeleteClick={handleDeleteVariable}

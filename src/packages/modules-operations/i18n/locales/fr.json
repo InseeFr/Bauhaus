@@ -131,7 +131,10 @@
     "exportDocument": "Exporter les documents",
     "exportSimsIncludeEmptyMas": "Inclure les rubriques vides",
     "simsWithoutObject": "Sans Objet",
-    "simsConfirmationMessage": "Vous êtes sur le point de supprimer les données de cette rubrique. Souhaitez-vous confirmer ?"
+    "simsConfirmationMessage": "Vous êtes sur le point de supprimer les données de cette rubrique. Souhaitez-vous confirmer ?",
+    "exportSize": "Taille estimée :",
+    "exportSizeUnknownDocuments_one": "{{count, number}} document de taille inconnue est estimé à la taille moyenne des autres.",
+    "exportSizeUnknownDocuments_other": "{{count, number}} documents de taille inconnue sont estimés à la taille moyenne des autres."
   },
   "app": {
     "help": "Aide",

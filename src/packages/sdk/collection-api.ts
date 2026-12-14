@@ -1,4 +1,5 @@
 import { CollectionExportFormat } from "@model/concepts/collection";
+import { ExportSizes } from "@model/concepts/export-sizes";
 
 import { buildApi } from "./build-api";
 
@@ -18,6 +19,7 @@ const api = {
     },
     (res: Response) => res,
   ],
+  getCollectionExportSizes: (ids: string[]) => [`export-sizes/${ids.join("_AND_")}`],
   getCollectionExportByType: (
     id: string,
     MimeType: string,
@@ -43,6 +45,7 @@ export interface CollectionExportApi {
     lang?: "lg1" | "lg2",
     withConcepts?: boolean,
   ): Promise<Response>;
+  getCollectionExportSizes(ids: string[]): Promise<ExportSizes>;
   getCollectionExportByType(
     id: string,
     MimeType: string,

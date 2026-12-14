@@ -23,6 +23,11 @@ export const simsApi = {
   getSims: (id: string) => [`metadataReport/${id}`],
   getDefaultSims: () => ["metadataReport/default"],
   getOwners: (id: string) => [`metadataReport/Owner/${id}`],
+  getSimsExportSize: (id: string, config: any, sims: Sims) => [
+    `metadataReport/export-size/${id}?emptyMas=${config.emptyMas}&lg1=${
+      config.lg1
+    }&lg2=${config.lg2}&document=${hasDocument(sims, config.document)}`,
+  ],
   exportSims: (id: string, config: any, sims: Sims) => [
     `metadataReport/export/${id}?emptyMas=${config.emptyMas}&lg1=${
       config.lg1

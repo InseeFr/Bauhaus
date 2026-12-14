@@ -9,6 +9,7 @@ vi.mock("react-i18next", async () =>
     "physicalInstance.view.export": "Exporter",
     "physicalInstance.view.duplicatePhysicalInstance": "Dupliquer",
     "physicalInstance.view.validateDdi4": "Valider le DDI4",
+    "physicalInstance.view.exportSizeApproximate": "environ",
   }),
 );
 
@@ -21,8 +22,11 @@ vi.mock("@utils/hooks/users", async (importOriginal) =>
 vi.mock("@mantle-ui/react/button", () => import("./actions.testing"));
 
 vi.mock("@mantle-ui/react/splitbutton", () => ({
-  SplitButton: ({ label, onClick, model, icon, ...props }: any) => (
+  SplitButton: ({ label, onClick, model, icon, onShow, ...props }: any) => (
     <div data-testid="split-button" {...props}>
+      <button type="button" onClick={onShow}>
+        open-menu
+      </button>
       <button type="button" onClick={onClick} aria-label={props["aria-label"]}>
         {icon && <span className={icon} />}
         {label}
@@ -117,6 +121,33 @@ describe("GlobalActionToolbar", () => {
 
     expect(container.querySelector(".pi-download")).toBeInTheDocument();
     expect(screen.getByTestId("split-button")).toHaveAttribute("severity", "secondary");
+  });
+
+  it("measures the export when its menu opens", () => {
+    const onExportMenuShow = vi.fn();
+    render(<GlobalActionToolbar onExport={mockOnExport} onExportMenuShow={onExportMenuShow} />);
+
+    fireEvent.click(screen.getByText("open-menu"));
+
+    expect(onExportMenuShow).toHaveBeenCalledTimes(1);
+  });
+
+  it("names each format with the size of its file once measured, approximate for DDI 3.3", () => {
+    render(<GlobalActionToolbar onExport={mockOnExport} exportSize={120_000} />);
+
+    expect(
+      screen.getByRole("button", { name: /^DDI 3\.3 \(environ 126 (ko|kB)\)$/ }),
+    ).toBeVisible();
+    expect(screen.getByRole("button", { name: /^DDI 4\.0\/JSON \(120 (ko|kB)\)$/ })).toBeVisible();
+  });
+
+  it("estimates the DDI 3.3 file at 1.05 times the size of the DDI 4 JSON", () => {
+    render(<GlobalActionToolbar onExport={mockOnExport} exportSize={2_000_000} />);
+
+    expect(
+      screen.getByRole("button", { name: /^DDI 3\.3 \(environ 2[,.]1 (Mo|MB)\)$/ }),
+    ).toBeVisible();
+    expect(screen.getByRole("button", { name: /^DDI 4\.0\/JSON \(2 (Mo|MB)\)$/ })).toBeVisible();
   });
 
   describe("bouton de validation DDI4 (localhost uniquement)", () => {

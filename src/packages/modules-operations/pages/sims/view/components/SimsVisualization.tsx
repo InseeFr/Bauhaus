@@ -32,6 +32,7 @@ import { getParentUri } from "../utils/getParentUri";
 import "./SimsVisualization.css";
 import { MissingDocumentsErrorBloc } from "./MissingDocumentsErrorBloc";
 import { MSDInformations } from "./MSDInformations";
+import { SimsExportSize } from "./SimsExportSize";
 
 // Mirror of ErrorCodes.SIMS_PUBLICATION_MISSING_DOCUMENTS on the back-end : a SIMS
 // publication blocked because some referenced documents are missing from storage.
@@ -241,6 +242,13 @@ export function SimsVisualization({
               {t("sims.exportDocument")}
             </label>
           </Row>
+          {exportModalOpened && (
+            <Row>
+              <div className="lg:col-offset-1">
+                <SimsExportSize sims={sims} config={exportConfig} />
+              </div>
+            </Row>
+          )}
         </div>
       </Dialog>
       <Menu

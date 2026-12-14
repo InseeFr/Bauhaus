@@ -3,7 +3,9 @@
     "title": "Variables"
   },
   "physicalInstance": {
-    "home": { "description": "Show the description" },
+    "home": {
+      "description": "Show the description"
+    },
     "pluralTitle": "Physical Instances",
     "searchTitle": "Physical Instances - Advanced search",
     "homePageTitle": "Physical Instances - Search",
@@ -362,7 +364,8 @@
         "badge": "Variable shared with other files",
         "message_one": "Variable shared with 1 other file: any change will apply to it as well",
         "message_other": "Variable shared with {{count}} other files: any change will apply to them as well"
-      }
+      },
+      "exportSizeApproximate": "about"
     },
     "cache": {
       "evict": "Clear cache",

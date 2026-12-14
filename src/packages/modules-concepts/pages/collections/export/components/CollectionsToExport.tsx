@@ -4,7 +4,7 @@ import { Picker } from "@components/picker-page";
 
 import { CollectionExportFormat } from "@model/concepts/collection";
 
-import { ExportButtons } from "../../../../components/ExportButtons";
+import { CollectionExportButtons } from "../../../../components/EstimatedExportButtons";
 
 interface CollectionItem {
   id: string;
@@ -41,7 +41,8 @@ export const CollectionsToExport = ({
       context="concepts/collections"
       serverSideError={exportError}
       ValidationButton={({ selectedIds }) => (
-        <ExportButtons
+        <CollectionExportButtons
+          ids={selectedIds}
           disabled={selectedIds.length < 1}
           exportHandler={(
             type: CollectionExportFormat,

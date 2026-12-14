@@ -84,5 +84,8 @@
   "btnClose": "Fermer",
   "btnCompare": "Comparer",
   "btnTree": "Voir l'arborescence",
-  "skipLink": "Aller au contenu principal"
+  "skipLink": "Aller au contenu principal",
+  "estimatedFileSize": {
+    "long": "environ {{size}}"
+  }
 }

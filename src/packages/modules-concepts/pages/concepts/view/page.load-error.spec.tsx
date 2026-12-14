@@ -11,6 +11,10 @@ vi.mock("../../../hooks/useConcept", () => ({
   useConcept: vi.fn(),
 }));
 
+vi.mock("../../../hooks/useExportSizes", () => ({
+  useConceptExportSizes: () => undefined,
+}));
+
 const PAGE = <Component />;
 
 const renderPage = () =>

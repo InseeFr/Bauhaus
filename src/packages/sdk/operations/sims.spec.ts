@@ -51,3 +51,45 @@ describe("deleteSims", () => {
     expect(options.body).toBeUndefined();
   });
 });
+
+const callGetSimsExportSize = () =>
+  buildCall("operations", "getSimsExportSize", simsApi.getSimsExportSize);
+
+const simsWithDocument = (url: string) =>
+  ({ id: "42", rubrics: { "I.1": { documentsLg1: [{ url }] } } }) as unknown as Sims;
+
+describe("getSimsExportSize", () => {
+  it("asks the estimate for the chosen export options", async () => {
+    using fetch = vi
+      .spyOn(window, "fetch")
+      .mockResolvedValue(Response.json({ bytes: 1, documentsOfUnknownSize: 0 }));
+
+    await expect(
+      callGetSimsExportSize()(
+        "42",
+        { emptyMas: false, lg1: true, lg2: false, document: true },
+        simsWithDocument("file:///doc.pdf"),
+      ),
+    ).resolves.toEqual({ bytes: 1, documentsOfUnknownSize: 0 });
+
+    const [url] = fetch.mock.calls[0];
+    expect(url).toMatch(
+      /\/operations\/metadataReport\/export-size\/42\?emptyMas=false&lg1=true&lg2=false&document=true$/,
+    );
+  });
+
+  it("leaves the documents out when none of them is a file, as the export does", async () => {
+    using fetch = vi
+      .spyOn(window, "fetch")
+      .mockResolvedValue(Response.json({ bytes: 1, documentsOfUnknownSize: 0 }));
+
+    await callGetSimsExportSize()(
+      "42",
+      { emptyMas: true, lg1: true, lg2: true, document: true },
+      simsWithDocument("https://insee.fr"),
+    );
+
+    const [url] = fetch.mock.calls[0];
+    expect(url).toMatch(/document=false$/);
+  });
+});

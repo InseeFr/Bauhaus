@@ -3,7 +3,9 @@
     "title": "Variables"
   },
   "physicalInstance": {
-    "home": { "description": "Voir la description" },
+    "home": {
+      "description": "Voir la description"
+    },
     "pluralTitle": "Fichiers de données",
     "searchTitle": "Fichiers de données - Recherche avancée",
     "homePageTitle": "Fichiers de données - Recherche",
@@ -362,7 +364,8 @@
         "badge": "Variable partagée avec d'autres fichiers",
         "message_one": "Variable partagée avec 1 autre fichier : toute modification y sera répercutée",
         "message_other": "Variable partagée avec {{count}} autres fichiers : toute modification y sera répercutée"
-      }
+      },
+      "exportSizeApproximate": "environ"
     },
     "cache": {
       "evict": "Vider le cache",

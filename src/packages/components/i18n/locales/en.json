@@ -84,5 +84,8 @@
   "btnClose": "Close",
   "btnCompare": "Compare",
   "btnTree": "View tree",
-  "skipLink": "Skip to main content"
+  "skipLink": "Skip to main content",
+  "estimatedFileSize": {
+    "long": "about {{size}}"
+  }
 }

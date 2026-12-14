@@ -27,6 +27,7 @@ interface ConceptVisualizationProps {
   validateConcept: (id: string) => void;
   deleteConcept: (id: string) => void;
   exportConcept: () => void;
+  exportSize?: number;
 }
 
 export const ConceptVisualization = ({
@@ -39,6 +40,7 @@ export const ConceptVisualization = ({
   validateConcept,
   deleteConcept,
   exportConcept,
+  exportSize,
 }: Readonly<ConceptVisualizationProps>) => {
   const { t } = useTranslation();
 
@@ -91,6 +93,7 @@ export const ConceptVisualization = ({
           onValidate={handleClickValidation}
           onDelete={handleClickDeletion}
           onExport={exportConcept}
+          exportSize={exportSize}
         />
         <ErrorBloc error={serverSideError} />
         <CheckSecondLang />
