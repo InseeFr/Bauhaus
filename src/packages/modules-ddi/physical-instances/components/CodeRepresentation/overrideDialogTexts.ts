@@ -57,7 +57,10 @@ export interface OverrideDialogTexts {
   cancel: string;
 }
 
-type Translate = (key: string, options?: Record<string, unknown>) => string;
+type Translate = {
+  (key: string): string;
+  (key: string, options: Record<string, unknown>): string;
+};
 
 /**
  * « Sexe, Âge, Poids » ou, au-delà de trois, « Sexe, Âge, Poids et 2 autres ». Ne sert que dès

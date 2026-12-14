@@ -42,10 +42,7 @@ const DefaultStampsInput = ({
   return (
     <Select
       label={label}
-      placeholder={t(
-        "contributors.stampsPlaceholder",
-        lang === "first" ? { lng: "fr" } : undefined,
-      )}
+      placeholder={t("contributors.stampsPlaceholder", lang === "first" ? { lng: "fr" } : {})}
       value={creatorsArray}
       options={options}
       onChange={onChange}

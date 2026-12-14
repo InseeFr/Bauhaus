@@ -18,7 +18,7 @@ export const ContributorsInput = ({
 }: ContributorsInputProps) => {
   const { t } = useTranslation("translation", { i18n: componentsI18n });
 
-  const title = t("contributors.title", lang === "first" ? undefined : { lng: "en" });
+  const title = t("contributors.title", lang === "first" ? {} : { lng: "en" });
 
   if (mode === "organization") {
     return <OrganizationInput labelSingle={title} labelMulti={title} lang={lang} {...props} />;

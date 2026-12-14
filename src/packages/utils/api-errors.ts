@@ -174,7 +174,7 @@ const formatApiError = (error: unknown, i18n: I18n, fallback?: string): string |
   };
   const codeKey = `errors.${String(code)}`;
   if (typeof code === "string" && code && i18n.exists(codeKey)) {
-    return String(i18n.t(codeKey, params));
+    return String(i18n.t(codeKey, params ?? {}));
   }
 
   const message = messageOf(error);

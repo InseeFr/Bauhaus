@@ -10,7 +10,7 @@ import { operationsI18n } from "../../../i18n";
 
 export const SERIES_GROUP_ID_PATTERN = /^[a-zA-Z0-9_-]+$/;
 
-const t = (key: string, lng?: string) => operationsI18n.t(key, lng ? { lng } : undefined) as string;
+const t = (key: string, lng?: string) => operationsI18n.t(key, lng ? { lng } : {}) as string;
 
 const ZodSeriesGroup = z.object({
   id: mandatoryAndNotEmptyTextField(t("seriesGroups.identifier", "fr")).refine(

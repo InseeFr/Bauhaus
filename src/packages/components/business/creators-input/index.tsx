@@ -14,7 +14,7 @@ type CreatorsInputProps = Readonly<
 export const CreatorsInput = ({ lang = "first", mode = "stamp", ...props }: CreatorsInputProps) => {
   const { t } = useTranslation("translation", { i18n: componentsI18n });
 
-  const options = lang === "first" ? undefined : { lng: "en" };
+  const options = lang === "first" ? {} : { lng: "en" };
   const labelSingle = t("creatorsInput.creatorTitle", options);
   const labelMulti = t("creatorsInput.creatorsTitle", options);
 
