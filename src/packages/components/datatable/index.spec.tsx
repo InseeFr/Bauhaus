@@ -55,6 +55,60 @@ describe("DataTable", () => {
     expect(header).toHaveClass("custom-header");
   });
 
+  describe("number of results of the table search", () => {
+    const searchableRows = [
+      { id: "1", label: "Agriculture" },
+      { id: "2", label: "Sylviculture" },
+      { id: "3", label: "Pêche" },
+    ];
+
+    it("announces the total number of rows before any search", () => {
+      render(
+        <DataTable value={searchableRows} globalFilterFields={["label"]}>
+          <Column field="label" header="Libellé" />
+        </DataTable>,
+      );
+
+      expect(screen.getByText("3 results")).toHaveAttribute("aria-live", "polite");
+    });
+
+    it("announces the number of rows matching the search", async () => {
+      const user = userEvent.setup();
+      render(
+        <DataTable value={searchableRows} globalFilterFields={["label"]}>
+          <Column field="label" header="Libellé" />
+        </DataTable>,
+      );
+
+      await user.type(screen.getByPlaceholderText("Search in the table..."), "culture");
+
+      expect(screen.getByText("2 results")).toHaveAttribute("aria-live", "polite");
+    });
+
+    it("uses the singular when a single row matches the search", async () => {
+      const user = userEvent.setup();
+      render(
+        <DataTable value={searchableRows} globalFilterFields={["label"]}>
+          <Column field="label" header="Libellé" />
+        </DataTable>,
+      );
+
+      await user.type(screen.getByPlaceholderText("Search in the table..."), "pêche");
+
+      expect(screen.getByText("1 result")).toHaveAttribute("aria-live", "polite");
+    });
+
+    it("does not display a number of results when the table has no pagination", () => {
+      render(
+        <DataTable value={searchableRows} globalFilterFields={["label"]} withPagination={false}>
+          <Column field="label" header="Libellé" />
+        </DataTable>,
+      );
+
+      expect(screen.queryByText("3 results")).not.toBeInTheDocument();
+    });
+  });
+
   describe("keyboard access with pagination", () => {
     const manyRows = Array.from({ length: 7 }, (_, i) => ({
       id: `${i + 1}`,

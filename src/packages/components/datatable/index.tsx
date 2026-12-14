@@ -133,6 +133,15 @@ export const DataTable = ({
       paginator={withPagination}
       rows={5}
       rowsPerPageOptions={[5, 10, 25, 50]}
+      paginatorTemplate={{
+        layout:
+          "CurrentPageReport FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink RowsPerPageDropdown",
+        CurrentPageReport: ({ totalRecords, className }) => (
+          <span aria-live="polite" className={className}>
+            {`${totalRecords} ${totalRecords > 1 ? t("results") : t("result")}`}
+          </span>
+        ),
+      }}
       stripedRows
       selectionMode="single"
       {...props}
