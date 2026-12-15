@@ -12,7 +12,6 @@
     "disseminationStatusTitle": "Dissemination status",
     "requiredFields": "Required fields",
     "invalidId": "Invalid identifier",
-    "duplicatedLabel": "This label already exists",
     "searchLabelPlaceholder": "Label...",
     "searchAltLabelPlaceholder": "Alternative label...",
     "searchDefinitionPlaceholder": "Search in the definition ...",

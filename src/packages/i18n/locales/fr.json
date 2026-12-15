@@ -140,6 +140,8 @@
     "mandatoryProperty": "La propriété <strong>{{propertyName}}</strong> est obligatoire.",
     "406_OPERATION_DOCUMENT_OPERATION_DOCUMENT_LINK_EXISTING_LABEL_LG1": "La propriété <strong>Intitulé</strong> est déjà utilisée par un autre document ou lien.",
     "406_OPERATION_DOCUMENT_OPERATION_DOCUMENT_LINK_EXISTING_LABEL_LG2": "La propriété <strong>Title</strong> est déjà utilisée par un autre document ou lien.",
+    "406_CONCEPT_EXISTING_PREF_LABEL_LG1": "La propriété <strong>Libellé</strong> est déjà utilisée par un autre concept.",
+    "406_CONCEPT_COLLECTION_EXISTING_PREF_LABEL_LG1": "La propriété <strong>Libellé</strong> est déjà utilisée par une autre collection.",
     "406_OPERATION_FAMILY_OPERATION_FAMILY_EXISTING_PREF_LABEL_LG1": "La propriété <strong>Intitulé</strong> est déjà utilisée par une autre famille.",
     "406_OPERATION_FAMILY_OPERATION_FAMILY_EXISTING_PREF_LABEL_LG2": "La propriété <strong>Title</strong> est déjà utilisée par une autre famille.",
     "406_OPERATION_SERIES_OPERATION_SERIES_EXISTING_PREF_LABEL_LG1": "La propriété <strong>Intitulé</strong> est déjà utilisée par une autre série.",

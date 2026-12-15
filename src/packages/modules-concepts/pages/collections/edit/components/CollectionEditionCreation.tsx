@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import { ErrorBloc } from "@components/errors-bloc";
 import { PageTitle } from "@components/page-title";
 
-import { CollectionGeneral, CollectionMember, PartialCollection } from "@model/concepts/collection";
+import { CollectionGeneral, CollectionMember } from "@model/concepts/collection";
 
 import { toFormErrors } from "@utils/api-errors";
 
@@ -23,7 +23,6 @@ interface CollectionEditionCreationProps {
   creation?: boolean;
   general: CollectionGeneral;
   members: CollectionMember[];
-  collectionList: PartialCollection[];
   conceptList: { id: string; label: string }[];
   save: (data: { general: CollectionGeneral; members: MemberItem[] }) => void;
   submitting: boolean;
@@ -65,7 +64,6 @@ export const CollectionEditionCreation = ({
   creation,
   general: initialGeneral,
   members: initialMembers,
-  collectionList,
   conceptList,
   save,
   setSubmitting,
@@ -116,14 +114,7 @@ export const CollectionEditionCreation = ({
   const redirectCancel = () =>
     creation ? `/concepts/collections` : `/concepts/collections/${initialGeneral.id}`;
 
-  const errors = withServerFieldErrors(
-    validate(
-      general,
-      collectionList.map((c) => ({ id: c.id, label: c.label?.value ?? "" })),
-      initialGeneral.prefLabelLg1,
-    ),
-    serverFieldErrors,
-  );
+  const errors = withServerFieldErrors(validate(general), serverFieldErrors);
 
   return (
     <div>

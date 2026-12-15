@@ -102,7 +102,6 @@ const renderComponent = (
       title="Titre"
       general={aGeneral()}
       members={members}
-      collectionList={NO_ITEMS}
       conceptList={NO_ITEMS}
       save={save}
       submitting={false}
@@ -233,29 +232,6 @@ describe("collection-edition-creation", () => {
     renderComponent({ general: aGeneral({ id: "", prefLabelLg1: "", creator: "" }) });
 
     expect(Number(screen.getByTestId("error-count").textContent)).toBeGreaterThan(0);
-  });
-
-  it("remonte une erreur quand le libellé est renommé en un libellé déjà pris", () => {
-    renderComponent({
-      collectionList: [
-        { id: "C-2", label: { value: "Libellé modifié", lang: "fr" } },
-        { id: "C-1", label: { value: "Ma collection", lang: "fr" } },
-      ],
-    });
-    expect(screen.getByTestId("error-count")).toHaveTextContent("0");
-
-    fireEvent.click(screen.getByText("change-general"));
-
-    expect(Number(screen.getByTestId("error-count").textContent)).toBeGreaterThan(0);
-  });
-
-  it("n'interdit pas le libellé initial de la collection éditée", () => {
-    renderComponent({
-      general: aGeneral(),
-      collectionList: [{ id: "C-1", label: { value: "Ma collection", lang: "fr" } }],
-    });
-
-    expect(screen.getByTestId("error-count")).toHaveTextContent("0");
   });
 
   it("affiche l'erreur renvoyée par le serveur à l'enregistrement", () => {

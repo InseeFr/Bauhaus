@@ -102,9 +102,6 @@ export const arrayToString = (array: string[]) =>
     return _ + ` - ${a}`;
   }, "");
 
-export const arrayKeepUniqueField = (array: Record<string, any>[], field: string) =>
-  array.map((item) => normalize(item[field]));
-
 export const range = (start: number, end: number) =>
   Array(end - start)
     .fill(0)

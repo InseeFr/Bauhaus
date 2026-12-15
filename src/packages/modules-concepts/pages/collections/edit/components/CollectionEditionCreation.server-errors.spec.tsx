@@ -38,7 +38,6 @@ const renderForm = (serverSideError: unknown, creation = true) =>
       creation={creation}
       general={aGeneral()}
       members={[]}
-      collectionList={[]}
       conceptList={[]}
       save={vi.fn()}
       submitting={false}

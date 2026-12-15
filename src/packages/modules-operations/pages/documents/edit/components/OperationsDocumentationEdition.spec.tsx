@@ -323,44 +323,6 @@ describe("OperationsDocumentationEdition, after a successful save", () => {
   });
 });
 
-describe("OperationsDocumentationEdition, title already used", () => {
-  // Données historiques : un document et un lien peuvent porter le même id.
-  const link = {
-    id: "4",
-    uri: "http://bauhaus/documents/page/4",
-    labelLg1: "Indice de traitement",
-    labelLg2: "Salary index",
-    lang: "fr",
-    url: "https://www.fonction-publique.gouv.fr/itb",
-    sims: [],
-  };
-  const documentWithTheSameId = {
-    id: "4",
-    uri: "http://bauhaus/documents/document/4",
-    labelLg1: "Note méthodologique",
-    labelLg2: "Methodological note",
-  };
-
-  beforeEach(() => {
-    documentsAndLinks.push(documentWithTheSameId, link);
-    vi.mocked(GeneralApi.putLink).mockResolvedValue("4");
-  });
-
-  afterEach(() => {
-    documentsAndLinks.length = 0;
-    vi.mocked(GeneralApi.putLink).mockReset();
-  });
-
-  it("does not take its own titles for duplicates when a document shares its id", async () => {
-    const onSave = vi.fn();
-    renderEdition(link, { type: LINK, onSave });
-
-    await userEvent.click(screen.getByRole("button", { name: /Sauvegarder|Save/ }));
-
-    await waitFor(() => expect(onSave).toHaveBeenCalledWith("4"));
-  });
-});
-
 describe("OperationsDocumentationEdition, description", () => {
   const existingDocument = {
     id: "d1",
@@ -504,5 +466,16 @@ describe("OperationsDocumentationEdition, creating a link", () => {
     const input = await screen.findByDisplayValue("Page EN");
     await waitFor(() => expect(input).toHaveAccessibleDescription("Ce champ est obligatoire."));
     expect(input).toHaveAttribute("aria-invalid", "true");
+  });
+
+  it("leaves the server to judge a title already used by another document", async () => {
+    documentsAndLinks.push({ id: "9", uri: "http://bauhaus/documents/document/9", ...newLink });
+    vi.mocked(GeneralApi.postLink).mockResolvedValue("1000");
+    renderEdition(newLink, { type: LINK });
+
+    await save();
+
+    await waitFor(() => expect(GeneralApi.postLink).toHaveBeenCalled());
+    documentsAndLinks.length = 0;
   });
 });

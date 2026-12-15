@@ -11,7 +11,6 @@ import { useIsDefaultContributorPending } from "@utils/creation/use-default-cont
 import { useTitle } from "@utils/hooks/useTitle";
 
 import { useCollection } from "../../../hooks/useCollection";
-import { useCollections } from "../../../hooks/useCollections";
 import { useCollectionSave } from "../../../hooks/useCollectionSave";
 import { useConcepts } from "../../../hooks/useConcepts";
 import { CollectionEditionCreation } from "./components/CollectionEditionCreation";
@@ -26,8 +25,6 @@ export const Component = () => {
   const [submitting, setSubmitting] = useState(false);
 
   const { data: collection, isLoading: loadingCollection, error: loadError } = useCollection(id);
-
-  const { data: collectionList = [] } = useCollections();
 
   const { concepts, isLoading: isConceptLoading } = useConcepts();
 
@@ -64,7 +61,6 @@ export const Component = () => {
       creation={isCreation}
       general={general}
       members={members}
-      collectionList={collectionList}
       conceptList={concepts.map((c) => ({ id: c.id, label: c.label }))}
       save={save}
       submitting={submitting}

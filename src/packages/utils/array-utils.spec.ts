@@ -138,16 +138,6 @@ describe("filterKeyDeburr", () => {
     });
   });
 
-  describe("arrayKeepUniqueField", () => {
-    it("should return an array of id objects", () => {
-      const array = [
-        { id: "1", label: "A" },
-        { id: "2", label: "B" },
-      ];
-      const res = ["a", "b"];
-      expect(A.arrayKeepUniqueField(array, "label")).toEqual(res);
-    });
-  });
   describe("range", () => {
     it("should return an array of integers from start to end - 1", () => {
       expect(A.range(3, 6)).toEqual([3, 4, 5]);
