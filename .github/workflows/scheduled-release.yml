@@ -1,0 +1,89 @@
+name: Release on push
+
+# Publie chaque jour une release finale depuis main, si et seulement si des
+# commits ont ete pousses depuis le dernier tag de release (x.y.z). Sinon le run
+# s'arrete sans rien pousser.
+#
+# Meme action que prepare-release.yml (kind: release), mais avec une version
+# explicite : sans elle l'action ne fait que retirer le suffixe -rc, et refuse
+# une version deja egale a celle de package.json. La version est donc :
+#   - celle de package.json (suffixe -rc retire) si elle n'est pas encore taguee,
+#     ce qui respecte un bump mineur/majeur fait a la main ;
+#   - sinon, son patch incremente.
+
+on:
+    schedule:
+        - cron: '*/30 * * * *'
+    push:
+        # Tous les jours a 09:00 UTC. Un schedule ne tourne que sur la branche
+        # par defaut, donc sur main.
+        branches: [main]
+    workflow_dispatch:
+
+# Meme groupe que prepare-release.yml : une release planifiee et une release
+# manuelle sur main ne doivent pas se chevaucher.
+concurrency:
+    group: prepare-release-${{ github.repository }}-${{ github.ref }}
+    cancel-in-progress: false
+
+jobs:
+    release:
+        name: Daily release from ${{ github.ref_name }}
+        runs-on: ubuntu-latest
+        if: ${{ github.ref_name == 'main' }}
+        permissions:
+            contents: write
+            packages: write
+        outputs:
+            version: ${{ steps.prepare.outputs.version }}
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  # Historique et tags complets pour situer le dernier tag.
+                  fetch-depth: 0
+                  fetch-tags: true
+
+            - name: Look for an untagged version
+              id: changes
+              shell: bash
+              run: |
+                  set -euo pipefail
+                  version="$(jq -r .version package.json)"
+                  if git rev-parse -q --verify "refs/tags/$version" >/dev/null; then
+                      echo "release=false" >> "$GITHUB_OUTPUT"
+                      echo "\`$version\` is already tagged: no release." >> "$GITHUB_STEP_SUMMARY"
+                      exit 0
+                  fi
+                  last="$(git tag --list --sort=-v:refname | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | head -n 1 || true)"
+                  if [ -z "$last" ]; then
+                      echo "release=true" >> "$GITHUB_OUTPUT"
+                      exit 0
+                  fi
+                  changed="$(git diff --name-only "$last" HEAD -- . ':(exclude).github')"
+                  if [ "$changed" = "package.json" ] \
+                      && [ "$(git show "$last:package.json" | jq -S 'del(.version)')" = "$(jq -S 'del(.version)' package.json)" ]; then
+                      changed=""
+                  fi
+                  if [ -z "$changed" ]; then
+                      echo "release=false" >> "$GITHUB_OUTPUT"
+                      echo "Only \`.github/\` and the version changed since \`$last\`: no release." >> "$GITHUB_STEP_SUMMARY"
+                  else
+                      echo "release=true" >> "$GITHUB_OUTPUT"
+                  fi
+
+            # Le PAT est requis pour que la release declenche publish-release.yml
+            # (voir prepare-release.yml).
+            - uses: InseeFr/rmes-githubactions-commons/.github/actions/release-tag@main
+              id: prepare
+              if: ${{ steps.changes.outputs.release == 'true' }}
+              with:
+                  kind: release
+                  release-token: ${{ secrets.GITHUB_TOKEN }}
+
+    publish:
+        needs: release
+        if: ${{ needs.release.outputs.version != '' }}
+        uses: ./.github/workflows/publish-release.yml
+        with:
+            tag: ${{ needs.release.outputs.version }}
+        secrets: inherit
