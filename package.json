@@ -1,6 +1,6 @@
 {
   "name": "bauhaus",
-  "version": "4.23.3",
+  "version": "4.23.4",
   "private": true,
   "description": "Web application for the management of concepts, classifications and other statistical objects",
   "license": "MIT",
@@ -91,7 +91,7 @@
     "stylelint": "^17.16.0",
     "stylelint-config-standard": "^40.0.0",
     "typescript": "7.0.2",
-    "vite": "^8.3.5",
+    "vite": "^8.3.7",
     "vite-envs": "^4.7.2",
     "vite-plugin-csp-guard": "^4.0.1",
     "vite-plus": "1.4.0",
