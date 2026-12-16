@@ -1,4 +1,4 @@
-import { pickLang, singletonEntries, type LangString } from "../../../utils/multilingual";
+import { pickFirstLang, singletonEntries, type LangString } from "../../../utils/multilingual";
 import type {
   CodeRepresentation as CodeRepresentationType,
   CodeList,
@@ -87,8 +87,8 @@ export const parseSelectedCodeListId = (selectedId: string | null): [string, str
 
 export const getLocalizedText = (
   content: LangString[] | undefined,
-  lang = "fr-FR",
-): string | undefined => pickLang(content, lang);
+  langs: readonly string[],
+): string | undefined => pickFirstLang(content, langs);
 
 /** Libellés distincts, dans l'ordre de première apparition ; repli sur l'identifiant. */
 const distinctNames = <T>(
@@ -219,11 +219,12 @@ export const isCategorySharedWithOtherLists = (
 export const withoutEmptyCodes = (
   codeList: CodeList,
   categories: Category[],
-  lang: string,
+  langs: readonly string[],
 ): { codeList: CodeList; categories: Category[] } => {
   const categoryById = new Map(categories.map((cat) => [cat.ID, cat]));
   const codes = filterCodes(codeList.Code, (code) => {
-    const label = pickLang(categoryById.get(code.CategoryReference?.ID ?? "")?.Label, lang) ?? "";
+    const label =
+      pickFirstLang(categoryById.get(code.CategoryReference?.ID ?? "")?.Label, langs) ?? "";
     const value = code.Value?.StringValue ?? "";
     return value.trim() !== "" || label.trim() !== "";
   });

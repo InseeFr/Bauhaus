@@ -12,6 +12,11 @@ const generalApi = {
   ],
   getDocumentsList: () => ["documents"],
   getDocument: (id: string, type: string) => [`documents/${type}/${id}`],
+  getDocumentFile: (id: string) => [
+    `documents/document/${encodeURIComponent(id)}/file`,
+    { headers: { Accept: "*/*" } },
+    (res: Response) => res,
+  ],
   postDocument: (formData: any) => [
     `documents/document`,
     {

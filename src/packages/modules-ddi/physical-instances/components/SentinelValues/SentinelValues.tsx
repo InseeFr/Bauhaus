@@ -11,7 +11,7 @@ import { ProgressSpinner } from "@components/ui/spinner";
 
 import { useAppContext } from "../../../../application/app-context";
 import { useAllMissingValuesRepresentations } from "../../../hooks/useAllMissingValuesRepresentations";
-import { useDefaultLocale } from "../../../hooks/useDefaultLocale";
+import { useColecticaLangs } from "../../../hooks/useColecticaLangs";
 import { useMmvrUsers } from "../../../hooks/useMmvrUsers";
 import { useMutualizedCodeList } from "../../../hooks/useMutualizedCodeList";
 import type {
@@ -80,9 +80,13 @@ const buildMmvr = (
   MissingCodeRepresentation: [createDefaultRepresentation(sentinelCodeListId, agency)],
 });
 
-const toLoadedRows = (codeList: CodeList | undefined, categories: Category[]): CodeTableRow[] => {
+const toLoadedRows = (
+  codeList: CodeList | undefined,
+  categories: Category[],
+  langs: readonly string[],
+): CodeTableRow[] => {
   const categoryLabelById = new Map(
-    categories.map((cat) => [cat.ID, getLocalizedText(cat.Label) ?? ""]),
+    categories.map((cat) => [cat.ID, getLocalizedText(cat.Label, langs) ?? ""]),
   );
   return (codeList?.Code ?? []).map((code) => ({
     id: code.ID,
@@ -92,13 +96,17 @@ const toLoadedRows = (codeList: CodeList | undefined, categories: Category[]): C
   }));
 };
 
-const toInitialRows = (codeList: CodeList | undefined, categories: Category[]): CodeTableRow[] =>
+const toInitialRows = (
+  codeList: CodeList | undefined,
+  categories: Category[],
+  langs: readonly string[],
+): CodeTableRow[] =>
   (codeList?.Code ?? []).map((code) => {
     const category = categories.find((cat) => cat.ID === code.CategoryReference?.ID);
     return {
       id: code.ID,
       value: code.Value?.StringValue ?? "",
-      label: getLocalizedText(category?.Label) ?? "",
+      label: getLocalizedText(category?.Label, langs) ?? "",
       categoryId: category?.ID ?? code.CategoryReference?.ID ?? "",
     };
   });
@@ -130,7 +138,8 @@ export const SentinelValues = ({
   const { t } = useTranslation();
   const { properties } = useAppContext();
   const defaultAgencyId = properties.defaultAgencyId;
-  const defaultLocale = useDefaultLocale();
+  const colecticaLangs = useColecticaLangs();
+  const defaultLocale = colecticaLangs[0];
   const { id: physicalInstanceId = "", agencyId = "" } = useParams<{
     id: string;
     agencyId: string;
@@ -176,16 +185,22 @@ export const SentinelValues = ({
     !hasLocalEdits ? (selectedMmvr?.codeListId ?? "") : "",
   );
   const loadedCodeList = singleItemOfType(codeListContent, "CodeList");
-  const loadedRows = toLoadedRows(loadedCodeList, itemsOfType(codeListContent, "Category"));
+  const loadedRows = toLoadedRows(
+    loadedCodeList,
+    itemsOfType(codeListContent, "Category"),
+    colecticaLangs,
+  );
 
   // État local du mode éditable (source de vérité pendant l'édition, comme le reducer de
   // CodeRepresentation) : le libellé et les lignes ne dépendent jamais des props remontées par le
   // parent au tour précédent — une fermeture périmée (chaîne DataTable) écraserait sinon le
   // libellé fraîchement saisi. Initialisé depuis les props au montage (modifications locales
   // rouvertes), ou depuis le contenu chargé (matérialisation, effet ci-dessous).
-  const [editLabel, setEditLabel] = useState(() => getLocalizedText(mmvr?.Label) ?? "");
+  const [editLabel, setEditLabel] = useState(
+    () => getLocalizedText(mmvr?.Label, colecticaLangs) ?? "",
+  );
   const [editRows, setEditRows] = useState<CodeTableRow[]>(() =>
-    toInitialRows(sentinelCodeList, sentinelCategories),
+    toInitialRows(sentinelCodeList, sentinelCategories, colecticaLangs),
   );
   const editIdsRef = useRef({
     mmvrId: mmvr?.ID,
@@ -202,7 +217,9 @@ export const SentinelValues = ({
   if (materializationKey !== previousMaterializationKey) {
     setPreviousMaterializationKey(materializationKey);
     if (materializationKey && loadedCodeList) {
-      setEditLabel(getLocalizedText(loadedCodeList.Label) ?? selectedMmvr?.label ?? "");
+      setEditLabel(
+        getLocalizedText(loadedCodeList.Label, colecticaLangs) ?? selectedMmvr?.label ?? "",
+      );
       setEditRows(loadedRows);
     }
   }
@@ -432,7 +449,9 @@ export const SentinelValues = ({
 
           {showReadOnlyTable && loadedCodeList && (
             <CodeListDataTable
-              codeListLabel={getLocalizedText(loadedCodeList.Label) ?? selectedMmvr?.label ?? ""}
+              codeListLabel={
+                getLocalizedText(loadedCodeList.Label, colecticaLangs) ?? selectedMmvr?.label ?? ""
+              }
               codes={loadedRows}
               onCodeListLabelChange={() => {}}
               onCellEdit={() => {}}

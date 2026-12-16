@@ -263,7 +263,7 @@ describe("withoutEmptyCodes", () => {
       category("B", "Industrie"),
     ];
 
-    const result = withoutEmptyCodes(codeList, categories, "fr-FR");
+    const result = withoutEmptyCodes(codeList, categories, ["fr-FR"]);
 
     expect(result.codeList.Code?.map((c) => c.ID)).toEqual(["A", "B"]);
     expect(result.codeList.Code?.[0].Code?.map((c) => c.ID)).toEqual(["01"]);

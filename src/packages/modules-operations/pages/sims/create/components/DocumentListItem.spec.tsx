@@ -3,13 +3,16 @@ import { describe, it, expect } from "vitest";
 
 import { Document } from "@model/operations/document";
 
+import { createQueryWrapper } from "../../../../hooks/queryClientWrapper.testing";
 import { DocumentAsideInformation, DocumentLink } from "./DocumentListItem";
 
 const renderAsideInformation = (document: Document) =>
   render(<DocumentAsideInformation document={document} />);
 
 const renderLink = (document: Document, localPrefix: "Lg1" | "Lg2", baseURI: string) =>
-  render(<DocumentLink document={document} localPrefix={localPrefix} baseURI={baseURI} />);
+  render(<DocumentLink document={document} localPrefix={localPrefix} baseURI={baseURI} />, {
+    wrapper: createQueryWrapper().wrapper,
+  });
 
 describe("DocumentAsideInformation", () => {
   it("renders language and updatedDate correctly", () => {
@@ -35,7 +38,7 @@ describe("DocumentAsideInformation", () => {
 });
 
 describe("DocumentLink", () => {
-  it("renders a link with correct href for documents", () => {
+  it("renders a download button, not a link opening a new tab, for documents", () => {
     const mockDocument = {
       uri: "http://example.com/document/123",
       labelLg1: "Document Label",
@@ -45,11 +48,8 @@ describe("DocumentLink", () => {
 
     renderLink(mockDocument, localPrefix, baseURI);
 
-    const link = screen.getByRole("link", { name: "Document Label" });
-
-    expect(link.getAttribute("href")).toBe("http://example.com/api/documents/document/123/file");
-    expect(link.getAttribute("target")).toBe("_blank");
-    expect(link.getAttribute("rel")).toBe("noreferrer noopener");
+    screen.getByRole("button", { name: "Document Label" });
+    expect(screen.queryByRole("link")).toBeNull();
   });
 
   it("renders a link with document.url if it is not a document", () => {
@@ -79,7 +79,7 @@ describe("DocumentLink", () => {
 
     renderLink(mockDocument, localPrefix, baseURI);
 
-    screen.getByRole("link", { name: "Secondary Label" });
+    screen.getByRole("button", { name: "Secondary Label" });
   });
 
   it("sets title attribute based on the description", () => {
@@ -93,7 +93,7 @@ describe("DocumentLink", () => {
 
     renderLink(mockDocument, localPrefix, baseURI);
 
-    const link = screen.getByRole("link", {
+    const link = screen.getByRole("button", {
       name: "Document with Description",
     });
 

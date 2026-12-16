@@ -1,0 +1,45 @@
+name: Dependabot auto-merge
+
+# Active l'auto-merge sur toutes les PR Dependabot, quel que soit le type de
+# montee (patch, mineure, majeure). La fusion n'a lieu qu'une fois les checks
+# requis par la protection de `main` au vert : c'est GitHub qui attend.
+#
+# Prerequis cote depot (Settings) :
+#   - General > "Allow auto-merge" active ;
+#   - protection de `main` avec les checks requis (Test & build, UI tests,
+#     Rewrite rules). Sans check requis, l'auto-merge fusionne immediatement.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  auto-merge:
+    name: Enable auto-merge
+    runs-on: ubuntu-latest
+    if: (github.event.pull_request.user.login == 'dependabot[bot]' || contains(github.event.pull_request.labels.*.name, 'test-bump')) && github.repository == 'InseeFR/Bauhaus'
+    steps:
+      - uses: dependabot/fetch-metadata@v3
+        id: metadata
+        with:
+          skip-verification: ${{ github.event.pull_request.user.login != 'dependabot[bot]' }}
+
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.head_ref }}
+          token: ${{ secrets.BUMP_TOKEN }}
+
+      - uses: InseeFr/rmes-githubactions-commons/.github/actions/bump-version@main
+
+      # Toutes les mises a jour, majeures comprises : la CI est le seul
+      # garde-fou. Une majeure qui casse le build reste ouverte, a traiter.
+      - name: Enable auto-merge
+        if: steps.metadata.outputs.update-type == 'version-update:semver-patch' || steps.metadata.outputs.update-type == 'version-update:semver-minor'
+        run: gh pr merge --auto --squash "$PR_URL"
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

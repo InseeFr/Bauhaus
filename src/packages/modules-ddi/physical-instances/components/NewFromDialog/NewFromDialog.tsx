@@ -16,7 +16,7 @@ import { filterKeyDeburr, nbResults } from "@utils/array-utils";
 
 import { componentsI18n } from "../../../../components/i18n";
 import { appI18n } from "../../../../i18n";
-import { useDefaultLocale } from "../../../hooks/useDefaultLocale";
+import { useColecticaLangs } from "../../../hooks/useColecticaLangs";
 import { useGroupDetails } from "../../../hooks/useGroupDetails";
 import {
   physicalInstanceQuery,
@@ -37,7 +37,7 @@ import {
   useStudyUnitVariables,
 } from "../../../hooks/useStudyUnitVariables";
 import { formatDate } from "../../../utils/formatDate";
-import { pickLang } from "../../../utils/multilingual";
+import { pickFirstLang } from "../../../utils/multilingual";
 import { buildDataRelationshipLabel, buildLogicalRecordLabel } from "../../constants";
 import type { CodeListUsage, Variable } from "../../types/api";
 import { itemsOfType } from "../../types/ddi4Items";
@@ -546,7 +546,7 @@ interface RolloverStepProps {
  */
 const RolloverStep = ({ source, onBack, onSubmittingChange }: Readonly<RolloverStepProps>) => {
   const { t } = useTranslation();
-  const lang = useDefaultLocale();
+  const colecticaLangs = useColecticaLangs();
   const navigate = useNavigate();
   const {
     data: parents,
@@ -587,10 +587,10 @@ const RolloverStep = ({ source, onBack, onSubmittingChange }: Readonly<RolloverS
   const studyUnitOptions = useMemo(
     () =>
       studyUnits.map((studyUnit) => ({
-        label: pickLang(studyUnit.Citation.Title, lang) ?? studyUnit.ID,
+        label: pickFirstLang(studyUnit.Citation.Title, colecticaLangs) ?? studyUnit.ID,
         value: studyUnit.ID,
       })),
-    [studyUnits, lang],
+    [studyUnits, colecticaLangs],
   );
   const target = studyUnits.find((studyUnit) => studyUnit.ID === studyUnitId);
   // Tant qu'elles ne sont pas lues, les variables déjà dérivées ne peuvent pas être proposées.
@@ -807,11 +807,13 @@ const RolloverStep = ({ source, onBack, onSubmittingChange }: Readonly<RolloverS
                           />
                           <label htmlFor={optionId}>
                             {t("physicalInstance.newFrom.rollover.reuse", {
-                              name: pickLang(candidate.VariableName, lang) ?? candidate.ID,
+                              name:
+                                pickFirstLang(candidate.VariableName, colecticaLangs) ??
+                                candidate.ID,
                             })}
                             <span className="new-from-choice-detail">
-                              {pickLang(candidate.Label, lang)
-                                ? ` — ${pickLang(candidate.Label, lang)}`
+                              {pickFirstLang(candidate.Label, colecticaLangs)
+                                ? ` — ${pickFirstLang(candidate.Label, colecticaLangs)}`
                                 : ""}
                             </span>
                             {fileTitlesByVariable.has(candidate.ID) && (

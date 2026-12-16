@@ -3,6 +3,7 @@ import { ReactElement } from "react";
 
 import { Rubric } from "@model/Sims";
 
+import { createQueryWrapper } from "../../../../hooks/queryClientWrapper.testing";
 import { DocumentsStoreProvider } from "../../hooks/useDocumentsStoreContext";
 import { SimsBlockRichText } from "./SimsBlockRichText";
 
@@ -16,6 +17,7 @@ const emptyDocumentsStore = {
 export const renderWithStore = (component: ReactElement) => {
   return render(
     <DocumentsStoreProvider value={emptyDocumentsStore}>{component}</DocumentsStoreProvider>,
+    { wrapper: createQueryWrapper().wrapper },
   );
 };
 
@@ -70,14 +72,18 @@ describe("<SimsBlockRichText />", () => {
     const { container } = renderWithStore(
       <SimsBlockRichText currentSection={documents} isSecondLang={false} />,
     );
-    expect(container.querySelector(".documentsbloc:nth-child(2) a")?.innerHTML).toBe("Document 1");
+    expect(container.querySelector(".documentsbloc:nth-child(2) button")?.innerHTML).toBe(
+      "Document 1",
+    );
     expect(container.querySelector(".documentsbloc:nth-child(4) a")?.innerHTML).toBe("Page 1");
   });
   it("should display link/document Lg2", () => {
     const { container } = renderWithStore(
       <SimsBlockRichText currentSection={documents} isSecondLang={true} />,
     );
-    expect(container.querySelector(".documentsbloc:nth-child(2) a")?.innerHTML).toBe("Document 2");
+    expect(container.querySelector(".documentsbloc:nth-child(2) button")?.innerHTML).toBe(
+      "Document 2",
+    );
     expect(container.querySelector(".documentsbloc:nth-child(4) a")?.innerHTML).toBe("Page 2");
   });
 });

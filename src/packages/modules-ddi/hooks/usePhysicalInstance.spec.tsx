@@ -7,17 +7,18 @@ import { usePhysicalInstancesData } from "./usePhysicalInstance";
 // Mock fetch globally
 global.fetch = vi.fn();
 
-let defaultLocale = "fr-FR";
-vi.mock("./useDefaultLocale", () => ({
-  useDefaultLocale: () => defaultLocale,
-}));
-
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
     i18n: {
       language: "fr-FR",
     },
   }),
+}));
+
+const appProperties = vi.hoisted(() => ({ colecticaLangs: undefined as string[] | undefined }));
+
+vi.mock("../../application/app-context", () => ({
+  useAppContext: () => ({ properties: appProperties }),
 }));
 
 const mockApiResponse = envelope({
@@ -82,13 +83,32 @@ describe("usePhysicalInstancesData", () => {
     expect(result.current.error).toBeDefined();
   };
 
+  it("reads titles and variable labels in the configured Colectica language", async () => {
+    appProperties.colecticaLangs = ["en-GB"];
+    const en = (value: string) => [{ "@language": "en-GB", "@value": value }];
+
+    const result = await renderWithSuccessfulFetch(
+      envelope({
+        PhysicalInstance: [{ ID: "pi", Citation: { Title: en("Census file") } }],
+        DataRelationship: [{ ID: "dr", Label: en("Relationship") }],
+        Variable: [
+          { ID: "v1", VariableName: en("AGE"), Label: en("Age"), VariableRepresentation: {} },
+        ],
+      }),
+    );
+
+    expect(result.current.title).toBe("Census file");
+    expect(result.current.dataRelationshipName).toBe("Relationship");
+    expect(result.current.variables[0]).toMatchObject({ name: "AGE", label: "Age" });
+  });
+
   beforeEach(() => {
+    appProperties.colecticaLangs = undefined;
     vi.clearAllMocks();
-    defaultLocale = "fr-FR";
   });
 
   it("reads the title and the variables in the default Colectica language", async () => {
-    defaultLocale = "en-GB";
+    appProperties.colecticaLangs = ["en-GB"];
     const bilingual = (fr: string, en: string) => [
       { "@language": "fr-FR", "@value": fr },
       { "@language": "en-GB", "@value": en },

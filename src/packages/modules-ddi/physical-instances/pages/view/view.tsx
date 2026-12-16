@@ -23,7 +23,7 @@ import { cx } from "@utils/cx";
 import { useNavigationBlocker } from "@utils/hooks/useNavigationBlocker";
 
 import { appI18n } from "../../../../i18n";
-import { useDefaultLocale } from "../../../hooks/useDefaultLocale";
+import { useColecticaLangs } from "../../../hooks/useColecticaLangs";
 import { useExport } from "../../../hooks/useExport";
 import { useExportSize } from "../../../hooks/useExportSize";
 import { usePhysicalInstancesData } from "../../../hooks/usePhysicalInstance";
@@ -34,7 +34,7 @@ import { useStudyUnitVariableUsages } from "../../../hooks/useStudyUnitVariables
 import { useUpdatePhysicalInstance } from "../../../hooks/useUpdatePhysicalInstance";
 import { useValidateDdi4 } from "../../../hooks/useValidateDdi4";
 import { errorToastTiming } from "../../../utils/error-toast";
-import { pickLang, singletonEntries } from "../../../utils/multilingual";
+import { pickFirstLang, singletonEntries } from "../../../utils/multilingual";
 import { withoutEmptyCodes } from "../../components/CodeRepresentation/CodeRepresentation.utils";
 import { withLevels } from "../../components/CodeRepresentation/codeTree";
 import { DdiDevTools } from "../../components/DdiDevTools/DdiDevTools";
@@ -73,7 +73,8 @@ export const Component = () => {
   const initialRestoreDone = useRef(false);
   const [state, dispatch] = useReducer(viewReducer, initialState);
   const queryClient = useQueryClient();
-  const lang = useDefaultLocale();
+  const colecticaLangs = useColecticaLangs();
+  const defaultLocale = colecticaLangs[0];
   const { data, variables, title, description, isLoading, isError, error } =
     usePhysicalInstancesData(agencyId!, id!);
 
@@ -268,10 +269,10 @@ export const Component = () => {
   const mergedVariables = useMemo(() => {
     // Les variables réutilisées non encore enregistrées s'affichent comme les variables relues.
     const variableMap = new Map<string, VariableTableData>(
-      [...variables, ...state.reusedVariables.map((v) => toVariableTableData(v, lang))].map((v) => [
-        v.id,
-        v,
-      ]),
+      [
+        ...variables,
+        ...state.reusedVariables.map((v) => toVariableTableData(v, colecticaLangs)),
+      ].map((v) => [v.id, v]),
     );
 
     // Remove deleted variables
@@ -319,7 +320,7 @@ export const Component = () => {
     state.deletedVariableIds,
     state.newVariableAnchors,
     state.lastModifiedById,
-    lang,
+    colecticaLangs,
   ]);
 
   // Validation globale (#1608) : toutes les variables modifiées, recalculée à chaque report pour
@@ -471,7 +472,7 @@ export const Component = () => {
       // VersionDate enregistrée : l'aperçu DDI doit refléter la donnée stockée, pas un
       // horodatage recalculé à chaque ouverture (qui divergeait du XML exporté).
       const storedVersionDate = fullVariable?.VersionDate?.DateTime;
-      const description = pickLang(fullVariable?.Description, lang) || undefined;
+      const description = pickFirstLang(fullVariable?.Description, colecticaLangs) || undefined;
       const isGeographic = fullVariable?.["@isGeographic"] === "true";
       const textRepresentation = fullVariable?.VariableRepresentation?.TextRepresentation;
       const numericRepresentation = fullVariable?.VariableRepresentation?.NumericRepresentation;
@@ -579,7 +580,7 @@ export const Component = () => {
         }),
       );
     },
-    [data, state.localVariables, state.reusedVariables, queryClient, t, agencyId, lang],
+    [data, state.localVariables, state.reusedVariables, queryClient, t, agencyId, colecticaLangs],
   );
 
   // Réutilisation (#1387) : la variable choisie rejoint la PI telle quelle, et s'ouvre dans le
@@ -588,9 +589,9 @@ export const Component = () => {
     (variable: Variable) => {
       dispatch(actions.reuseVariable(variable));
       setReuseDialogVisible(false);
-      void handleVariableClick(toVariableTableData(variable, lang), variable);
+      void handleVariableClick(toVariableTableData(variable, colecticaLangs), variable);
     },
-    [handleVariableClick, lang],
+    [handleVariableClick, colecticaLangs],
   );
 
   // Restore selected variable from URL on initial load
@@ -763,7 +764,7 @@ export const Component = () => {
               const { codeList: filteredCodeList, categories: validCategories } = withoutEmptyCodes(
                 localVar.codeList,
                 localVar.categories ?? [],
-                lang,
+                colecticaLangs,
               );
               codeListMap.set(filteredCodeList.ID, withLevels(filteredCodeList));
               // Ne garder que les catégories liées aux codes valides
@@ -821,10 +822,10 @@ export const Component = () => {
             Agency: variableAgency,
             ID: localVar.id,
             Version: variableVersion,
-            VariableName: singletonEntries(lang, localVar.name),
-            Label: singletonEntries(lang, localVar.label),
+            VariableName: singletonEntries(defaultLocale, localVar.name),
+            Label: singletonEntries(defaultLocale, localVar.label),
             ...(localVar.description && {
-              Description: singletonEntries(lang, localVar.description),
+              Description: singletonEntries(defaultLocale, localVar.description),
             }),
             ...(localVar.isGeographic && {
               IsGeographic: true,
@@ -941,7 +942,8 @@ export const Component = () => {
     savePhysicalInstance,
     queryClient,
     t,
-    lang,
+    colecticaLangs,
+    defaultLocale,
   ]);
 
   // Sauvegarde globale : la saisie en cours a déjà été reportée dans le tableau en quittant le

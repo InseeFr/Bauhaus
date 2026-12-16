@@ -9,15 +9,15 @@ import type {
   Variable,
 } from "../physical-instances/types/api";
 import { itemsOfType, singleItemOfType } from "../physical-instances/types/ddi4Items";
-import { pickLang } from "../utils/multilingual";
-import { useDefaultLocale } from "./useDefaultLocale";
+import { pickFirstLang } from "../utils/multilingual";
+import { useColecticaLangs } from "./useColecticaLangs";
 
 function transformVariablesToTableData(
   data: PhysicalInstanceResponse,
-  lang: string,
+  langs: readonly string[],
 ): VariableTableData[] {
   return itemsOfType(data, "Variable").map((variable: Variable) =>
-    toVariableTableData(variable, lang),
+    toVariableTableData(variable, langs),
   );
 }
 
@@ -32,19 +32,19 @@ export const physicalInstanceQuery = (agencyId: string, id: string) =>
 
 export function usePhysicalInstancesData(agencyId: string, id: string) {
   const query = useQuery(physicalInstanceQuery(agencyId, id));
-  const lang = useDefaultLocale();
+  const langs = useColecticaLangs();
 
   const variables: VariableTableData[] = query.data
-    ? transformVariablesToTableData(query.data, lang)
+    ? transformVariablesToTableData(query.data, langs)
     : [];
 
   const citation = query.data
     ? singleItemOfType(query.data, "PhysicalInstance")?.Citation
     : undefined;
-  const title = query.data ? (pickLang(citation?.Title, lang) ?? "") : "";
-  const description = pickLang(citation?.DublinCoreDescription, lang) ?? "";
+  const title = query.data ? (pickFirstLang(citation?.Title, langs) ?? "") : "";
+  const description = pickFirstLang(citation?.DublinCoreDescription, langs) ?? "";
   const dataRelationshipName = query.data
-    ? (pickLang(singleItemOfType(query.data, "DataRelationship")?.Label, lang) ?? "")
+    ? (pickFirstLang(singleItemOfType(query.data, "DataRelationship")?.Label, langs) ?? "")
     : "";
 
   return {

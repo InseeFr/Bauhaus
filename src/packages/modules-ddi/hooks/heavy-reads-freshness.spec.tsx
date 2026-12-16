@@ -11,6 +11,10 @@ import { useMutualizedCodeListCodes } from "./useMutualizedCodeListCodes";
 import { useMutualizedCodeLists } from "./useMutualizedCodeLists";
 import { usePhysicalInstancesData } from "./usePhysicalInstance";
 
+vi.mock("../../application/app-context", () => ({
+  useAppContext: () => ({ properties: {} }),
+}));
+
 vi.mock("@sdk/ddi-api", () => ({
   DDIApi: {
     getPhysicalInstance: vi.fn(),
@@ -18,10 +22,6 @@ vi.mock("@sdk/ddi-api", () => ({
     getMutualizedCodeListCodes: vi.fn(),
     getMutualizedCodeLists: vi.fn(),
   },
-}));
-
-vi.mock("./useDefaultLocale", () => ({
-  useDefaultLocale: () => "fr-FR",
 }));
 
 /**

@@ -9,7 +9,7 @@ import { ProgressSpinner } from "@components/ui/spinner";
 import { useAppContext } from "../../../../application/app-context";
 import { useAllCodeLists } from "../../../hooks/useAllCodeLists";
 import { useCodeListUsers } from "../../../hooks/useCodeListUsers";
-import { useDefaultLocale } from "../../../hooks/useDefaultLocale";
+import { useColecticaLangs } from "../../../hooks/useColecticaLangs";
 import { useMutualizedCodeList } from "../../../hooks/useMutualizedCodeList";
 import { useMutualizedCodeListCodes } from "../../../hooks/useMutualizedCodeListCodes";
 import type {
@@ -79,8 +79,14 @@ const NO_LIST_USAGES: CodeListUsage[] = [];
 const NO_CATEGORY_USAGES: CategoryUsage[] = [];
 const SPINNER_STYLE = { width: "20px", height: "20px", margin: "0" };
 
-const rowsOf = (codes: Code[] | undefined, categories: Category[]): CodeTableRow[] => {
-  const labelById = new Map(categories.map((cat) => [cat.ID, getLocalizedText(cat.Label) ?? ""]));
+const rowsOf = (
+  codes: Code[] | undefined,
+  categories: Category[],
+  langs: readonly string[],
+): CodeTableRow[] => {
+  const labelById = new Map(
+    categories.map((cat) => [cat.ID, getLocalizedText(cat.Label, langs) ?? ""]),
+  );
   return codeRows(codes, (code) => labelById.get(code.CategoryReference?.ID ?? "") ?? "");
 };
 
@@ -110,7 +116,8 @@ export const CodeRepresentation = ({
   const { t } = useTranslation();
   const { properties } = useAppContext();
   const defaultAgencyId = properties.defaultAgencyId;
-  const defaultLocale = useDefaultLocale();
+  const colecticaLangs = useColecticaLangs();
+  const defaultLocale = colecticaLangs[0];
   const { id: physicalInstanceId = "", agencyId = "" } = useParams<{
     id: string;
     agencyId: string;
@@ -123,7 +130,7 @@ export const CodeRepresentation = ({
   } = useAllCodeLists(agencyId, physicalInstanceId);
   const [state, dispatch] = useReducer(codeRepresentationReducer, {
     ...initialState,
-    codeListLabel: getLocalizedText(codeList?.Label) ?? "",
+    codeListLabel: getLocalizedText(codeList?.Label, colecticaLangs) ?? "",
   });
 
   const {
@@ -255,12 +262,16 @@ export const CodeRepresentation = ({
       const categoryById = new Map(categories.map((cat) => [cat.ID, cat]));
       const tableData: CodeTableRow[] = codeRows(
         codeList.Code,
-        (code) => getLocalizedText(categoryById.get(code.CategoryReference?.ID ?? "")?.Label) ?? "",
+        (code) =>
+          getLocalizedText(
+            categoryById.get(code.CategoryReference?.ID ?? "")?.Label,
+            colecticaLangs,
+          ) ?? "",
       ).map((row) => (categoryById.has(row.categoryId) ? row : { ...row, categoryId: "" }));
       dispatch({
         type: "INIT_FROM_CODE_LIST",
         payload: {
-          label: getLocalizedText(codeList.Label) ?? "",
+          label: getLocalizedText(codeList.Label, colecticaLangs) ?? "",
           codes: tableData,
           showDataTable: true,
         },
@@ -304,7 +315,7 @@ export const CodeRepresentation = ({
     const categoryLabelById = new Map(
       itemsOfType(selectedListCodes, "Category").map((cat) => [
         cat.ID,
-        getLocalizedText(cat.Label) ?? "",
+        getLocalizedText(cat.Label, colecticaLangs) ?? "",
       ]),
     );
     const rows: CodeTableRow[] = codeRows(
@@ -314,7 +325,7 @@ export const CodeRepresentation = ({
     dispatch({
       type: "LOAD_REUSED_CODES",
       payload: {
-        label: getLocalizedText(fetchedCodeList.Label) ?? "",
+        label: getLocalizedText(fetchedCodeList.Label, colecticaLangs) ?? "",
         codes: rows,
       },
     });
@@ -397,7 +408,7 @@ export const CodeRepresentation = ({
       name:
         getLocalizedText(
           codeList?.Level?.find((level) => level.LevelNumber === depth + 1)?.LevelName,
-          defaultLocale,
+          colecticaLangs,
         ) ?? "",
     }),
   );
@@ -442,7 +453,7 @@ export const CodeRepresentation = ({
         dispatch({
           type: "SET_CODES",
           payload: codeList
-            ? rowsOf(remainingCodes, updatedCategories)
+            ? rowsOf(remainingCodes, updatedCategories, colecticaLangs)
             : codes.filter((c) => c.id !== codeId),
         });
 
@@ -455,6 +466,7 @@ export const CodeRepresentation = ({
       representation,
       defaultAgencyId,
       defaultLocale,
+      colecticaLangs,
       codeListLabel,
       categories,
     ],
@@ -646,7 +658,7 @@ export const CodeRepresentation = ({
 
       dispatch({
         type: "IMPORT_CODES",
-        payload: { label: fileName, codes: rowsOf(codeTree, newCategories) },
+        payload: { label: fileName, codes: rowsOf(codeTree, newCategories, colecticaLangs) },
       });
       // L'état local vient d'être initialisé avec la liste importée : l'effet d'initialisation ne
       // doit pas le réinitialiser (et effacer le message de succès) quand le parent la renverra.
@@ -665,7 +677,7 @@ export const CodeRepresentation = ({
         newCategories,
       );
     },
-    [defaultAgencyId, defaultLocale, onChange, resetAcknowledgements],
+    [defaultAgencyId, defaultLocale, colecticaLangs, onChange, resetAcknowledgements],
   );
 
   const handleMoveCode = useCallback(
@@ -676,7 +688,7 @@ export const CodeRepresentation = ({
         const currentCodes = moveCode(codeList.Code, codeId, direction);
         if (currentCodes === codeList.Code) return;
 
-        dispatch({ type: "SET_CODES", payload: rowsOf(currentCodes, categories) });
+        dispatch({ type: "SET_CODES", payload: rowsOf(currentCodes, categories, colecticaLangs) });
 
         const newCodeListId = codeList?.ID || crypto.randomUUID();
         const currentRepresentation =
@@ -697,6 +709,7 @@ export const CodeRepresentation = ({
       representation,
       defaultAgencyId,
       defaultLocale,
+      colecticaLangs,
       codeListLabel,
       categories,
     ],
@@ -709,7 +722,10 @@ export const CodeRepresentation = ({
         const updatedCodes = restructure(codeList.Code ?? []);
         const updatedCategories = newCategory ? [...categories, newCategory] : categories;
 
-        dispatch({ type: "SET_CODES", payload: rowsOf(updatedCodes, updatedCategories) });
+        dispatch({
+          type: "SET_CODES",
+          payload: rowsOf(updatedCodes, updatedCategories, colecticaLangs),
+        });
 
         commit(
           representation ?? createDefaultRepresentation(codeList.ID, defaultAgencyId),
@@ -727,6 +743,7 @@ export const CodeRepresentation = ({
       representation,
       defaultAgencyId,
       defaultLocale,
+      colecticaLangs,
       codeListLabel,
       categories,
     ],
