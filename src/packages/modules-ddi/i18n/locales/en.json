@@ -126,6 +126,10 @@
         "noCodes": "No codes",
         "codesCount_one": "{{count, number}} code",
         "codesCount_other": "{{count, number}} codes",
+        "rowNumber": "#",
+        "duplicatesTitle": "Duplicates in the list",
+        "duplicateValueGroup": "The value \"{{value}}\" is used on rows {{rows}}",
+        "duplicateLabelGroup": "The label \"{{value}}\" is used on rows {{rows}}",
         "noCodeListsAvailable": "No code lists available",
         "reuseList": "Reuse",
         "selectCodeList": "Select a code list",
@@ -323,13 +327,18 @@
       },
       "validation": {
         "required": "This field is required",
+        "duplicateOf": "Already used by the variable {{variable}}",
         "summary": "Some modified variables contain errors. Fix them before saving:",
         "variableHasErrors": "This variable contains errors",
         "unnamedVariable": "Unnamed variable",
         "errors": {
           "nameRequired": "the name is required",
           "labelRequired": "the label is required",
-          "sentinelLabelRequired": "the sentinel values label is required"
+          "sentinelLabelRequired": "the sentinel values label is required",
+          "nameDuplicate": "the name is already used by another variable",
+          "labelDuplicate": "the label is already used by another variable",
+          "codeValueDuplicate": "two codes of the list have the same value",
+          "categoryLabelDuplicate": "two codes of the list have the same label"
         }
       },
       "previousVariable": "Previous variable",

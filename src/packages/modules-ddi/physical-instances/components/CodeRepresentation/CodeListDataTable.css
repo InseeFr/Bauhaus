@@ -32,3 +32,44 @@
   flex: 0 0 auto;
   width: 32px;
 }
+
+/* Doublons de la liste : un encadré au-dessus du tableau, une ligne par doublon. */
+.code-list-duplicates {
+  margin: 0.5rem 0;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #e24c4c;
+  border-left-width: 4px;
+  border-radius: 6px;
+  background: #ffe7e6;
+  color: #73000c;
+}
+
+.code-list-duplicates-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.25rem;
+  font-weight: 600;
+}
+
+.code-list-duplicates ul {
+  margin: 0;
+  padding-left: 1.5rem;
+}
+
+.code-list-duplicates-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.code-list-row-number {
+  width: 3rem;
+  color: var(--p-text-muted-color, #64748b);
+  font-variant-numeric: tabular-nums;
+}

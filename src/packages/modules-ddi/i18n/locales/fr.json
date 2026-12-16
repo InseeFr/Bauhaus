@@ -126,6 +126,10 @@
         "noCodes": "Aucun code",
         "codesCount_one": "{{count, number}} code",
         "codesCount_other": "{{count, number}} codes",
+        "rowNumber": "N°",
+        "duplicatesTitle": "Doublons dans la liste",
+        "duplicateValueGroup": "La valeur « {{value}} » est utilisée sur les lignes {{rows}}",
+        "duplicateLabelGroup": "Le libellé « {{value}} » est utilisé sur les lignes {{rows}}",
         "noCodeListsAvailable": "Aucune liste de codes disponible",
         "reuseList": "Réutiliser",
         "selectCodeList": "Sélectionnez une liste de codes",
@@ -322,13 +326,18 @@
       },
       "validation": {
         "required": "Ce champ est obligatoire",
+        "duplicateOf": "Déjà utilisé par la variable {{variable}}",
         "summary": "Certaines variables modifiées contiennent des erreurs. Corrigez-les avant de sauvegarder :",
         "variableHasErrors": "Cette variable contient des erreurs",
         "unnamedVariable": "Variable sans nom",
         "errors": {
           "nameRequired": "le nom est obligatoire",
           "labelRequired": "le libellé est obligatoire",
-          "sentinelLabelRequired": "le libellé des valeurs sentinelles est obligatoire"
+          "sentinelLabelRequired": "le libellé des valeurs sentinelles est obligatoire",
+          "nameDuplicate": "le nom est déjà utilisé par une autre variable",
+          "labelDuplicate": "le libellé est déjà utilisé par une autre variable",
+          "codeValueDuplicate": "deux codes de la liste ont la même valeur",
+          "categoryLabelDuplicate": "deux codes de la liste ont le même libellé"
         }
       },
       "previousVariable": "Variable précédente",

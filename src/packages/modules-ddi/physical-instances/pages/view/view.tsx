@@ -44,8 +44,12 @@ import type { PhysicalInstanceUpdateData } from "../../components/PhysicalInstan
 import { SearchFilters } from "../../components/SearchFilters/SearchFilters";
 import { ReuseVariableDialog } from "../../components/SharedVariable/ReuseVariableDialog";
 import { otherPhysicalInstancesByVariable } from "../../components/SharedVariable/sharedVariables";
+import { duplicateKeys } from "../../components/VariableEditForm/uniqueness";
 import { VariableEditForm } from "../../components/VariableEditForm/VariableEditForm";
-import { getVariableValidationErrors } from "../../components/VariableEditForm/variableValidation";
+import {
+  getVariableValidationErrors,
+  type VariableValidationError,
+} from "../../components/VariableEditForm/variableValidation";
 import { FILTER_ALL_TYPES, TOAST_DURATION, VARIABLE_TYPES } from "../../constants";
 import type {
   VariableTableData,
@@ -238,31 +242,6 @@ export const Component = () => {
     isEditedVariableDirty,
   ]);
 
-  // Validation globale (#1608) : toutes les variables modifiées, recalculée à chaque report pour
-  // que les erreurs corrigées disparaissent aussitôt.
-  const variablesInError = useMemo(
-    () =>
-      state.localVariables
-        .map((variable) => ({
-          variable,
-          errors: getVariableValidationErrors({
-            name: variable.name,
-            label: variable.label,
-            sentinelMmvr: variable.sentinelMmvr,
-          }),
-        }))
-        .filter(({ errors }) => errors.length > 0),
-    [state.localVariables],
-  );
-  const displayedVariablesInError = useMemo(
-    () => (showValidationErrors ? variablesInError : []),
-    [showValidationErrors, variablesInError],
-  );
-  const invalidVariableIds = useMemo(
-    () => displayedVariablesInError.map(({ variable }) => variable.id),
-    [displayedVariablesInError],
-  );
-
   // Block navigation when there are unsaved changes (internal + F5/close tab)
   const handleNavigationBlock = useCallback(
     (proceed: () => void, reset: () => void) => {
@@ -342,6 +321,44 @@ export const Component = () => {
     state.lastModifiedById,
     lang,
   ]);
+
+  // Validation globale (#1608) : toutes les variables modifiées, recalculée à chaque report pour
+  // que les erreurs corrigées disparaissent aussitôt.
+  const variablesInError = useMemo(() => {
+    const duplicateNameIds = duplicateKeys(
+      mergedVariables.map(({ id, name }) => ({ id, value: name })),
+    );
+    const duplicateLabelIds = duplicateKeys(
+      mergedVariables.map(({ id, label }) => ({ id, value: label })),
+    );
+    return mergedVariables
+      .map((variable) => {
+        const local = state.localVariables.find((candidate) => candidate.id === variable.id);
+        const errors: VariableValidationError[] = local
+          ? getVariableValidationErrors({
+              name: local.name,
+              label: local.label,
+              sentinelMmvr: local.sentinelMmvr,
+              ...(local.codeRepresentation && {
+                codeList: local.codeList,
+                categories: local.categories,
+              }),
+            })
+          : [];
+        if (duplicateNameIds.has(variable.id)) errors.push("nameDuplicate");
+        if (duplicateLabelIds.has(variable.id)) errors.push("labelDuplicate");
+        return { variable, errors };
+      })
+      .filter(({ errors }) => errors.length > 0);
+  }, [mergedVariables, state.localVariables]);
+  const displayedVariablesInError = useMemo(
+    () => (showValidationErrors ? variablesInError : []),
+    [showValidationErrors, variablesInError],
+  );
+  const invalidVariableIds = useMemo(
+    () => displayedVariablesInError.map(({ variable }) => variable.id),
+    [displayedVariablesInError],
+  );
 
   const filteredVariables = useMemo(() => {
     const searchLower = state.searchValue ? state.searchValue.toLowerCase() : null;
@@ -1084,6 +1101,8 @@ export const Component = () => {
                 onClose={handleCloseVariablePanel}
                 stamps={currentStamps}
                 readOnly={readOnly}
+                otherVariables={mergedVariables}
+                showAllErrors={showValidationErrors}
               />
             </aside>
           )}

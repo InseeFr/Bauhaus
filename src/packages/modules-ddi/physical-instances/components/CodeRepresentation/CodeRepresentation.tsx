@@ -64,6 +64,7 @@ interface CodeRepresentationProps {
   currentVariableId?: string;
   /** Nom de la variable en cours d'édition, cité dans la popup de confirmation de surcharge. */
   currentVariableName?: string;
+  showAllErrors?: boolean;
   onChange: (
     representation: CodeRepresentationType | undefined,
     codeList?: CodeList,
@@ -104,6 +105,7 @@ export const CodeRepresentation = ({
   currentVariableId,
   currentVariableName,
   onChange,
+  showAllErrors = false,
 }: Readonly<CodeRepresentationProps>) => {
   const { t } = useTranslation();
   const { properties } = useAppContext();
@@ -861,6 +863,7 @@ export const CodeRepresentation = ({
           onOutdentCode={handleOutdentCode}
           onShowCategoryUsage={handleShowCategoryUsage}
           readOnly={readOnly}
+          showAllErrors={showAllErrors}
         />
       )}
       <OverrideDialog

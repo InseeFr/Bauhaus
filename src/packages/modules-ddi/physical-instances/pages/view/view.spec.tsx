@@ -1510,6 +1510,40 @@ describe("View Component", () => {
         expect(codeList.Code[0].Code[0].LevelNumber).toBe(2);
       });
 
+      it("should block Save All when two codes of the list share the same value", async () => {
+        using _layout = withScreenLayout();
+        using _catalogSpy = vi.spyOn(DDIApi, "getMutualizedCodeLists").mockResolvedValue([]);
+        renderView();
+
+        fillNewVariable("CodeVar", "Code Variable", "code");
+        fireEvent.click(await screen.findByText("physicalInstance.view.code.createNewList"));
+        const firstValue = await screen.findByLabelText("physicalInstance.view.code.value");
+        fireEvent.change(firstValue, { target: { value: "1" } });
+        fireEvent.change(screen.getAllByLabelText("physicalInstance.view.code.label")[0], {
+          target: { value: "Oui" },
+        });
+        fireEvent.click(screen.getByText("physicalInstance.view.code.addCode"));
+        await waitFor(() =>
+          expect(screen.getAllByLabelText("physicalInstance.view.code.value")).toHaveLength(2),
+        );
+        const secondValue = screen.getAllByLabelText("physicalInstance.view.code.value")[1];
+        fireEvent.change(secondValue, { target: { value: "1" } });
+        fireEvent.change(screen.getAllByLabelText("physicalInstance.view.code.label")[1], {
+          target: { value: "Non" },
+        });
+        leaveField(secondValue);
+        clickSaveAll();
+
+        const summary = await screen.findByRole("alert", { name: VALIDATION_SUMMARY });
+        expect(summary).toHaveTextContent(
+          "physicalInstance.view.validation.errors.codeValueDuplicate",
+        );
+        expect(mutateAsyncMock).not.toHaveBeenCalled();
+        expect(screen.getAllByLabelText("physicalInstance.view.code.value")[0]).toHaveClass(
+          "p-invalid",
+        );
+      });
+
       it("should ensure CodeListReference ID matches CodeList ID", async () => {
         renderView();
 
@@ -1778,6 +1812,72 @@ describe("View Component", () => {
       await saveAll(mutateAsync);
 
       expect(validationSummary()).not.toBeInTheDocument();
+    });
+  });
+
+  describe("Unique variable names and labels in the physical instance", () => {
+    const DUPLICATE_OF = "physicalInstance.view.validation.duplicateOf";
+    const nameField = () => screen.getByLabelText(/physicalInstance\.view\.columns\.name/);
+    const validationSummary = () => screen.queryByRole("alert", { name: VALIDATION_SUMMARY });
+
+    it("should not flag a name already used by another variable while it is being typed", () => {
+      mockDataWithExistingVariable();
+      renderView();
+
+      fillNewVariable("Variable1", "Autre libellé");
+
+      expect(screen.queryByText(DUPLICATE_OF)).not.toBeInTheDocument();
+    });
+
+    it("should flag a name already used by another variable once the field is left", async () => {
+      mockDataWithExistingVariable();
+      renderView();
+
+      fillNewVariable("Variable1", "Autre libellé");
+      leaveField(nameField());
+
+      expect(await screen.findByText(DUPLICATE_OF)).toBeInTheDocument();
+      expect(nameField()).toHaveClass("p-invalid");
+    });
+
+    it("should flag a label already used by another variable once the field is left", async () => {
+      mockDataWithExistingVariable();
+      renderView();
+
+      fillNewVariable("Variable2", "Variable 1");
+      leaveField(labelField());
+
+      expect(await screen.findByText(DUPLICATE_OF)).toBeInTheDocument();
+      expect(labelField()).toHaveClass("p-invalid");
+    });
+
+    it("should block Save All and list the duplicate", async () => {
+      const mutateAsync = mockPublish();
+      mockDataWithExistingVariable();
+      renderView();
+
+      createTestVariable("Variable1", "Autre libellé");
+      clickSaveAll();
+
+      const summary = await screen.findByRole("alert", { name: VALIDATION_SUMMARY });
+      expect(summary).toHaveTextContent("physicalInstance.view.validation.errors.nameDuplicate");
+      expect(mutateAsync).not.toHaveBeenCalled();
+    });
+
+    it("should save once the duplicate name is fixed", async () => {
+      const mutateAsync = mockPublish();
+      mockDataWithExistingVariable();
+      renderView();
+
+      createTestVariable("Variable1", "Autre libellé");
+      clickSaveAll();
+      await waitFor(() => expect(validationSummary()).toBeInTheDocument());
+      fireEvent.change(nameField(), { target: { value: "Variable2" } });
+      leaveField(nameField());
+
+      await waitFor(() => expect(validationSummary()).not.toBeInTheDocument());
+      const saved = await saveAll(mutateAsync);
+      expect(savedVariableNamed(saved, "Variable2")).toBeDefined();
     });
   });
 
