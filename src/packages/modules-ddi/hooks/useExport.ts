@@ -1,4 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
+import { useRef, useState } from "react";
 import type { RefObject } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -21,8 +22,15 @@ export const useExport = (
 ) => {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
+  const exportInProgress = useRef(false);
+  const [isExporting, setIsExporting] = useState(false);
 
   const handleExport = async (format: "DDI3" | "DDI4") => {
+    if (exportInProgress.current) {
+      return;
+    }
+    exportInProgress.current = true;
+    setIsExporting(true);
     try {
       let exportedData: string;
       let fileName: string;
@@ -66,8 +74,11 @@ export const useExport = (
         ),
         ...errorToastTiming(),
       });
+    } finally {
+      exportInProgress.current = false;
+      setIsExporting(false);
     }
   };
 
-  return handleExport;
+  return { handleExport, isExporting };
 };

@@ -16,6 +16,7 @@ interface GlobalActionToolbarProps {
   onValidateDdi4?: () => void;
   onExportMenuShow?: () => void;
   exportSize?: number;
+  isExporting?: boolean;
 }
 
 export const GlobalActionToolbar = ({
@@ -23,6 +24,7 @@ export const GlobalActionToolbar = ({
   onValidateDdi4,
   onExportMenuShow,
   exportSize,
+  isExporting = false,
 }: Readonly<GlobalActionToolbarProps>) => {
   const { t } = useTranslation();
   const withSize = (label: string, ratio: number) => {
@@ -55,6 +57,8 @@ export const GlobalActionToolbar = ({
         label={t("physicalInstance.view.export")}
         model={exportMenuItems}
         severity="secondary"
+        disabled={isExporting}
+        loading={isExporting}
         buttonProps={{
           style: { background: "transparent" },
         }}

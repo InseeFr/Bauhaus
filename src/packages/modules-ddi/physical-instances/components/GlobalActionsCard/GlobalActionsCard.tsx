@@ -12,6 +12,7 @@ interface GlobalActionsCardProps {
   onValidateDdi4?: () => void;
   onExportMenuShow?: () => void;
   exportSize?: number;
+  isExporting?: boolean;
   onRowClick?: (data: any) => void;
   onDeleteClick?: (data: any) => void;
   unsavedVariableIds?: string[];
@@ -32,6 +33,7 @@ export const GlobalActionsCard = ({
   onValidateDdi4,
   onExportMenuShow,
   exportSize,
+  isExporting,
   onRowClick,
   onDeleteClick,
   unsavedVariableIds = [],
@@ -50,6 +52,7 @@ export const GlobalActionsCard = ({
         onValidateDdi4={onValidateDdi4}
         onExportMenuShow={onExportMenuShow}
         exportSize={exportSize}
+        isExporting={isExporting}
       />
       <PhysicalInstancesDataTable
         variables={variables}

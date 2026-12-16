@@ -385,7 +385,7 @@ export const Component = () => {
     });
   }, [mergedVariables, state.searchValue, state.typeFilter]);
 
-  const handleExport = useExport(data, title, toast);
+  const { handleExport, isExporting } = useExport(data, title, toast);
   const { size: exportSize, measure: measureExport } = useExportSize(data);
   const { validate: handleValidateDdi4, isValidating } = useValidateDdi4(data, toast);
 
@@ -1070,6 +1070,7 @@ export const Component = () => {
             onExport={handleExport}
             onExportMenuShow={measureExport}
             exportSize={exportSize}
+            isExporting={isExporting}
             onValidateDdi4={handleValidateDdi4}
             onRowClick={handleVariableClick}
             onDeleteClick={handleDeleteVariable}

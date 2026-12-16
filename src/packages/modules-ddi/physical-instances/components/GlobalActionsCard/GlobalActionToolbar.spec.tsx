@@ -22,12 +22,12 @@ vi.mock("@utils/hooks/users", async (importOriginal) =>
 vi.mock("@mantle-ui/react/button", () => import("./actions.testing"));
 
 vi.mock("@mantle-ui/react/splitbutton", () => ({
-  SplitButton: ({ label, onClick, model, icon, onShow, ...props }: any) => (
-    <div data-testid="split-button" {...props}>
-      <button type="button" onClick={onShow}>
+  SplitButton: ({ label, onClick, model, icon, onShow, disabled, loading, ...props }: any) => (
+    <div data-testid="split-button" data-loading={loading ? "true" : undefined} {...props}>
+      <button type="button" onClick={onShow} disabled={disabled}>
         open-menu
       </button>
-      <button type="button" onClick={onClick} aria-label={props["aria-label"]}>
+      <button type="button" onClick={onClick} aria-label={props["aria-label"]} disabled={disabled}>
         {icon && <span className={icon} />}
         {label}
       </button>
@@ -121,6 +121,20 @@ describe("GlobalActionToolbar", () => {
 
     expect(container.querySelector(".pi-download")).toBeInTheDocument();
     expect(screen.getByTestId("split-button")).toHaveAttribute("severity", "secondary");
+  });
+
+  it("désactive l'export pendant qu'un export est en cours", () => {
+    render(<GlobalActionToolbar onExport={mockOnExport} isExporting />);
+
+    expect(screen.getByRole("button", { name: "Exporter" })).toBeDisabled();
+    expect(screen.getByTestId("split-button")).toHaveAttribute("data-loading", "true");
+  });
+
+  it("laisse l'export actif quand aucun export n'est en cours", () => {
+    render(<GlobalActionToolbar onExport={mockOnExport} />);
+
+    expect(screen.getByRole("button", { name: "Exporter" })).toBeEnabled();
+    expect(screen.getByTestId("split-button")).not.toHaveAttribute("data-loading");
   });
 
   it("measures the export when its menu opens", () => {
