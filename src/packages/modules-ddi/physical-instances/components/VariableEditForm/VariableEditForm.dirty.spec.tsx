@@ -50,10 +50,10 @@ describe("VariableEditForm, variable Text ouverte sur l'onglet Représentation",
   it.each([
     ["sans représentation relue", undefined],
     ["avec une représentation vide", {} as TextRepresentation],
-    ["avec une représentation typée", { $type: "TextRepresentationBaseType", MaxLength: 100 }],
+    ["avec une représentation typée", { MaxLength: 100 }],
     [
       "avec des attributs relus dans un autre ordre",
-      { $type: "TextRepresentationBaseType", RegExp: ".*", MaxLength: 100, MinLength: 2 },
+      { RegExp: ".*", MaxLength: 100, MinLength: 2 },
     ],
   ] as [string, TextRepresentation | undefined][])(
     "n'est pas modifiée tant que rien n'est saisi (%s)",
@@ -62,7 +62,7 @@ describe("VariableEditForm, variable Text ouverte sur l'onglet Représentation",
       const onSave = vi.fn();
       const { rerender } = render(
         <VariableEditForm
-          variable={textVariable("var-1", { $type: "TextRepresentationBaseType", MaxLength: 5 })}
+          variable={textVariable("var-1", { MaxLength: 5 })}
           typeOptions={typeOptions}
           onSave={onSave}
           onDirtyChange={onDirtyChange}
@@ -87,7 +87,7 @@ describe("VariableEditForm, variable Text ouverte sur l'onglet Représentation",
     const onDirtyChange = vi.fn();
     const { rerender } = render(
       <VariableEditForm
-        variable={textVariable("var-1", { $type: "TextRepresentationBaseType", MaxLength: 5 })}
+        variable={textVariable("var-1", { MaxLength: 5 })}
         typeOptions={typeOptions}
         onSave={vi.fn()}
         onDirtyChange={onDirtyChange}

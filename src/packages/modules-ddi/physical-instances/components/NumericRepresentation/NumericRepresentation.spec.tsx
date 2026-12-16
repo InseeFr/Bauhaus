@@ -22,7 +22,6 @@ vi.mock("@mantle-ui/react/dropdown", () => import("../representation.testing"));
 vi.mock("@mantle-ui/react/button", () => import("../representation.testing"));
 
 const decimalBoundsRepresentation: NumericRepresentationType = {
-  $type: "NumericRepresentationBaseType",
   NumericTypeCode: {
     StringValue: "Decimal",
     ControlledVocabularyURI: NUMERIC_TYPE_VOCABULARY_URI,

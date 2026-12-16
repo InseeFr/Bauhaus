@@ -127,7 +127,6 @@ const derived = (id: string, name: string, basedOnId: string) => ({
   Version: "2",
   VariableName: [{ "@language": "fr-FR", "@value": name }],
   BasedOnObject: {
-    $type: "BasedOnObjectType",
     BasedOnReference: [
       { $type: "Variable", Agency: "fr.insee", ID: basedOnId, Version: "1", URN: "" },
     ],

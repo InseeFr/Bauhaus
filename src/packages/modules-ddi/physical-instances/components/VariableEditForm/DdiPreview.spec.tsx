@@ -128,7 +128,7 @@ const missingValuesReference = {
   Version: "1",
 };
 
-const textRepresentation = { $type: "TextRepresentationBaseType" as const, MaxLength: 100 };
+const textRepresentation = { MaxLength: 100 };
 
 const sentinelMmvr = {
   $type: "ManagedMissingValuesRepresentation" as const,
@@ -151,7 +151,6 @@ const locallyEditedSentinelMmvr = {
 };
 
 const reusedCodeListRepresentation = {
-  $type: "CodeRepresentationBaseType",
   CodeListReference: {
     $type: "CodeList",
     URN: "urn:ddi:fr.insee:cl-mut:1",
@@ -333,7 +332,7 @@ describe("DdiPreview", () => {
     await expectPreviewedItem({
       VariableRepresentation: expect.objectContaining({
         VariableRole: "Mesure",
-        TextRepresentation: textRepresentation,
+        ValueRepresentation: { $type: "TextRepresentationBaseType", ...textRepresentation },
       }),
     });
   });
@@ -346,7 +345,7 @@ describe("DdiPreview", () => {
     await expectPreviewedItem({
       VariableRepresentation: expect.objectContaining({
         VariableRole: "Mesure",
-        TextRepresentation: { $type: "TextRepresentationBaseType" },
+        ValueRepresentation: { $type: "TextRepresentationBaseType" },
       }),
     });
   });
@@ -527,7 +526,6 @@ describe("DdiPreview items référencés", () => {
         {...baseProps}
         variableType="code"
         codeRepresentation={{
-          $type: "CodeRepresentationBaseType",
           CodeListReference: {
             $type: "CodeList",
             URN: "urn:ddi:fr.insee:cl-mut:1",
@@ -622,7 +620,10 @@ describe("DdiPreview items référencés", () => {
     await expectLastPreviewToContain({
       $type: "Variable",
       VariableRepresentation: expect.objectContaining({
-        CodeRepresentation: reusedCodeListRepresentation,
+        ValueRepresentation: {
+          $type: "CodeRepresentationBaseType",
+          ...reusedCodeListRepresentation,
+        },
       }),
     });
     expect(mockGetMutualizedCodesList).not.toHaveBeenCalled();
@@ -657,7 +658,10 @@ describe("DdiPreview items référencés", () => {
     await expectLastPreviewToContain({
       $type: "Variable",
       VariableRepresentation: expect.objectContaining({
-        CodeRepresentation: reusedCodeListRepresentation,
+        ValueRepresentation: {
+          $type: "CodeRepresentationBaseType",
+          ...reusedCodeListRepresentation,
+        },
       }),
     });
     expect(lastPreviewedItems()).not.toContainEqual(expect.objectContaining({ $type: "CodeList" }));

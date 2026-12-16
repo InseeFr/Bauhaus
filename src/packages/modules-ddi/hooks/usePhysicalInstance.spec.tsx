@@ -29,7 +29,8 @@ const mockApiResponse = envelope({
       VariableName: [{ "@language": "fr-FR", "@value": "ACTOCCUPE" }],
       Label: [{ "@language": "fr-FR", "@value": "Actif occupé" }],
       VariableRepresentation: {
-        CodeRepresentation: {
+        ValueRepresentation: {
+          $type: "CodeRepresentationBaseType",
           BlankIsMissingValue: false,
           CodeListReference: {
             Agency: "fr.insee",
@@ -46,7 +47,8 @@ const mockApiResponse = envelope({
       VariableName: [{ "@language": "fr-FR", "@value": "AG" }],
       Label: [{ "@language": "fr-FR", "@value": "Age" }],
       VariableRepresentation: {
-        NumericRepresentation: {
+        ValueRepresentation: {
+          $type: "NumericRepresentationBaseType",
           NumberRange: {
             Low: { IsInclusive: false, value: 0 },
             High: { IsInclusive: false, value: 100 },

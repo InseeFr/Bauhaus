@@ -335,7 +335,6 @@ vi.mock("@mantle-ui/react/message", () => import("./primereact.testing"));
 vi.mock("@mantle-ui/react/dropdown", () => import("./primereact.testing"));
 
 const mockRepresentation: CodeRepresentationType = {
-  $type: "CodeRepresentationBaseType",
   BlankIsMissingValue: false,
   CodeListReference: {
     $type: "CodeList",
@@ -356,7 +355,6 @@ const mockCodeList: CodeList = {
   Label: [{ "@language": "fr-FR", "@value": "Liste de codes test" }],
   Code: [
     {
-      $type: "CodeType",
       URN: "urn:ddi:fr.insee:code-1:1",
       Agency: "fr.insee",
       ID: "code-1",
@@ -640,7 +638,6 @@ describe("CodeRepresentation", () => {
         Code: [
           ...(mockCodeList.Code ?? []),
           {
-            $type: "CodeType",
             URN: "urn:ddi:fr.insee:code-2:1",
             Agency: "fr.insee",
             ID: "code-2",
@@ -1051,7 +1048,6 @@ describe("CodeRepresentation", () => {
       expect(rep.CodeListReference.ID).toBe(variant.ID);
       // La variante référence la liste d'origine via l'attribut DDI BasedOn.
       expect(variant.BasedOnObject).toMatchObject({
-        $type: "BasedOnObjectType",
         BasedOnReference: [
           expect.objectContaining({ URN: "urn:ddi:fr.insee:codelist-1:1", ID: "codelist-1" }),
         ],

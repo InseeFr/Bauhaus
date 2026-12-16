@@ -47,7 +47,6 @@ const physicalInstanceData = (english = false): PhysicalInstanceResponse => {
         Label: localized("Label DR FR", "Label DR EN"),
         LogicalRecord: [
           {
-            $type: "LogicalRecordType",
             URN: "urn:lr:1",
             Agency: "fr.insee",
             ID: "lr-1",

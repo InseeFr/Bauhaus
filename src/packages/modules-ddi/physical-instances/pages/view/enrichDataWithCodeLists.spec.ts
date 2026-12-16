@@ -17,7 +17,8 @@ const codeVariable = (codeListId: string, agency = "fr.insee") => ({
   $type: "Variable",
   ID: `var-${codeListId}`,
   VariableRepresentation: {
-    CodeRepresentation: {
+    ValueRepresentation: {
+      $type: "CodeRepresentationBaseType",
       CodeListReference: { Agency: agency, ID: codeListId, Version: "1" },
     },
   },

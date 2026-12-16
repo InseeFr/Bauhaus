@@ -59,6 +59,7 @@ import type {
   LogicalRecord,
 } from "../../types/api";
 import { itemsOfType, replaceItemsOfType } from "../../types/ddi4Items";
+import { representationsOf, toValueRepresentation } from "../../types/valueRepresentation";
 import { findLocalCategoryOverrides } from "./findLocalCategoryOverrides";
 import { findLocalCodeListOverride } from "./findLocalCodeListOverride";
 import { loadCodeListForVariable } from "./loadCodeListForVariable";
@@ -474,10 +475,12 @@ export const Component = () => {
       const storedVersionDate = fullVariable?.VersionDate?.DateTime;
       const description = pickFirstLang(fullVariable?.Description, colecticaLangs) || undefined;
       const isGeographic = fullVariable?.["@isGeographic"] === "true";
-      const textRepresentation = fullVariable?.VariableRepresentation?.TextRepresentation;
-      const numericRepresentation = fullVariable?.VariableRepresentation?.NumericRepresentation;
-      const dateRepresentation = fullVariable?.VariableRepresentation?.DateTimeRepresentation;
-      const codeRepresentation = fullVariable?.VariableRepresentation?.CodeRepresentation;
+      const {
+        text: textRepresentation,
+        numeric: numericRepresentation,
+        dateTime: dateRepresentation,
+        code: codeRepresentation,
+      } = representationsOf(fullVariable?.VariableRepresentation);
       // Valeurs sentinelles (#1566) : une variable relue porte au plus la référence — la MMVR
       // elle-même vit dans le groupe (réutilisation, lecture seule côté formulaire).
       const missingValuesReference = fullVariable?.VariableRepresentation?.MissingValuesReference;
@@ -745,17 +748,19 @@ export const Component = () => {
             // #1592 : le type Text doit rester explicite dans le DDI, même quand l'utilisateur
             // n'a saisi ni longueur ni expression régulière.
             variableRepresentation = {
-              TextRepresentation: localVar.textRepresentation ?? {
-                $type: "TextRepresentationBaseType",
-              },
+              ValueRepresentation: toValueRepresentation({
+                text: localVar.textRepresentation ?? {},
+              }),
             };
           } else if (localVar.numericRepresentation) {
             variableRepresentation = {
-              NumericRepresentation: localVar.numericRepresentation,
+              ValueRepresentation: toValueRepresentation({
+                numeric: localVar.numericRepresentation,
+              }),
             };
           } else if (localVar.dateRepresentation) {
             variableRepresentation = {
-              DateTimeRepresentation: localVar.dateRepresentation,
+              ValueRepresentation: toValueRepresentation({ dateTime: localVar.dateRepresentation }),
             };
           } else if (localVar.codeRepresentation) {
             // Ajouter la CodeList et les Categories si elles existent
@@ -786,7 +791,7 @@ export const Component = () => {
             };
 
             variableRepresentation = {
-              CodeRepresentation: codeRepresentation,
+              ValueRepresentation: toValueRepresentation({ code: codeRepresentation }),
             };
           }
 

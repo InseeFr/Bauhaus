@@ -126,7 +126,6 @@ describe("createCodeListVariant", () => {
     Label: [{ "@language": "fr-FR", "@value": "Pays" }],
     Code: [
       {
-        $type: "CodeType",
         URN: "urn:ddi:fr.insee:code-1:1",
         Agency: "fr.insee",
         ID: "code-1",
@@ -168,7 +167,6 @@ describe("createCodeListVariant", () => {
     const variant = createCodeListVariant(source, "fr.insee");
 
     expect(variant.BasedOnObject).toEqual({
-      $type: "BasedOnObjectType",
       BasedOnReference: [
         {
           $type: "CodeList",
@@ -224,7 +222,6 @@ describe("createCategoryVariant", () => {
     const variant = createCategoryVariant(source, "fr.insee");
 
     expect(variant.BasedOnObject).toEqual({
-      $type: "BasedOnObjectType",
       BasedOnReference: [
         {
           $type: "Category",
@@ -241,7 +238,6 @@ describe("createCategoryVariant", () => {
 describe("withoutEmptyCodes", () => {
   const fr = (value: string) => [{ "@language": "fr-FR", "@value": value }];
   const code = (id: string, value: string, children?: any[]) => ({
-    $type: "CodeType",
     ID: id,
     Value: { StringValue: value },
     CategoryReference: { ID: `cat-${id}` },

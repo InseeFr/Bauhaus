@@ -52,7 +52,6 @@ export const DateRepresentation = ({
 
   useEffect(() => {
     const newRepresentation: DateTimeRepresentation = {
-      $type: "DateTimeRepresentationBaseType",
       DateTypeCode: {
         StringValue: dateTypeCode,
         ControlledVocabularyURI: DATE_TYPE_VOCABULARY_URI,

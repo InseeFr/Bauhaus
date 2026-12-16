@@ -14,6 +14,7 @@ import type {
   PhysicalInstanceResponse,
 } from "../../types/api";
 import { itemsOfType, singleItemOfType } from "../../types/ddi4Items";
+import { representationsOf } from "../../types/valueRepresentation";
 import {
   createDefaultRepresentation,
   createLabel,
@@ -111,7 +112,7 @@ export const useSelfContainedPreview = (
 
   const representation = singleItemOfType(envelope, "Variable")?.VariableRepresentation;
 
-  const codeListReference = representation?.CodeRepresentation?.CodeListReference;
+  const codeListReference = representationsOf(representation).code?.CodeListReference;
   const codeListAbsent =
     Boolean(codeListReference?.ID) &&
     !itemsOfType(envelope, "CodeList").some((cl) => cl.ID === codeListReference?.ID);

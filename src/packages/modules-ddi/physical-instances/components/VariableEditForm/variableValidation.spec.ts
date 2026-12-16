@@ -42,7 +42,6 @@ describe("getVariableValidationErrors", () => {
 
   describe("liste de codes", () => {
     const code = (id: string, value: string, categoryId: string, children?: CodeList["Code"]) => ({
-      $type: "CodeType" as const,
       URN: `urn:ddi:fr.insee:${id}:1`,
       ID: id,
       Agency: "fr.insee",

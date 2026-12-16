@@ -26,25 +26,26 @@ export type Ddi4Item =
   | Category
   | ManagedMissingValuesRepresentation;
 
-export type Reference = components["schemas"]["reference"];
+export type Reference = components["schemas"]["Reference"];
 
-export type PhysicalInstance = components["schemas"]["PhysicalInstance"];
-export type DataRelationship = components["schemas"]["DataRelationship"];
+type Item<K extends keyof components["schemas"]> = Omit<components["schemas"][K], "$type"> & {
+  $type: K;
+};
+
+export type PhysicalInstance = Item<"PhysicalInstance">;
+export type DataRelationship = Item<"DataRelationship">;
 export type LogicalRecord = components["schemas"]["LogicalRecordType"];
-export type Category = components["schemas"]["Category"];
+export type Category = Item<"Category">;
 
 // Variable: override VariableRepresentation since the back flattens the
 // schema's polymorphic ValueRepresentation into one field per kind.
-export type Variable = Omit<components["schemas"]["Variable"], "VariableRepresentation"> & {
+export type Variable = Omit<Item<"Variable">, "VariableRepresentation"> & {
   VariableRepresentation?: VariableRepresentation;
 };
 
 export interface VariableRepresentation {
   VariableRole?: string;
-  CodeRepresentation?: CodeRepresentation;
-  NumericRepresentation?: NumericRepresentation;
-  DateTimeRepresentation?: DateTimeRepresentation;
-  TextRepresentation?: TextRepresentation;
+  ValueRepresentation?: ValueRepresentation;
   // Valeurs sentinelles (#1566) : référence vers une ManagedMissingValuesRepresentation,
   // commune aux quatre types de représentation.
   MissingValuesReference?: Reference;
@@ -80,20 +81,24 @@ export interface PartialMissingValuesRepresentation {
 export type CodeRepresentation = components["schemas"]["CodeRepresentationBaseType"];
 export type TextRepresentation = components["schemas"]["TextRepresentationBaseType"];
 
+export type ValueRepresentation =
+  | (CodeRepresentation & { $type: "CodeRepresentationBaseType" })
+  | (NumericRepresentation & { $type: "NumericRepresentationBaseType" })
+  | (DateTimeRepresentation & { $type: "DateTimeRepresentationBaseType" })
+  | (TextRepresentation & { $type: "TextRepresentationBaseType" });
+
 export type CodeValue = components["schemas"]["CodeValueType"];
 
 // NumericRepresentation/DateTimeRepresentation diverge from the schema:
 //   - schema's NumberRange is an array; the back sends a single object.
 // Kept local until the back closes that gap.
 export interface NumericRepresentation {
-  $type?: "NumericRepresentationBaseType";
   NumericTypeCode?: CodeValue;
   NumberRange?: NumberRange;
   BlankIsMissingValue?: boolean;
 }
 
 export interface DateTimeRepresentation {
-  $type?: "DateTimeRepresentationBaseType";
   DateTypeCode?: CodeValue;
   DateFieldFormat?: string;
 }
@@ -110,7 +115,7 @@ export interface RangeValue {
   value?: number;
 }
 
-export type CodeList = components["schemas"]["CodeList"];
+export type CodeList = Item<"CodeList">;
 export type Code = components["schemas"]["CodeType"];
 
 // Un item DDI cité dans une réponse d'usage : son identité et son libellé déjà résolu par le back.

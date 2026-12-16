@@ -13,7 +13,6 @@ export const createDefaultRepresentation = (
   codeListId: string,
   agencyId: string,
 ): CodeRepresentationType => ({
-  $type: "CodeRepresentationBaseType",
   BlankIsMissingValue: false,
   CodeListReference: {
     $type: "CodeList",
@@ -46,7 +45,6 @@ export const createCode = (
   value: string,
   agencyId: string,
 ): Code => ({
-  $type: "CodeType",
   URN: `urn:ddi:${agencyId}:${id}:1`,
   Agency: agencyId,
   ID: id,
@@ -165,7 +163,6 @@ const basedOn = (
   source: { URN?: string; Agency?: string; ID: string; Version?: string },
   agency: string,
 ) => ({
-  $type: "BasedOnObjectType" as const,
   BasedOnReference: [
     {
       $type: type,

@@ -16,7 +16,6 @@ import {
 
 const code = (id: string, children?: Code[]): Code =>
   ({
-    $type: "CodeType",
     URN: `urn:ddi:fr.insee:${id}:1`,
     Agency: "fr.insee",
     ID: id,

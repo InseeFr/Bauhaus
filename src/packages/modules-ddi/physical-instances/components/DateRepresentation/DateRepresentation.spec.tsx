@@ -102,7 +102,6 @@ describe("DateRepresentation", () => {
     fireEvent.change(dropdown, { target: { value: "Year" } });
 
     expect(mockOnChange).toHaveBeenCalledWith({
-      $type: "DateTimeRepresentationBaseType",
       DateTypeCode: dateTypeCode("Year"),
     });
   });
@@ -111,7 +110,6 @@ describe("DateRepresentation", () => {
     render(<DateRepresentation representation={undefined} onChange={mockOnChange} />);
 
     expect(mockOnChange).toHaveBeenCalledWith({
-      $type: "DateTimeRepresentationBaseType",
       DateTypeCode: dateTypeCode("Date"),
     });
   });
@@ -149,7 +147,6 @@ describe("DateRepresentation", () => {
     dateTypes.forEach((type) => {
       fireEvent.change(dropdown, { target: { value: type } });
       expect(mockOnChange).toHaveBeenCalledWith({
-        $type: "DateTimeRepresentationBaseType",
         DateTypeCode: dateTypeCode(type),
       });
     });
@@ -175,7 +172,6 @@ describe("DateRepresentation", () => {
     );
 
     expect(mockOnChange).toHaveBeenLastCalledWith({
-      $type: "DateTimeRepresentationBaseType",
       DateTypeCode: dateTypeCode("Date"),
       DateFieldFormat: "YYYY-MM-DD",
     });
@@ -189,7 +185,6 @@ describe("DateRepresentation", () => {
     });
 
     expect(mockOnChange).toHaveBeenLastCalledWith({
-      $type: "DateTimeRepresentationBaseType",
       DateTypeCode: dateTypeCode("Date"),
       DateFieldFormat: "DD/MM/YYYY",
     });
@@ -206,7 +201,6 @@ describe("DateRepresentation", () => {
     fireEvent.change(screen.getByLabelText("Format de date"), { target: { value: "" } });
 
     expect(mockOnChange).toHaveBeenLastCalledWith({
-      $type: "DateTimeRepresentationBaseType",
       DateTypeCode: dateTypeCode("Date"),
     });
   });

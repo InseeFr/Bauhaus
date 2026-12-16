@@ -31,9 +31,7 @@ export const TextRepresentation = ({
   }
 
   const emit = (min: string, max: string, reg: string) => {
-    const newRepresentation: TextRepresentationType = {
-      $type: "TextRepresentationBaseType",
-    };
+    const newRepresentation: TextRepresentationType = {};
 
     if (min) newRepresentation.MinLength = Number(min);
     if (max) newRepresentation.MaxLength = Number(max);

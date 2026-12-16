@@ -10,6 +10,7 @@ import { sdkRejection } from "../../../../tests/sdk-rejection.testing";
 import { withScreenLayout } from "../../components/CodeRepresentation/virtualScrollerLayout.testing";
 import { itemsOfType } from "../../types/ddi4Items";
 import { envelope } from "../../types/ddi4Items.testing";
+import { representationsOf } from "../../types/valueRepresentation";
 import { Component } from "./view";
 
 const mockUsePhysicalInstancesData = vi.fn();
@@ -406,7 +407,7 @@ const mockDataWithExistingVariable = () =>
         VariableName: fr("Variable1"),
         Label: fr("Variable 1"),
         VariableRepresentation: {
-          TextRepresentation: { MaxLength: 100 },
+          ValueRepresentation: { $type: "TextRepresentationBaseType", MaxLength: 100 },
         },
       },
     ],
@@ -1434,8 +1435,11 @@ describe("View Component", () => {
 
       const dateVariable = savedVariableNamed(savedData, "DateVar");
       expect(dateVariable).toBeDefined();
-      expect(dateVariable.VariableRepresentation).toHaveProperty("DateTimeRepresentation");
-      expect(dateVariable.VariableRepresentation.DateTimeRepresentation).toHaveProperty(
+      expect(dateVariable.VariableRepresentation.ValueRepresentation).toHaveProperty(
+        "$type",
+        "DateTimeRepresentationBaseType",
+      );
+      expect(dateVariable.VariableRepresentation.ValueRepresentation).toHaveProperty(
         "DateTypeCode",
       );
     });
@@ -1452,7 +1456,7 @@ describe("View Component", () => {
       const savedData = await saveAll(mutateAsyncMock);
 
       const textVariable = savedVariableNamed(savedData, "EmptyTextVar");
-      expect(textVariable.VariableRepresentation.TextRepresentation).toEqual({
+      expect(textVariable.VariableRepresentation.ValueRepresentation).toEqual({
         $type: "TextRepresentationBaseType",
       });
     });
@@ -1575,8 +1579,8 @@ describe("View Component", () => {
         ) {
           const variable = itemsOfType(savedData, "Variable")[0];
           const codeList = itemsOfType(savedData, "CodeList")[0];
-          const codeListRefId =
-            variable.VariableRepresentation?.CodeRepresentation?.CodeListReference?.ID;
+          const codeListRefId = representationsOf(variable.VariableRepresentation).code
+            ?.CodeListReference?.ID;
 
           expect(codeListRefId).toBeDefined();
           expect(codeListRefId).toBe(codeList.ID);
@@ -1979,7 +1983,8 @@ describe("View Component", () => {
               ID: "1",
               VariableName: [{ "@language": "fr-FR", "@value": "Variable1" }],
               VariableRepresentation: {
-                CodeRepresentation: {
+                ValueRepresentation: {
+                  $type: "CodeRepresentationBaseType",
                   CodeListReference: { Agency: "agency-1", ID: "cl-1", TypeOfObject: "CodeList" },
                 },
               },
@@ -2016,7 +2021,8 @@ describe("View Component", () => {
               ID: "1",
               VariableName: [{ "@language": "fr-FR", "@value": "Variable1" }],
               VariableRepresentation: {
-                CodeRepresentation: {
+                ValueRepresentation: {
+                  $type: "CodeRepresentationBaseType",
                   CodeListReference: { Agency: "agency-1", ID: "mut-1", TypeOfObject: "CodeList" },
                 },
               },
@@ -2158,7 +2164,9 @@ describe("View Component", () => {
             VersionDate: { DateTime: "2026-01-15T09:30:00+01:00" },
             VariableName: fr("Variable1"),
             Label: fr("Label 1"),
-            VariableRepresentation: { TextRepresentation: {} },
+            VariableRepresentation: {
+              ValueRepresentation: { $type: "TextRepresentationBaseType" },
+            },
           },
         ],
         variables: [
@@ -2200,7 +2208,9 @@ describe("View Component", () => {
       Version: "4",
       VariableName: [...fr("SHARED"), ...en("SHARED")],
       Label: [...fr("Variable partagée"), ...en("Shared variable")],
-      VariableRepresentation: { TextRepresentation: { MaxLength: 10 } },
+      VariableRepresentation: {
+        ValueRepresentation: { $type: "TextRepresentationBaseType", MaxLength: 10 },
+      },
     };
 
     const usage = (
@@ -2343,7 +2353,9 @@ describe("View Component", () => {
             URN: "urn:ddi:fr.insee:var-1:3",
             VariableName: fr("Variable1"),
             Label: fr("Variable 1"),
-            VariableRepresentation: { TextRepresentation: {} },
+            VariableRepresentation: {
+              ValueRepresentation: { $type: "TextRepresentationBaseType" },
+            },
           },
         ],
         variables: [{ id: "var-1", name: "Variable1", label: "Variable 1", type: "text" }],
@@ -2371,7 +2383,6 @@ describe("View Component", () => {
     it("should keep the variable it is based on when a derived variable is edited (#1649)", async () => {
       const mutateAsync = mockPublish();
       const basedOn = {
-        $type: "BasedOnObjectType",
         BasedOnReference: [
           { $type: "Variable", Agency: "fr.insee", ID: "var-source", Version: "1" },
         ],
@@ -2386,7 +2397,9 @@ describe("View Component", () => {
             VariableName: fr("Variable1"),
             Label: fr("Variable 1"),
             BasedOnObject: basedOn,
-            VariableRepresentation: { TextRepresentation: {} },
+            VariableRepresentation: {
+              ValueRepresentation: { $type: "TextRepresentationBaseType" },
+            },
           },
         ],
         variables: [{ id: "var-1", name: "Variable1", label: "Variable 1", type: "text" }],
@@ -2406,7 +2419,6 @@ describe("View Component", () => {
 
     it("should preview the variable a derived variable is based on in the DDI tab (#1649)", async () => {
       const basedOn = {
-        $type: "BasedOnObjectType",
         BasedOnReference: [
           { $type: "Variable", Agency: "fr.insee", ID: "var-source", Version: "1" },
         ],
@@ -2421,7 +2433,9 @@ describe("View Component", () => {
             VariableName: fr("Variable1"),
             Label: fr("Variable 1"),
             BasedOnObject: basedOn,
-            VariableRepresentation: { TextRepresentation: {} },
+            VariableRepresentation: {
+              ValueRepresentation: { $type: "TextRepresentationBaseType" },
+            },
           },
         ],
         variables: [{ id: "var-1", name: "Variable1", label: "Variable 1", type: "text" }],
