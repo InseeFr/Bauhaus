@@ -21,6 +21,19 @@ interface VariableInformationTabProps {
   showAllErrors?: boolean;
 }
 
+const fieldMessage = (
+  t: ReturnType<typeof useTranslation>["t"],
+  visible: boolean,
+  required: boolean,
+  duplicateOf: string | undefined,
+): string | undefined => {
+  if (!visible) return undefined;
+  if (required) return t("physicalInstance.view.validation.required");
+  if (duplicateOf)
+    return t("physicalInstance.view.validation.duplicateOf", { variable: duplicateOf });
+  return undefined;
+};
+
 export const VariableInformationTab = ({
   name,
   label,
@@ -41,20 +54,8 @@ export const VariableInformationTab = ({
 
   const showName = nameTouched || showAllErrors;
   const showLabel = labelTouched || showAllErrors;
-  const nameMessage = !showName
-    ? undefined
-    : nameError
-      ? t("physicalInstance.view.validation.required")
-      : nameDuplicateOf
-        ? t("physicalInstance.view.validation.duplicateOf", { variable: nameDuplicateOf })
-        : undefined;
-  const labelMessage = !showLabel
-    ? undefined
-    : labelError
-      ? t("physicalInstance.view.validation.required")
-      : labelDuplicateOf
-        ? t("physicalInstance.view.validation.duplicateOf", { variable: labelDuplicateOf })
-        : undefined;
+  const nameMessage = fieldMessage(t, showName, nameError, nameDuplicateOf);
+  const labelMessage = fieldMessage(t, showLabel, labelError, labelDuplicateOf);
 
   return (
     <div className="flex flex-column gap-3">

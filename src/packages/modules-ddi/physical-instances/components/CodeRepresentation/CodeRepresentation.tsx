@@ -148,17 +148,19 @@ export const CodeRepresentation = ({
   const isReferencedListMutualized = Boolean(
     referencedCodeListAgency &&
     referencedCodeListId &&
-    allCodeLists.find(
-      (cl) => cl.agencyId === referencedCodeListAgency && cl.id === referencedCodeListId,
-    )?.mutualized,
+    allCodeLists.some(
+      (cl) =>
+        cl.agencyId === referencedCodeListAgency && cl.id === referencedCodeListId && cl.mutualized,
+    ),
   );
 
   const [selectedAgency, selectedListId] = parseSelectedCodeListId(selectedCodeListId);
   const isSelectedListMutualized = Boolean(
     selectedAgency &&
     selectedListId &&
-    allCodeLists.find((cl) => cl.agencyId === selectedAgency && cl.id === selectedListId)
-      ?.mutualized,
+    allCodeLists.some(
+      (cl) => cl.agencyId === selectedAgency && cl.id === selectedListId && cl.mutualized,
+    ),
   );
 
   // Liste de codes actuellement attachée à la variable (référencée ou en cours de sélection).
