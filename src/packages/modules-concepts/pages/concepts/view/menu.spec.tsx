@@ -19,10 +19,12 @@ const renderControls = async (
     stamps,
     validationState = UNPUBLISHED,
     conceptVersion = 1,
+    exportSize,
   }: {
     stamps?: { stamp: string }[];
     validationState?: ValidationState;
     conceptVersion?: number;
+    exportSize?: number;
   } = {},
 ) => {
   mockReactQueryForRbac([{ application: "CONCEPT_CONCEPT", privileges }], stamps);
@@ -39,6 +41,7 @@ const renderControls = async (
         onValidate={vi.fn()}
         onDelete={vi.fn()}
         onExport={vi.fn()}
+        exportSize={exportSize}
       />
     </WithRouter>,
   );
@@ -59,6 +62,12 @@ describe("concept-visualization-controls", () => {
     expect(screen.queryByText("Delete")).toBeNull();
     expect(screen.queryByText("Publish")).toBeNull();
     expect(screen.queryByText("Compare")).toBeNull();
+  });
+
+  it("shows the estimated size of the exported file on the Export button", async () => {
+    await renderControls([], { exportSize: 52_000 });
+
+    expect(screen.getByRole("button", { name: /^Export about 52 kilobytes$/ })).toBeInTheDocument();
   });
 
   it("renders Compare button when user has READ privilege and conceptVersion > 1", async () => {

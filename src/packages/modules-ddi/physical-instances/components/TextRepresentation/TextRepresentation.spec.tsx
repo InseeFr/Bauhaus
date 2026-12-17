@@ -15,7 +15,6 @@ vi.mock("react-i18next", async () =>
 vi.mock("@mantle-ui/react/inputtext", () => import("../representation.testing"));
 
 const updatedRepresentation: TextRepresentationType = {
-  $type: "TextRepresentationBaseType",
   MinLength: 20,
   MaxLength: 200,
 };
@@ -24,7 +23,6 @@ describe("TextRepresentation", () => {
   const mockOnChange = vi.fn();
 
   const filledRepresentation: TextRepresentationType = {
-    $type: "TextRepresentationBaseType",
     MinLength: 5,
     MaxLength: 100,
     RegExp: "^[A-Z]+$",
@@ -67,7 +65,6 @@ describe("TextRepresentation", () => {
     fireEvent.change(getInputs().minLengthInput, { target: { value: "10" } });
 
     expect(mockOnChange).toHaveBeenCalledWith({
-      $type: "TextRepresentationBaseType",
       MinLength: 10,
     });
   });
@@ -78,7 +75,6 @@ describe("TextRepresentation", () => {
     fireEvent.change(getInputs().maxLengthInput, { target: { value: "50" } });
 
     expect(mockOnChange).toHaveBeenCalledWith({
-      $type: "TextRepresentationBaseType",
       MaxLength: 50,
     });
   });
@@ -89,7 +85,6 @@ describe("TextRepresentation", () => {
     fireEvent.change(getInputs().regExpInput, { target: { value: "^[0-9]+$" } });
 
     expect(mockOnChange).toHaveBeenCalledWith({
-      $type: "TextRepresentationBaseType",
       RegExp: "^[0-9]+$",
     });
   });
@@ -104,7 +99,6 @@ describe("TextRepresentation", () => {
     fireEvent.change(regExpInput, { target: { value: ".*" } });
 
     expect(mockOnChange).toHaveBeenLastCalledWith({
-      $type: "TextRepresentationBaseType",
       MinLength: 1,
       MaxLength: 255,
       RegExp: ".*",
@@ -120,9 +114,7 @@ describe("TextRepresentation", () => {
     fireEvent.change(maxLengthInput, { target: { value: "" } });
     fireEvent.change(regExpInput, { target: { value: "" } });
 
-    expect(mockOnChange).toHaveBeenLastCalledWith({
-      $type: "TextRepresentationBaseType",
-    });
+    expect(mockOnChange).toHaveBeenLastCalledWith({});
   });
 
   it("should update when representation prop changes", () => {

@@ -68,4 +68,18 @@ describe("Table Component", () => {
 
     expect(container.querySelector(".p-datatable-loading-icon")).not.toBeNull();
   });
+
+  it("names the table with a caption", () => {
+    render(
+      <Table
+        loading={false}
+        codesWithActions={NO_CODES}
+        total={0}
+        state={PAGE_STATE}
+        onPage={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByRole("table", { name: "Codes" })).toBeInTheDocument();
+  });
 });

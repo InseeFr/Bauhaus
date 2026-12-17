@@ -20,10 +20,19 @@ const latestNotes = (notesByVersion: Record<string, unknown> | undefined) => {
   return versions.reduce<Record<string, unknown>>((latest, notes) => {
     const next: Record<string, unknown> = { ...latest, version: notes.version };
     for (const [field, value] of Object.entries(notes)) {
-      if (field.endsWith("Uri") || field === "version" || field === "changeNoteDate") continue;
+      if (
+        field.endsWith("Uri") ||
+        field.endsWith("ValidFrom") ||
+        field.endsWith("ValidUntil") ||
+        field === "version" ||
+        field === "changeNoteDate"
+      )
+        continue;
       if (!value) continue;
       next[field] = value;
       next[`${field}Uri`] = notes[`${field}Uri`];
+      next[`${field}ValidFrom`] = notes[`${field}ValidFrom`];
+      next[`${field}ValidUntil`] = notes[`${field}ValidUntil`];
       if (field === "changeNoteLg1") next.changeNoteDate = notes.changeNoteDate;
     }
     return next;

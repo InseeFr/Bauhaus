@@ -9,6 +9,7 @@ import {
   isCategorySharedWithOtherLists,
   createCodeListVariant,
   createCategoryVariant,
+  withoutEmptyCodes,
 } from "./CodeRepresentation.utils";
 
 const usage = (variableId: string, variableLabel = "Sexe"): CodeListUsage => ({
@@ -125,7 +126,6 @@ describe("createCodeListVariant", () => {
     Label: [{ "@language": "fr-FR", "@value": "Pays" }],
     Code: [
       {
-        $type: "CodeType",
         URN: "urn:ddi:fr.insee:code-1:1",
         Agency: "fr.insee",
         ID: "code-1",
@@ -167,7 +167,6 @@ describe("createCodeListVariant", () => {
     const variant = createCodeListVariant(source, "fr.insee");
 
     expect(variant.BasedOnObject).toEqual({
-      $type: "BasedOnObjectType",
       BasedOnReference: [
         {
           $type: "CodeList",
@@ -223,7 +222,6 @@ describe("createCategoryVariant", () => {
     const variant = createCategoryVariant(source, "fr.insee");
 
     expect(variant.BasedOnObject).toEqual({
-      $type: "BasedOnObjectType",
       BasedOnReference: [
         {
           $type: "Category",
@@ -234,5 +232,37 @@ describe("createCategoryVariant", () => {
         },
       ],
     });
+  });
+});
+
+describe("withoutEmptyCodes", () => {
+  const fr = (value: string) => [{ "@language": "fr-FR", "@value": value }];
+  const code = (id: string, value: string, children?: any[]) => ({
+    ID: id,
+    Value: { StringValue: value },
+    CategoryReference: { ID: `cat-${id}` },
+    ...(children ? { Code: children } : {}),
+  });
+  const category = (id: string, label: string) =>
+    ({ $type: "Category", ID: `cat-${id}`, Label: fr(label) }) as Category;
+
+  it("drops the codes with neither value nor label at every level, with their categories", () => {
+    const codeList = {
+      $type: "CodeList",
+      ID: "cl-1",
+      Code: [code("A", "A", [code("01", "01"), code("empty", "")]), code("B", "")],
+    } as unknown as CodeList;
+    const categories = [
+      category("A", "Agriculture"),
+      category("01", "Culture"),
+      category("empty", " "),
+      category("B", "Industrie"),
+    ];
+
+    const result = withoutEmptyCodes(codeList, categories, ["fr-FR"]);
+
+    expect(result.codeList.Code?.map((c) => c.ID)).toEqual(["A", "B"]);
+    expect(result.codeList.Code?.[0].Code?.map((c) => c.ID)).toEqual(["01"]);
+    expect(result.categories.map((c) => c.ID)).toEqual(["cat-A", "cat-01", "cat-B"]);
   });
 });

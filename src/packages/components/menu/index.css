@@ -35,7 +35,7 @@
 }
 
 @media screen and (width >= 768px) {
-  .main-menu-item.with-separator::after {
+  .main-menu-item:not(:last-child)::after {
     content: "";
     position: absolute;
     top: 20%;
@@ -47,14 +47,20 @@
 }
 
 /* Après le séparateur : l'élément survolé ou courant masque le sien. */
-.main-menu-item:not(.disabled):hover,
-.main-menu-item.active {
+.main-menu-item:has(> a):hover,
+.main-menu-item:has(> a[aria-current="page"]) {
   margin-left: -1px;
   background: var(--menu-active-color, var(--secondary-color));
 
   &::after {
     background-color: transparent;
   }
+}
+
+.main-menu-item > a[aria-current="page"] {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 6px;
 }
 
 @media screen and (width < 768px) {

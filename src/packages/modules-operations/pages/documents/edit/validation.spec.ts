@@ -6,7 +6,6 @@ vi.mock("../../../i18n", () => ({
   operationsI18n: i18nStub(
     {
       en: {
-        "app.duplicatedTitle": "This title already exists",
         "common.title": "Title",
         "app.langTitle": "Language",
         "validation.badUrl": "The link is not valid",
@@ -18,9 +17,6 @@ vi.mock("../../../i18n", () => ({
     "en",
   ),
 }));
-
-const CURRENT_LABEL_LG1 = "currentLabelLg1";
-const CURRENT_LABEL_LG2 = "currentLabelLg2";
 
 const NO_LINK_FIELD_ERROR = {
   labelLg1: "",
@@ -39,7 +35,6 @@ const NO_DOCUMENT_FIELD_ERROR = {
 
 const titleRequired = mandatoryPropertyError("Title");
 const langRequired = mandatoryPropertyError("Language");
-const duplicatedTitle = "This title already exists";
 const invalidLink = "The link is not valid";
 const updatedDateRequired = "The update date is required";
 const wrongFileName =
@@ -49,28 +44,20 @@ const cases: {
   name: string;
   documentOrLink: Parameters<typeof validate>[0];
   type: string;
-  documentsAndLinksList?: Parameters<typeof validate>[2];
   expected: ReturnType<typeof validate>;
 }[] = [
   {
-    name: "should return an error if labelLg1 already exists and labelLg2 is empty",
+    name: "should return an error if labelLg2 is empty",
     documentOrLink: {
-      labelLg1: "existingLabel",
+      labelLg1: "label",
       labelLg2: "",
       lang: "l",
       url: "http://u",
     },
     type: "link",
-    documentsAndLinksList: [
-      {
-        labelLg1: "existingLabel",
-        labelLg2: "existingLabel",
-        lang: "",
-      },
-    ],
     expected: {
-      errorMessage: [duplicatedTitle, titleRequired],
-      fields: { ...NO_LINK_FIELD_ERROR, labelLg1: duplicatedTitle, labelLg2: titleRequired },
+      errorMessage: [titleRequired],
+      fields: { ...NO_LINK_FIELD_ERROR, labelLg2: titleRequired },
     },
   },
   {
@@ -163,11 +150,9 @@ const cases: {
 ];
 
 describe("validation", function () {
-  cases.forEach(({ name, documentOrLink, type, documentsAndLinksList = [], expected }) => {
+  cases.forEach(({ name, documentOrLink, type, expected }) => {
     it(name, function () {
-      expect(
-        validate(documentOrLink, type, documentsAndLinksList, CURRENT_LABEL_LG1, CURRENT_LABEL_LG2),
-      ).toEqual(expected);
+      expect(validate(documentOrLink, type)).toEqual(expected);
     });
   });
 });

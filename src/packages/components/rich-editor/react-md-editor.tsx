@@ -4,6 +4,7 @@ import { ComponentProps } from "react";
 export const MDEditor = ({
   text,
   handleChange,
+  textareaProps,
   ...props
 }: Readonly<
   {
@@ -14,6 +15,7 @@ export const MDEditor = ({
   return (
     <Editor
       {...props}
+      textareaProps={{ ...textareaProps, spellCheck: true }}
       value={text}
       onChange={handleChange}
       commands={[italic, bold, unorderedListCommand, link]}

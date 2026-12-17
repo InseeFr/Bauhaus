@@ -18,11 +18,7 @@ export const withAuth = (WrappedComponent: () => React.JSX.Element) => {
       return <WrappedComponent />;
     }
 
-    return (
-      <div role="alert" aria-live="polite">
-        Erreur d'authentification
-      </div>
-    );
+    return <output>Erreur d'authentification</output>;
   };
 
   return AuthComponent;

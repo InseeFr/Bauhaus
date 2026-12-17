@@ -22,6 +22,10 @@ vi.mock("../../../hooks/useConcept", () => ({
   useConcept: vi.fn(),
 }));
 
+vi.mock("../../../hooks/useExportSizes", () => ({
+  useConceptExportSizes: () => undefined,
+}));
+
 // Les boutons soumis à droits interrogent l'API des utilisateurs ; seul l'export sert ici.
 vi.mock("../../../../auth/components/auth", () => ({
   HasAccess: () => null,

@@ -18,6 +18,7 @@ import { Select } from "@components/select-rmes";
 import { Codelist } from "@model/Codelist";
 import { FamilyHome } from "@model/operations/family";
 import { OperationsLink } from "@model/operations/operations-link";
+import { SeriesGroupHome } from "@model/operations/series-group";
 import { Organization } from "@model/organization";
 import { Option } from "@model/SelectOption";
 
@@ -31,6 +32,7 @@ import * as ItemToSelectModel from "@utils/item-to-select-model";
 import { CL_FREQ, CL_SOURCE_CATEGORY } from "../../../../../constants/code-lists";
 import { PublishersInput } from "../../../../components/PublishersInput";
 import { useInvalidateIndicators } from "../../../../hooks/useIndicators";
+import { useInvalidateSeriesGroups } from "../../../../hooks/useSeriesGroups";
 import { validate } from "../validation";
 
 /**
@@ -95,6 +97,8 @@ interface OperationsSerieEditionTypes {
   series?: SeriesOrIndicatorItem[];
   families: FamilyHome[];
   indicators?: SeriesOrIndicatorItem[];
+  seriesGroups?: SeriesGroupHome[];
+  initialSeriesGroups?: string[];
   frequencies: Codelist;
   goBack: (url: string, replace?: boolean) => void;
   extraMandatoryFields: string[];
@@ -108,6 +112,7 @@ interface State {
   saveAttempted: boolean;
   saving: boolean;
   serie: SerieEditItem;
+  seriesGroups: string[];
 }
 
 const defaultSerie: Partial<SerieEditItem> = {
@@ -134,11 +139,18 @@ const setInitialState = (props: Readonly<OperationsSerieEditionTypes>): State =>
     ...defaultSerie,
     ...props.serie,
   } as SerieEditItem,
+  seriesGroups: props.initialSeriesGroups ?? [],
 });
+
+const NO_GROUPS: string[] = [];
+
+const sameGroups = (a: string[], b: string[]) =>
+  a.length === b.length && a.every((id) => b.includes(id));
 
 export const OperationsSerieEdition = ({
   indicators = [],
   series = [],
+  seriesGroups = [],
   ...props
 }: Readonly<OperationsSerieEditionTypes>) => {
   const { t } = useTranslation();
@@ -154,6 +166,8 @@ export const OperationsSerieEdition = ({
 
   // Une fiche d'opération affiche le libellé de sa série.
   const invalidateOperations = useInvalidateOperations();
+
+  const invalidateSeriesGroups = useInvalidateSeriesGroups();
 
   const isFirstRender = useRef(true);
 
@@ -209,21 +223,34 @@ export const OperationsSerieEdition = ({
       const method = isCreation ? "postSeries" : "putSeries";
       // Pas de retour au formulaire après un succès : la navigation de goBack est asynchrone,
       // le formulaire réapparaîtrait le temps qu'elle aboutisse.
-      return OperationsApi[method](state.serie).then(
-        async (id: string = state.serie.id) => {
-          await Promise.all([invalidateSeries(), invalidateIndicators(), invalidateOperations()]);
-          props.goBack(`/operations/series/${id}`, isCreation);
-        },
-        (err: unknown) => {
-          const { clientSideErrors, serverSideError } = toFormErrors(err, FIELDS_WITH_ERROR_SLOT);
-          setState((state) => ({
-            ...state,
-            saving: false,
-            ...(clientSideErrors && { submitting: true, clientSideErrors }),
-            serverSideError,
-          }));
-        },
-      );
+      const initialGroups = props.initialSeriesGroups ?? NO_GROUPS;
+      return OperationsApi[method](state.serie)
+        .then(async (id: string = state.serie.id) => {
+          if (!sameGroups(initialGroups, state.seriesGroups)) {
+            await OperationsApi.putGroupsOfSeries(id, state.seriesGroups);
+          }
+          return id;
+        })
+        .then(
+          async (id: string) => {
+            await Promise.all([
+              invalidateSeries(),
+              invalidateIndicators(),
+              invalidateOperations(),
+              invalidateSeriesGroups(),
+            ]);
+            props.goBack(`/operations/series/${id}`, isCreation);
+          },
+          (err: unknown) => {
+            const { clientSideErrors, serverSideError } = toFormErrors(err, FIELDS_WITH_ERROR_SLOT);
+            setState((state) => ({
+              ...state,
+              saving: false,
+              ...(clientSideErrors && { submitting: true, clientSideErrors }),
+              serverSideError,
+            }));
+          },
+        );
     }
   };
 
@@ -266,6 +293,8 @@ export const OperationsSerieEdition = ({
   ) as unknown as Option[];
 
   const isMandatoryField = (fieldName: string) => props.extraMandatoryFields.includes(fieldName);
+
+  const seriesGroupsOptions = seriesGroups.map(({ id, label }) => ({ value: id, label }));
 
   return (
     <div className="container editor-container">
@@ -549,6 +578,22 @@ export const OperationsSerieEdition = ({
               id="creators-error"
               error={state.clientSideErrors?.fields?.creators}
             ></ClientSideError>
+          </div>
+        </Row>
+        <Row>
+          <div className="bauhaus-form-group col-12">
+            <label htmlFor="seriesGroups" className="w-100">
+              {t("common.seriesGroupsTitle", { lng: "fr" })}
+              <Select
+                placeholder=""
+                value={state.seriesGroups}
+                options={seriesGroupsOptions}
+                onChange={(value: string[]) =>
+                  setState((state) => ({ ...state, seriesGroups: value ?? [] }))
+                }
+                multi
+              />
+            </label>
           </div>
         </Row>
         <Row>

@@ -12,6 +12,7 @@ vi.mock("react-i18next", async () => {
         const translations: Record<string, string> = {
           "common.familiesTitle": "Families",
           "common.seriesTitle": "Series",
+          "common.seriesGroupsTitle": "Series groups",
           "common.operationsTitle": "Operations",
           "common.indicatorsTitle": "Indicators",
           "app.help": "Help",
@@ -70,6 +71,7 @@ describe("MenuOperations Component", () => {
 
     screen.getByRole("link", { name: "Families" });
     screen.getByRole("link", { name: "Series" });
+    screen.getByRole("link", { name: "Series groups" });
     screen.getByRole("link", { name: "Operations" });
     screen.getByRole("link", { name: "Indicators" });
     screen.getByRole("link", { name: "Document / Link" });
@@ -98,6 +100,14 @@ describe("MenuOperations Component", () => {
       title: "Series",
     },
     {
+      url: "/operations/series-groups",
+      title: "Series groups",
+    },
+    {
+      url: "/operations/series-group/g1",
+      title: "Series groups",
+    },
+    {
       url: "/operations/operations",
       title: "Operations",
     },
@@ -122,11 +132,11 @@ describe("MenuOperations Component", () => {
       title: "Indicators",
     },
   ].forEach(({ url, title }) => {
-    it(`applies active class to the ${title} item when url is ${url}`, () => {
+    it(`marks the ${title} item as the current page when url is ${url}`, () => {
       (useLocation as Mock).mockReturnValue({ pathname: url });
       renderComponent();
       const seriesMenuItem = screen.getByRole("link", { name: title });
-      expect(seriesMenuItem.parentElement?.classList).toContain("active");
+      expect(seriesMenuItem).toHaveAttribute("aria-current", "page");
     });
   });
 
@@ -136,5 +146,18 @@ describe("MenuOperations Component", () => {
 
     const helpMenuItem = screen.getByRole("link", { name: "Help" });
     expect(helpMenuItem.getAttribute("target")).toBe("_blank");
+  });
+});
+
+describe("MenuOperations — groupes de séries", () => {
+  it("n'active pas les séries sur une page de groupe de séries", () => {
+    (useLocation as Mock).mockReturnValue({ pathname: "/operations/series-groups" });
+    renderWithRouter(
+      <QueryClientProvider client={queryClient}>
+        <Menu />
+      </QueryClientProvider>,
+    );
+
+    expect(screen.getByRole("link", { name: "Series" })).not.toHaveAttribute("aria-current");
   });
 });

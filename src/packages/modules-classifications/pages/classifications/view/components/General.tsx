@@ -5,7 +5,7 @@ import { InseeOrganization } from "@components/business/organizations/organizati
 import { getDisseminationStatus } from "@components/dissemination-status/disseminationStatus";
 import { Row } from "@components/layout";
 import { ExternalLink } from "@components/link";
-import { Note } from "@components/note";
+import { Note, SecondaryLanguageNote } from "@components/note";
 import { ValidationState } from "@components/status";
 import { PublicationStatusItem } from "@components/status/PublicationStatusItem";
 
@@ -211,7 +211,7 @@ export const General = ({ general, secondLang }: Props) => {
           allowEmpty={true}
         />
         {secondLang && (
-          <Note
+          <SecondaryLanguageNote
             title={t("classification.descriptionTitle", { lng: "en" })}
             text={renderMarkdownElement(general.descriptionLg2)}
             alone={false}

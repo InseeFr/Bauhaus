@@ -8,7 +8,6 @@ import { useTitle } from "@utils/hooks/useTitle";
 import { expectItemLoadFailed } from "../../../../tests/loading-error.testing";
 import { sdkRejection } from "../../../../tests/sdk-rejection.testing";
 import { useCollection } from "../../../hooks/useCollection";
-import { useCollections } from "../../../hooks/useCollections";
 import { useCollectionSave } from "../../../hooks/useCollectionSave";
 import { useConcepts } from "../../../hooks/useConcepts";
 import { renderWithQueryClient } from "../../../testing/query-client.testing";
@@ -17,10 +16,6 @@ import { Component } from "./page";
 vi.mock("react-router", () => ({
   useNavigate: vi.fn(),
   useParams: vi.fn(),
-}));
-
-vi.mock("../../../hooks/useCollections", () => ({
-  useCollections: vi.fn(),
 }));
 
 vi.mock("../../../hooks/useCollection", () => ({
@@ -79,9 +74,6 @@ describe("Edition Container Component", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     (useNavigate as Mock).mockReturnValue(mockNavigate);
-    (useCollections as Mock).mockReturnValue({
-      data: [{ id: "1", label: { value: "Collection 1", lang: "fr" } }],
-    });
     (useCollection as Mock).mockReturnValue({ data: null, isLoading: false });
     mockConceptsLoading(false);
     (useCollectionSave as Mock).mockReturnValue({

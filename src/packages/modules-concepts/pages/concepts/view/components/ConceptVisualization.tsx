@@ -27,6 +27,7 @@ interface ConceptVisualizationProps {
   validateConcept: (id: string) => void;
   deleteConcept: (id: string) => void;
   exportConcept: () => void;
+  exportSize?: number;
 }
 
 export const ConceptVisualization = ({
@@ -39,6 +40,7 @@ export const ConceptVisualization = ({
   validateConcept,
   deleteConcept,
   exportConcept,
+  exportSize,
 }: Readonly<ConceptVisualizationProps>) => {
   const { t } = useTranslation();
 
@@ -91,6 +93,7 @@ export const ConceptVisualization = ({
           onValidate={handleClickValidation}
           onDelete={handleClickDeletion}
           onExport={exportConcept}
+          exportSize={exportSize}
         />
         <ErrorBloc error={serverSideError} />
         <CheckSecondLang />
@@ -102,14 +105,12 @@ export const ConceptVisualization = ({
         id="validation-concept-modal"
         isOpen={modalValid}
         title="Confirmation de la validation"
-        body={
-          getModalMessage([
-            {
-              prefLabelLg1: general.prefLabelLg1,
-              valid: general.valid ?? "",
-            },
-          ]) as unknown as Node
-        }
+        body={getModalMessage([
+          {
+            prefLabelLg1: general.prefLabelLg1,
+            valid: general.valid ?? "",
+          },
+        ])}
         modalButtons={modalButtons}
         closeCancel={handleCancelValidation}
       />

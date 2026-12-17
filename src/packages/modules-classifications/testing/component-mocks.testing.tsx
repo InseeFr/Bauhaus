@@ -36,6 +36,10 @@ export const Note = ({ title, text }: { title?: ReactNode; text?: ReactNode }) =
   </div>
 );
 
+export const SecondaryLanguageNote = (props: { title?: ReactNode; text?: ReactNode }) => (
+  <Note {...props} />
+);
+
 export const Loading = () => <div>Loading</div>;
 
 export const Saving = () => <div>Saving</div>;

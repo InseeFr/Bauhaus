@@ -101,4 +101,47 @@ describe("parseCodeListCsv", () => {
     expect(result.errors).toEqual([]);
     expect(result.rows).toHaveLength(MAX_CSV_IMPORT_ROWS);
   });
+
+  describe("liste hiérarchique (troisième colonne : code parent)", () => {
+    it("lit le code parent de chaque ligne, vide pour un code de premier niveau", () => {
+      expect(
+        parseCodeListCsv("CODE,VALUE,PARENT\nA,Agriculture,\n01,Culture,A\n011,Blé, 01 "),
+      ).toEqual({
+        rows: [
+          { code: "A", value: "Agriculture" },
+          { code: "01", value: "Culture", parent: "A" },
+          { code: "011", value: "Blé", parent: "01" },
+        ],
+        errors: [],
+      });
+    });
+
+    it("accepte un parent déclaré plus loin dans le fichier", () => {
+      expect(parseCodeListCsv("CODE;VALUE;PARENT\n01;Culture;A\nA;Agriculture;").errors).toEqual(
+        [],
+      );
+    });
+
+    it("exige trois colonnes sur chaque ligne quand l'en-tête en a trois", () => {
+      expect(parseCodeListCsv("CODE,VALUE,PARENT\nA,Agriculture").errors).toEqual([
+        { line: 2, kind: "invalidColumnCount" },
+      ]);
+    });
+
+    it("signale un parent qui n'est pas un code du fichier", () => {
+      expect(parseCodeListCsv("CODE,VALUE,PARENT\nA,Agriculture,\n01,Culture,Z").errors).toEqual([
+        { line: 3, kind: "unknownParent", parent: "Z" },
+      ]);
+    });
+
+    it("signale les codes pris dans un cycle de parents", () => {
+      expect(
+        parseCodeListCsv("CODE,VALUE,PARENT\nA,Agriculture,B\nB,Industrie,A\nC,Services,C").errors,
+      ).toEqual([
+        { line: 2, kind: "parentCycle", code: "A" },
+        { line: 3, kind: "parentCycle", code: "B" },
+        { line: 4, kind: "parentCycle", code: "C" },
+      ]);
+    });
+  });
 });

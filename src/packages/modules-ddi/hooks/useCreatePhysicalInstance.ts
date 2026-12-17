@@ -8,6 +8,7 @@ import { singleItemOfType } from "../physical-instances/types/ddi4Items";
 
 interface CreatePhysicalInstanceParams {
   physicalInstanceLabel: string;
+  physicalInstanceDescription?: string;
   dataRelationshipLabel: string;
   logicalRecordLabel: string;
   groupId: string;

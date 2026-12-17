@@ -3,6 +3,9 @@
     "title": "Variables"
   },
   "physicalInstance": {
+    "home": {
+      "description": "Show the description"
+    },
     "pluralTitle": "Physical Instances",
     "searchTitle": "Physical Instances - Advanced search",
     "homePageTitle": "Physical Instances - Search",
@@ -13,6 +16,7 @@
       "errorTitle": "Creation error",
       "group": "Group",
       "label": "Label",
+      "description": "Description",
       "selectGroup": "Select a group",
       "selectStudyUnit": "Select a study unit",
       "studyUnit": "Study Unit",
@@ -39,7 +43,7 @@
         "choice": "Rollover of variable {{name}}",
         "ambiguous": "Several variables of the chosen study unit derive from this one: choose the one to reuse, or duplicate.",
         "loadingTarget": "Looking for variables already rolled over into this study unit…",
-        "copy": "Create a new copy",
+        "copy": "Create a new variant",
         "alreadyRolledOver": "This variable has already been rolled over into the chosen study unit.",
         "reuse": "Reuse {{name}}",
         "summary": "{{copied}} variable(s) duplicated, {{reused}} reused, {{pending}} choice(s) left to make."
@@ -60,6 +64,7 @@
       "groupPlaceholder": "Select a group",
       "columns": {
         "label": "Physical instance",
+        "description": "Description",
         "studyUnit": "Study unit",
         "group": "Group"
       }
@@ -74,6 +79,8 @@
         "addCode": "Add a code",
         "addCodeTooltip": "Add this code",
         "codeListLabel": "Code list label",
+        "levelName": "Level {{number}} name",
+        "levels": "List levels",
         "codes": "Codes",
         "createNewList": "Create new list",
         "csvImport": {
@@ -81,7 +88,7 @@
           "dropzone": "Drag and drop a CSV file here, or",
           "chooseFile": "Choose a file",
           "fileInput": "CSV file",
-          "help": "Two columns: the code, then its category label. The first line is a header and is always ignored. Separator \",\" or \";\", UTF-8 encoding, {{max, number}} lines at most. The import creates a new list for the variable.",
+          "help": "Two or three columns: the code, its category label, then, for a hierarchical list, the code of its parent (empty for a top-level code). The first line is a header and is always ignored; its number of columns sets that of the following lines. Separator \",\" or \";\", UTF-8 encoding, {{max, number}} lines at most. The import creates a new list for the variable.",
           "rejected_one": "Import rejected, no code was created: fix the error below and import the file again.",
           "rejected_other": "Import rejected, no code was created: fix the {{count}} errors below and import the file again.",
           "errorsCaption": "CSV file errors",
@@ -92,12 +99,14 @@
           "errors": {
             "emptyCode": "Code is empty",
             "emptyValue": "Value is empty",
-            "invalidColumnCount": "Invalid number of columns (2 expected)",
+            "invalidColumnCount": "Number of columns differs from the header",
             "unclosedQuote": "Quote opened but never closed",
             "duplicateCode": "Code {{code}} is duplicated",
             "noData": "The file contains no data line",
             "tooManyRows": "The file exceeds the limit of {{max, number}} data lines",
-            "notCsv": "Only .csv files are supported"
+            "notCsv": "Only .csv files are supported",
+            "unknownParent": "Parent code {{parent}} does not exist in the file",
+            "parentCycle": "Code {{code}} is its own ancestor"
           }
         },
         "deleteCode": "Delete",
@@ -117,6 +126,10 @@
         "noCodes": "No codes",
         "codesCount_one": "{{count, number}} code",
         "codesCount_other": "{{count, number}} codes",
+        "rowNumber": "#",
+        "duplicatesTitle": "Duplicates in the list",
+        "duplicateValueGroup": "The value \"{{value}}\" is used on rows {{rows}}",
+        "duplicateLabelGroup": "The label \"{{value}}\" is used on rows {{rows}}",
         "noCodeListsAvailable": "No code lists available",
         "reuseList": "Reuse",
         "selectCodeList": "Select a code list",
@@ -178,7 +191,12 @@
         "sharedNotice": {
           "message_one": "Code list shared with 1 other variable",
           "message_other": "Code list shared with {{count}} other variables"
-        }
+        },
+        "addChildCode": "Add a sub-code",
+        "indent": "Move under the previous code",
+        "outdent": "Move up one level",
+        "expand": "Expand",
+        "collapse": "Collapse"
       },
       "sentinel": {
         "title": "Sentinel values",
@@ -211,6 +229,7 @@
       "copyXml": "Copy XML",
       "downloadCode": "Download",
       "date": {
+        "format": "Date format",
         "selectType": "Select a date type",
         "type": "Date type"
       },
@@ -308,13 +327,18 @@
       },
       "validation": {
         "required": "This field is required",
+        "duplicateOf": "Already used by the variable {{variable}}",
         "summary": "Some modified variables contain errors. Fix them before saving:",
         "variableHasErrors": "This variable contains errors",
         "unnamedVariable": "Unnamed variable",
         "errors": {
           "nameRequired": "the name is required",
           "labelRequired": "the label is required",
-          "sentinelLabelRequired": "the sentinel values label is required"
+          "sentinelLabelRequired": "the sentinel values label is required",
+          "nameDuplicate": "the name is already used by another variable",
+          "labelDuplicate": "the label is already used by another variable",
+          "codeValueDuplicate": "two codes of the list have the same value",
+          "categoryLabelDuplicate": "two codes of the list have the same label"
         }
       },
       "previousVariable": "Previous variable",
@@ -349,7 +373,8 @@
         "badge": "Variable shared with other files",
         "message_one": "Variable shared with 1 other file: any change will apply to it as well",
         "message_other": "Variable shared with {{count}} other files: any change will apply to them as well"
-      }
+      },
+      "exportSizeApproximate": "about"
     },
     "cache": {
       "evict": "Clear cache",

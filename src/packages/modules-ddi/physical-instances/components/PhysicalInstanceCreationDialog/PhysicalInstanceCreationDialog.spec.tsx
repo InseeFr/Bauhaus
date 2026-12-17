@@ -10,6 +10,7 @@ vi.mock("react-i18next", () => ({
       const translations: Record<string, string> = {
         "physicalInstance.creation.title": "Create a new physical instance",
         "physicalInstance.creation.label": "Label",
+        "physicalInstance.creation.description": "Description",
         "physicalInstance.creation.group": "Group",
         "physicalInstance.creation.studyUnit": "Study Unit",
         "physicalInstance.creation.selectGroup": "Select a group",
@@ -31,7 +32,10 @@ vi.mock("react-i18next", () => ({
 const mockUseGroups = vi.fn();
 const mockUseGroupDetails = vi.fn();
 
-const appProperties = vi.hoisted(() => ({ colecticaLangs: undefined as string[] | undefined }));
+const appProperties = vi.hoisted(() => ({
+  colecticaLangs: undefined as string[] | undefined,
+  hiddenFields: undefined as Record<string, string[]> | undefined,
+}));
 vi.mock("../../../../application/app-context", () => ({
   useAppContext: () => ({ properties: appProperties }),
 }));
@@ -230,6 +234,7 @@ describe("PhysicalInstanceDialog", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     appProperties.colecticaLangs = undefined;
+    appProperties.hiddenFields = undefined;
   });
 
   describe("Create mode", () => {
@@ -294,12 +299,46 @@ describe("PhysicalInstanceDialog", () => {
       await waitFor(() => {
         expect(mockOnSubmitCreate).toHaveBeenCalledWith({
           label: "Test Label",
+          description: "",
           dataRelationshipLabel: "Structure : Test Label",
           logicalRecordLabel: "Enregistrement logique : Test Label",
           group: { id: "group-1", agency: "agency-1" },
           studyUnit: { id: "study-1", agency: "agency-1" },
         });
       });
+    });
+
+    it("sends the description typed in the form", async () => {
+      mockOnSubmitCreate.mockResolvedValue(undefined);
+      render(<PhysicalInstanceDialog {...defaultCreateProps} />);
+
+      await fillCreateForm();
+      fireEvent.change(screen.getByLabelText("Description"), {
+        target: { value: "Fichier de septembre" },
+      });
+      fireEvent.click(screen.getByText("Create"));
+
+      await waitFor(() => {
+        expect(mockOnSubmitCreate).toHaveBeenCalledWith(
+          expect.objectContaining({ description: "Fichier de septembre" }),
+        );
+      });
+    });
+
+    it("hides the description and leaves it out of the submitted data when the configuration hides it", async () => {
+      appProperties.hiddenFields = { "physical-instance": ["description"] };
+      mockOnSubmitCreate.mockResolvedValue(undefined);
+      render(<PhysicalInstanceDialog {...defaultCreateProps} />);
+
+      expect(screen.queryByLabelText("Description")).not.toBeInTheDocument();
+
+      await fillCreateForm();
+      fireEvent.click(screen.getByText("Create"));
+
+      await waitFor(() => {
+        expect(mockOnSubmitCreate).toHaveBeenCalled();
+      });
+      expect(mockOnSubmitCreate.mock.calls[0][0]).not.toHaveProperty("description");
     });
 
     it("should call onHide when cancel button is clicked", () => {
@@ -413,12 +452,65 @@ describe("PhysicalInstanceDialog", () => {
       await waitFor(() => {
         expect(mockOnSubmitEdit).toHaveBeenCalledWith({
           label: "Existing Label",
+          description: "",
           dataRelationshipLabel: "Structure : Existing Label",
           logicalRecordLabel: "Enregistrement logique : Existing Label",
           group: { id: "group-1", agency: "agency-1" },
           studyUnit: { id: "study-1", agency: "agency-1" },
         });
       });
+    });
+
+    it("pre-fills the current description and sends it once changed", async () => {
+      mockOnSubmitEdit.mockResolvedValue(undefined);
+      render(
+        <PhysicalInstanceDialog
+          {...defaultEditProps}
+          initialData={{ ...defaultEditProps.initialData, description: "Ancienne description" }}
+        />,
+      );
+
+      const description = screen.getByLabelText("Description");
+      expect(description).toHaveValue("Ancienne description");
+
+      fireEvent.change(description, { target: { value: "Nouvelle description" } });
+      await clickSaveOnceEnabled();
+
+      await waitFor(() => {
+        expect(mockOnSubmitEdit).toHaveBeenCalledWith(
+          expect.objectContaining({ description: "Nouvelle description" }),
+        );
+      });
+    });
+  });
+
+  describe("Edit mode with a hidden description", () => {
+    it("hides the description and leaves the current one out of the submitted data", async () => {
+      appProperties.hiddenFields = { "physical-instance": ["description"] };
+      mockOnSubmitEdit.mockResolvedValue(undefined);
+      render(
+        <PhysicalInstanceDialog
+          visible
+          onHide={mockOnHide}
+          mode="edit"
+          initialData={{
+            label: "Existing Label",
+            description: "Ancienne description",
+            group: { id: "group-1", agency: "agency-1" },
+            studyUnit: { id: "study-1", agency: "agency-1" },
+          }}
+          onSubmitEdit={mockOnSubmitEdit}
+        />,
+      );
+
+      expect(screen.queryByLabelText("Description")).not.toBeInTheDocument();
+
+      await clickSaveOnceEnabled();
+
+      await waitFor(() => {
+        expect(mockOnSubmitEdit).toHaveBeenCalled();
+      });
+      expect(mockOnSubmitEdit.mock.calls[0][0]).not.toHaveProperty("description");
     });
   });
 

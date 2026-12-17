@@ -12,7 +12,6 @@
     "disseminationStatusTitle": "Dissemination status",
     "requiredFields": "Required fields",
     "invalidId": "Invalid identifier",
-    "duplicatedLabel": "This label already exists",
     "searchLabelPlaceholder": "Label...",
     "searchAltLabelPlaceholder": "Alternative label...",
     "searchDefinitionPlaceholder": "Search in the definition ...",
@@ -51,6 +50,7 @@
     "totalColumn": "Total",
     "provisionalCountLabel": "of which \"provisional\"",
     "concepts": {
+      "listCaption": "Concepts {{type}} list",
       "labelColumn": "Concepts",
       "disseminationColumn": "Dissemination status",
       "statusValid": "Published",
@@ -66,6 +66,7 @@
       }
     },
     "collections": {
+      "listCaption": "Collections {{type}} list",
       "labelColumn": "Collections",
       "membersColumn": "Number of concepts",
       "statusValid": "Published",
@@ -173,7 +174,11 @@
     "dateMessage": {
       "creation": "Concept created between",
       "update": "Concept modified between",
-      "transition": "and"
+      "transition": "and",
+      "creationStart": "Creation date – from",
+      "creationEnd": "Creation date – to",
+      "updateStart": "Modification date – from",
+      "updateEnd": "Modification date – to"
     },
     "general": {
       "globalInformationsTitle": "General information",

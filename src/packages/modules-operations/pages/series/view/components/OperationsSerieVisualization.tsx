@@ -4,7 +4,7 @@ import { InseeOrganizationNotes } from "@components/business/creators-view";
 import { ThemesList } from "@components/business/themes";
 import { CreationUpdateItems } from "@components/creation-update-items";
 import { Row } from "@components/layout";
-import { Note } from "@components/note";
+import { Note, SecondaryLanguageNote } from "@components/note";
 import { ValidationState } from "@components/status";
 import { PublicationStatusItem } from "@components/status/PublicationStatusItem";
 
@@ -102,7 +102,7 @@ export function OperationsSerieVisualization({
           allowEmpty={true}
         />
         {secondLang && (
-          <Note
+          <SecondaryLanguageNote
             text={attr.altLabelLg2}
             title={t("app.altLabel", { lng: "en" })}
             alone={false}
@@ -118,7 +118,7 @@ export function OperationsSerieVisualization({
           allowEmpty={true}
         />
         {secondLang && (
-          <Note
+          <SecondaryLanguageNote
             text={renderMarkdownElement(attr.abstractLg2 ?? "")}
             title={t("common.summary", { lng: "en" })}
             alone={false}
@@ -134,7 +134,7 @@ export function OperationsSerieVisualization({
           allowEmpty={true}
         />
         {secondLang && (
-          <Note
+          <SecondaryLanguageNote
             text={renderMarkdownElement(attr.historyNoteLg2 ?? "")}
             title={t("common.history", { lng: "en" })}
             alone={false}
@@ -150,7 +150,7 @@ export function OperationsSerieVisualization({
           allowEmpty={true}
         />
         {secondLang && (
-          <Note
+          <SecondaryLanguageNote
             text={category.labelLg2}
             title={t("common.operationType", { lng: "en" })}
             alone={false}
@@ -166,7 +166,7 @@ export function OperationsSerieVisualization({
           allowEmpty={true}
         />
         {secondLang && (
-          <Note
+          <SecondaryLanguageNote
             text={frequency.labelLg2}
             title={t("common.dataCollectFrequency", { lng: "en" })}
             alone={false}

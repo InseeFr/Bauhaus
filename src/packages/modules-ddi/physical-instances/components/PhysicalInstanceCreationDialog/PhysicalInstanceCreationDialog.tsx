@@ -1,10 +1,12 @@
 import { FormEvent, useRef, useState, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 
+import { ConfigurableField, useHiddenFields } from "@components/configurable-field";
 import { Button } from "@components/ui/button";
 import { Dialog } from "@components/ui/dialog";
 import { Dropdown } from "@components/ui/dropdown";
 import { InputText } from "@components/ui/input-text";
+import { InputTextarea } from "@components/ui/input-textarea";
 
 import { useColecticaLangs } from "../../../hooks/useColecticaLangs";
 import { useGroupDetails } from "../../../hooks/useGroupDetails";
@@ -28,8 +30,11 @@ export interface SelectedStudyUnit {
   label?: string;
 }
 
+const PHYSICAL_INSTANCE_FORM = "physical-instance";
+
 export interface PhysicalInstanceCreationData {
   label: string;
+  description?: string;
   dataRelationshipLabel: string;
   logicalRecordLabel: string;
   group: SelectedGroup;
@@ -38,6 +43,7 @@ export interface PhysicalInstanceCreationData {
 
 export interface PhysicalInstanceUpdateData {
   label: string;
+  description?: string;
   dataRelationshipLabel: string;
   logicalRecordLabel: string;
   group: SelectedGroup;
@@ -48,7 +54,12 @@ interface PhysicalInstanceDialogProps {
   visible: boolean;
   onHide: () => void;
   mode: "create" | "edit" | "duplicate";
-  initialData?: { label: string; group?: SelectedGroup; studyUnit?: SelectedStudyUnit };
+  initialData?: {
+    label: string;
+    description?: string;
+    group?: SelectedGroup;
+    studyUnit?: SelectedStudyUnit;
+  };
   onSubmitCreate?: (data: PhysicalInstanceCreationData) => Promise<void>;
   onSubmitEdit?: (data: PhysicalInstanceUpdateData) => Promise<void>;
   onSubmitDuplicate?: (data: PhysicalInstanceCreationData) => Promise<void>;
@@ -71,6 +82,10 @@ export const PhysicalInstanceDialog = ({
   const [selectedGroupId, setSelectedGroupId] = useState<string | null>(null);
   const [selectedStudyUnitId, setSelectedStudyUnitId] = useState<string | null>(null);
   const [label, setLabel] = useState("");
+  const [description, setDescription] = useState("");
+  const isHidden = useHiddenFields(PHYSICAL_INSTANCE_FORM);
+  const showDescription = mode !== "duplicate";
+  const sendDescription = showDescription && !isHidden("description");
 
   // Le Groupe n'est modifiable qu'à la création ; en édition comme en duplication
   // il est verrouillé (la PI reste rattachée à son groupe).
@@ -132,6 +147,7 @@ export const PhysicalInstanceDialog = ({
   } else if (visible && initialData && initialData !== prefilledFrom) {
     setPrefilledFrom(initialData);
     setLabel(initialData.label);
+    setDescription(initialData.description ?? "");
     if (initialData.group) setSelectedGroupId(initialData.group.id);
     if (initialData.studyUnit) setSelectedStudyUnitId(initialData.studyUnit.id);
   }
@@ -157,6 +173,7 @@ export const PhysicalInstanceDialog = ({
     try {
       const data: PhysicalInstanceCreationData = {
         label: label,
+        ...(sendDescription && { description }),
         dataRelationshipLabel: buildDataRelationshipLabel(label),
         logicalRecordLabel: buildLogicalRecordLabel(label),
         group: selectedGroup!,
@@ -179,6 +196,7 @@ export const PhysicalInstanceDialog = ({
   const resetForm = () => {
     formRef.current?.reset();
     setLabel("");
+    setDescription("");
     setSelectedGroupId(null);
     setSelectedStudyUnitId(null);
   };
@@ -231,6 +249,25 @@ export const PhysicalInstanceDialog = ({
             disabled={isSubmitting}
           />
         </div>
+
+        {showDescription && (
+          <ConfigurableField form={PHYSICAL_INSTANCE_FORM} name="description">
+            <div className="flex flex-column gap-2">
+              <label htmlFor="physicalInstanceDescription">
+                {t("physicalInstance.creation.description")}
+              </label>
+              <InputTextarea
+                id="physicalInstanceDescription"
+                name="physicalInstanceDescription"
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                rows={3}
+                autoResize
+                disabled={isSubmitting}
+              />
+            </div>
+          </ConfigurableField>
+        )}
 
         <div className="flex flex-column gap-2">
           <label htmlFor="group">{t("physicalInstance.creation.group")}</label>

@@ -10,6 +10,7 @@ import { cx } from "@utils/cx";
 import { renderMarkdownElement } from "@utils/html-utils";
 
 import { buildNotes } from "../../../../utils/buildNotes";
+import { validityLabel } from "../../../../utils/validityLabel";
 
 type NotesByVersion = Record<string, Record<string, any>>;
 
@@ -17,6 +18,10 @@ interface NoteVersion {
   version: number;
   lg1?: string;
   lg2?: string;
+  lg1ValidFrom?: string;
+  lg1ValidUntil?: string;
+  lg2ValidFrom?: string;
+  lg2ValidUntil?: string;
 }
 
 /**
@@ -52,6 +57,10 @@ const VersionSide = ({
   const inputId = useId();
   const note = versions.find(({ version }) => version === selected);
   const text = secondLang ? note?.lg2 : note?.lg1;
+  const validity = secondLang
+    ? validityLabel(note?.lg2ValidFrom, note?.lg2ValidUntil)
+    : validityLabel(note?.lg1ValidFrom, note?.lg1ValidUntil);
+  const title = `${t("version")} ${selected}`;
 
   // Pas de `Note` ici : elle ajoute sa propre colonne, dont le retrait décalerait
   // le bloc par rapport au titre de la section et à la liste des versions.
@@ -70,7 +79,9 @@ const VersionSide = ({
           />
         </div>
       )}
-      <Panel title={`${t("version")} ${selected}`}>{text && renderMarkdownElement(text)}</Panel>
+      <Panel title={validity ? `${title} (${validity})` : title}>
+        {text && renderMarkdownElement(text)}
+      </Panel>
     </div>
   );
 };

@@ -7,8 +7,10 @@ import { DDIApi } from "@sdk/ddi-api";
 
 import { appI18n } from "../../../../i18n";
 import { sdkRejection } from "../../../../tests/sdk-rejection.testing";
+import { withScreenLayout } from "../../components/CodeRepresentation/virtualScrollerLayout.testing";
 import { itemsOfType } from "../../types/ddi4Items";
 import { envelope } from "../../types/ddi4Items.testing";
+import { representationsOf } from "../../types/valueRepresentation";
 import { Component } from "./view";
 
 const mockUsePhysicalInstancesData = vi.fn();
@@ -320,6 +322,8 @@ const EDIT_MODAL_TITLE = "physicalInstance.view.editModal.title";
 const fr = (value: string) => [{ "@language": "fr-FR", "@value": value }];
 
 type PhysicalInstanceDataOptions = {
+  /** Description renvoyée par le hook. */
+  description?: string;
   /** Titre renvoyé par le hook ; sert aussi de Citation.Title sauf si `itemTitle` est fourni. */
   title?: string;
   itemTitle?: string;
@@ -339,6 +343,7 @@ type PhysicalInstanceDataOptions = {
 };
 
 const mockPhysicalInstanceData = ({
+  description = "",
   title = "Test Physical Instance",
   itemTitle = title,
   dataRelationshipName = "Test Data Relationship",
@@ -372,6 +377,7 @@ const mockPhysicalInstanceData = ({
     data,
     variables,
     title,
+    description,
     dataRelationshipName,
     isLoading: false,
     isError: false,
@@ -401,7 +407,7 @@ const mockDataWithExistingVariable = () =>
         VariableName: fr("Variable1"),
         Label: fr("Variable 1"),
         VariableRepresentation: {
-          TextRepresentation: { MaxLength: 100 },
+          ValueRepresentation: { $type: "TextRepresentationBaseType", MaxLength: 100 },
         },
       },
     ],
@@ -1056,6 +1062,23 @@ describe("View Component", () => {
       expect(labelInput.value).toBe("Test Physical Instance");
     });
 
+    it("keeps the typed description in the modal while the save is pending", async () => {
+      mockPhysicalInstanceData({ description: "Ancienne description" });
+      mockUpdate({ mutateAsync: vi.fn(() => new Promise(() => {})) });
+
+      renderView();
+      await openEditModal();
+      fireEvent.change(screen.getByLabelText("physicalInstance.creation.description"), {
+        target: { value: "Nouvelle description" },
+      });
+
+      await fillAndSubmitEditModal("Updated Title");
+
+      expect(screen.getByLabelText("physicalInstance.creation.description")).toHaveValue(
+        "Nouvelle description",
+      );
+    });
+
     it("should call mutation when save button is clicked", async () => {
       const mutateAsyncMock = mockUpdate();
 
@@ -1070,6 +1093,7 @@ describe("View Component", () => {
           agencyId: "test-agency-123",
           data: {
             physicalInstanceLabel: "Updated Title",
+            physicalInstanceDescription: "",
             dataRelationshipLabel: "Structure : Updated Title",
             logicalRecordLabel: "Enregistrement logique : Updated Title",
             groupId: "group-1",
@@ -1411,8 +1435,11 @@ describe("View Component", () => {
 
       const dateVariable = savedVariableNamed(savedData, "DateVar");
       expect(dateVariable).toBeDefined();
-      expect(dateVariable.VariableRepresentation).toHaveProperty("DateTimeRepresentation");
-      expect(dateVariable.VariableRepresentation.DateTimeRepresentation).toHaveProperty(
+      expect(dateVariable.VariableRepresentation.ValueRepresentation).toHaveProperty(
+        "$type",
+        "DateTimeRepresentationBaseType",
+      );
+      expect(dateVariable.VariableRepresentation.ValueRepresentation).toHaveProperty(
         "DateTypeCode",
       );
     });
@@ -1429,7 +1456,7 @@ describe("View Component", () => {
       const savedData = await saveAll(mutateAsyncMock);
 
       const textVariable = savedVariableNamed(savedData, "EmptyTextVar");
-      expect(textVariable.VariableRepresentation.TextRepresentation).toEqual({
+      expect(textVariable.VariableRepresentation.ValueRepresentation).toEqual({
         $type: "TextRepresentationBaseType",
       });
     });
@@ -1476,6 +1503,69 @@ describe("View Component", () => {
         expect(Array.isArray(itemsOfType(savedData, "Category"))).toBe(true);
       });
 
+      it("should number the levels of a hierarchical code list on save (#1595)", async () => {
+        using _layout = withScreenLayout();
+        using _catalogSpy = vi.spyOn(DDIApi, "getMutualizedCodeLists").mockResolvedValue([]);
+        renderView();
+
+        fillNewVariable("CodeVar", "Code Variable", "code");
+        fireEvent.click(await screen.findByText("physicalInstance.view.code.createNewList"));
+        fireEvent.change(await screen.findByLabelText("physicalInstance.view.code.value"), {
+          target: { value: "A" },
+        });
+        fireEvent.click(screen.getByLabelText("physicalInstance.view.code.actionsMenu"));
+        fireEvent.click(await screen.findByText("physicalInstance.view.code.addChildCode"));
+        await waitFor(() =>
+          expect(screen.getAllByLabelText("physicalInstance.view.code.value")).toHaveLength(2),
+        );
+        const childValue = screen.getAllByLabelText("physicalInstance.view.code.value")[1];
+        fireEvent.change(childValue, { target: { value: "A1" } });
+        leaveField(childValue);
+        const savedData = await saveAll(mutateAsyncMock);
+
+        const codeList = itemsOfType(savedData, "CodeList")[0];
+        expect(codeList.Level).toEqual([
+          { LevelNumber: 1, CategoryRelationship: "Nominal" },
+          { LevelNumber: 2, CategoryRelationship: "Nominal" },
+        ]);
+        expect(codeList.Code[0].LevelNumber).toBe(1);
+        expect(codeList.Code[0].Code[0].LevelNumber).toBe(2);
+      });
+
+      it("should block Save All when two codes of the list share the same value", async () => {
+        using _layout = withScreenLayout();
+        using _catalogSpy = vi.spyOn(DDIApi, "getMutualizedCodeLists").mockResolvedValue([]);
+        renderView();
+
+        fillNewVariable("CodeVar", "Code Variable", "code");
+        fireEvent.click(await screen.findByText("physicalInstance.view.code.createNewList"));
+        const firstValue = await screen.findByLabelText("physicalInstance.view.code.value");
+        fireEvent.change(firstValue, { target: { value: "1" } });
+        fireEvent.change(screen.getAllByLabelText("physicalInstance.view.code.label")[0], {
+          target: { value: "Oui" },
+        });
+        fireEvent.click(screen.getByText("physicalInstance.view.code.addCode"));
+        await waitFor(() =>
+          expect(screen.getAllByLabelText("physicalInstance.view.code.value")).toHaveLength(2),
+        );
+        const secondValue = screen.getAllByLabelText("physicalInstance.view.code.value")[1];
+        fireEvent.change(secondValue, { target: { value: "1" } });
+        fireEvent.change(screen.getAllByLabelText("physicalInstance.view.code.label")[1], {
+          target: { value: "Non" },
+        });
+        leaveField(secondValue);
+        clickSaveAll();
+
+        const summary = await screen.findByRole("alert", { name: VALIDATION_SUMMARY });
+        expect(summary).toHaveTextContent(
+          "physicalInstance.view.validation.errors.codeValueDuplicate",
+        );
+        expect(mutateAsyncMock).not.toHaveBeenCalled();
+        expect(screen.getAllByLabelText("physicalInstance.view.code.value")[0]).toHaveClass(
+          "p-invalid",
+        );
+      });
+
       it("should ensure CodeListReference ID matches CodeList ID", async () => {
         renderView();
 
@@ -1489,8 +1579,8 @@ describe("View Component", () => {
         ) {
           const variable = itemsOfType(savedData, "Variable")[0];
           const codeList = itemsOfType(savedData, "CodeList")[0];
-          const codeListRefId =
-            variable.VariableRepresentation?.CodeRepresentation?.CodeListReference?.ID;
+          const codeListRefId = representationsOf(variable.VariableRepresentation).code
+            ?.CodeListReference?.ID;
 
           expect(codeListRefId).toBeDefined();
           expect(codeListRefId).toBe(codeList.ID);
@@ -1747,6 +1837,72 @@ describe("View Component", () => {
     });
   });
 
+  describe("Unique variable names and labels in the physical instance", () => {
+    const DUPLICATE_OF = "physicalInstance.view.validation.duplicateOf";
+    const nameField = () => screen.getByLabelText(/physicalInstance\.view\.columns\.name/);
+    const validationSummary = () => screen.queryByRole("alert", { name: VALIDATION_SUMMARY });
+
+    it("should not flag a name already used by another variable while it is being typed", () => {
+      mockDataWithExistingVariable();
+      renderView();
+
+      fillNewVariable("Variable1", "Autre libellé");
+
+      expect(screen.queryByText(DUPLICATE_OF)).not.toBeInTheDocument();
+    });
+
+    it("should flag a name already used by another variable once the field is left", async () => {
+      mockDataWithExistingVariable();
+      renderView();
+
+      fillNewVariable("Variable1", "Autre libellé");
+      leaveField(nameField());
+
+      expect(await screen.findByText(DUPLICATE_OF)).toBeInTheDocument();
+      expect(nameField()).toHaveClass("p-invalid");
+    });
+
+    it("should flag a label already used by another variable once the field is left", async () => {
+      mockDataWithExistingVariable();
+      renderView();
+
+      fillNewVariable("Variable2", "Variable 1");
+      leaveField(labelField());
+
+      expect(await screen.findByText(DUPLICATE_OF)).toBeInTheDocument();
+      expect(labelField()).toHaveClass("p-invalid");
+    });
+
+    it("should block Save All and list the duplicate", async () => {
+      const mutateAsync = mockPublish();
+      mockDataWithExistingVariable();
+      renderView();
+
+      createTestVariable("Variable1", "Autre libellé");
+      clickSaveAll();
+
+      const summary = await screen.findByRole("alert", { name: VALIDATION_SUMMARY });
+      expect(summary).toHaveTextContent("physicalInstance.view.validation.errors.nameDuplicate");
+      expect(mutateAsync).not.toHaveBeenCalled();
+    });
+
+    it("should save once the duplicate name is fixed", async () => {
+      const mutateAsync = mockPublish();
+      mockDataWithExistingVariable();
+      renderView();
+
+      createTestVariable("Variable1", "Autre libellé");
+      clickSaveAll();
+      await waitFor(() => expect(validationSummary()).toBeInTheDocument());
+      fireEvent.change(nameField(), { target: { value: "Variable2" } });
+      leaveField(nameField());
+
+      await waitFor(() => expect(validationSummary()).not.toBeInTheDocument());
+      const saved = await saveAll(mutateAsync);
+      expect(savedVariableNamed(saved, "Variable2")).toBeDefined();
+    });
+  });
+
   describe("Unsaved changes navigation blocking", () => {
     it("should not block navigation when there are no unsaved changes", () => {
       renderView();
@@ -1827,7 +1983,8 @@ describe("View Component", () => {
               ID: "1",
               VariableName: [{ "@language": "fr-FR", "@value": "Variable1" }],
               VariableRepresentation: {
-                CodeRepresentation: {
+                ValueRepresentation: {
+                  $type: "CodeRepresentationBaseType",
                   CodeListReference: { Agency: "agency-1", ID: "cl-1", TypeOfObject: "CodeList" },
                 },
               },
@@ -1864,7 +2021,8 @@ describe("View Component", () => {
               ID: "1",
               VariableName: [{ "@language": "fr-FR", "@value": "Variable1" }],
               VariableRepresentation: {
-                CodeRepresentation: {
+                ValueRepresentation: {
+                  $type: "CodeRepresentationBaseType",
                   CodeListReference: { Agency: "agency-1", ID: "mut-1", TypeOfObject: "CodeList" },
                 },
               },
@@ -2006,7 +2164,9 @@ describe("View Component", () => {
             VersionDate: { DateTime: "2026-01-15T09:30:00+01:00" },
             VariableName: fr("Variable1"),
             Label: fr("Label 1"),
-            VariableRepresentation: { TextRepresentation: {} },
+            VariableRepresentation: {
+              ValueRepresentation: { $type: "TextRepresentationBaseType" },
+            },
           },
         ],
         variables: [
@@ -2048,7 +2208,9 @@ describe("View Component", () => {
       Version: "4",
       VariableName: [...fr("SHARED"), ...en("SHARED")],
       Label: [...fr("Variable partagée"), ...en("Shared variable")],
-      VariableRepresentation: { TextRepresentation: { MaxLength: 10 } },
+      VariableRepresentation: {
+        ValueRepresentation: { $type: "TextRepresentationBaseType", MaxLength: 10 },
+      },
     };
 
     const usage = (
@@ -2191,7 +2353,9 @@ describe("View Component", () => {
             URN: "urn:ddi:fr.insee:var-1:3",
             VariableName: fr("Variable1"),
             Label: fr("Variable 1"),
-            VariableRepresentation: { TextRepresentation: {} },
+            VariableRepresentation: {
+              ValueRepresentation: { $type: "TextRepresentationBaseType" },
+            },
           },
         ],
         variables: [{ id: "var-1", name: "Variable1", label: "Variable 1", type: "text" }],
@@ -2214,6 +2378,78 @@ describe("View Component", () => {
       expect(savedReferences(saved)).toEqual([
         expect.objectContaining({ Agency: "fr.insee", ID: "var-1", Version: "3" }),
       ]);
+    });
+
+    it("should keep the variable it is based on when a derived variable is edited (#1649)", async () => {
+      const mutateAsync = mockPublish();
+      const basedOn = {
+        BasedOnReference: [
+          { $type: "Variable", Agency: "fr.insee", ID: "var-source", Version: "1" },
+        ],
+      };
+      mockPhysicalInstanceData({
+        variableUsedReference: [variableReference("var-1")],
+        ddiVariables: [
+          {
+            ID: "var-1",
+            Agency: "fr.insee",
+            Version: "1",
+            VariableName: fr("Variable1"),
+            Label: fr("Variable 1"),
+            BasedOnObject: basedOn,
+            VariableRepresentation: {
+              ValueRepresentation: { $type: "TextRepresentationBaseType" },
+            },
+          },
+        ],
+        variables: [{ id: "var-1", name: "Variable1", label: "Variable 1", type: "text" }],
+      });
+      renderView();
+
+      selectFirstVariable();
+      await screen.findByText("physicalInstance.view.editVariable - Variable1");
+      fireEvent.change(labelField(), { target: { value: "Libellé modifié" } });
+      leaveField(labelField());
+      const saved = await saveAll(mutateAsync);
+
+      expect(savedVariable(saved, "var-1")).toEqual(
+        expect.objectContaining({ BasedOnObject: basedOn }),
+      );
+    });
+
+    it("should preview the variable a derived variable is based on in the DDI tab (#1649)", async () => {
+      const basedOn = {
+        BasedOnReference: [
+          { $type: "Variable", Agency: "fr.insee", ID: "var-source", Version: "1" },
+        ],
+      };
+      mockPhysicalInstanceData({
+        variableUsedReference: [variableReference("var-1")],
+        ddiVariables: [
+          {
+            ID: "var-1",
+            Agency: "fr.insee",
+            Version: "1",
+            VariableName: fr("Variable1"),
+            Label: fr("Variable 1"),
+            BasedOnObject: basedOn,
+            VariableRepresentation: {
+              ValueRepresentation: { $type: "TextRepresentationBaseType" },
+            },
+          },
+        ],
+        variables: [{ id: "var-1", name: "Variable1", label: "Variable 1", type: "text" }],
+      });
+      renderView();
+
+      selectFirstVariable();
+      await screen.findByText("physicalInstance.view.tabs.information");
+      fireEvent.click(screen.getByLabelText("physicalInstance.view.tabs.ddiPreview"));
+
+      await waitFor(() => expect(global.fetch).toHaveBeenCalled());
+      const [, init] = (global.fetch as any).mock.calls.at(-1);
+      const previewed = JSON.parse(init.body).items.find((i: any) => i.ID === "var-1");
+      expect(previewed.BasedOnObject).toEqual(basedOn);
     });
 
     it("should no longer save a reused variable removed before saving", async () => {

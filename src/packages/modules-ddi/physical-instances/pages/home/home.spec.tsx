@@ -156,6 +156,64 @@ describe("Home Component", () => {
     expect(screen.queryByText("Enquête Logement (13/11/2025)")).not.toBeInTheDocument();
   });
 
+  describe("description", () => {
+    const homonyms = [
+      {
+        id: "1",
+        label: "20260930",
+        description: "Fichier détail",
+        versionDate: "2026-02-01T14:26:32",
+        agency: "fr.insee",
+      },
+      {
+        id: "2",
+        label: "20260930",
+        description: "Fichier agrégé",
+        versionDate: "2026-02-01T14:26:32",
+        agency: "fr.insee",
+      },
+      { id: "3", label: "Sans description", versionDate: null, agency: "fr.insee" },
+    ];
+
+    it("keeps the description out of the link to the physical instance", () => {
+      mockPhysicalInstances(homonyms);
+
+      renderHome();
+
+      expect(screen.getAllByRole("link", { name: "20260930 (01/02/2026)" })).toHaveLength(2);
+      expect(screen.getByRole("link", { name: "Sans description ()" })).toBeInTheDocument();
+    });
+
+    it("hides the description under the title until it is unfolded", async () => {
+      mockPhysicalInstances(homonyms);
+
+      renderHome();
+
+      const toggles = screen.getAllByText("physicalInstance.home.description");
+      expect(toggles).toHaveLength(2);
+      const details = toggles[0].closest("details")!;
+      expect(details).toHaveTextContent("Fichier détail");
+      expect(details).not.toHaveAttribute("open");
+
+      await userEvent.click(toggles[0]);
+
+      expect(details).toHaveAttribute("open");
+    });
+
+    it("finds a physical instance by its description", async () => {
+      mockPhysicalInstances(homonyms);
+
+      renderHome();
+
+      await userEvent.type(screen.getByPlaceholderText("Label..."), "agrégé");
+
+      expect(screen.getAllByRole("link", { name: "20260930 (01/02/2026)" })).toHaveLength(1);
+      expect(screen.getByText("Fichier agrégé")).toBeInTheDocument();
+      expect(screen.queryByText("Fichier détail")).not.toBeInTheDocument();
+      expect(screen.queryByRole("link", { name: /Sans description/ })).not.toBeInTheDocument();
+    });
+  });
+
   it("ouvre « Nouveau à partir de… » depuis le menu", async () => {
     mockPhysicalInstances([]);
     renderHome();

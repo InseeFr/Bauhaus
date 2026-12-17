@@ -25,6 +25,7 @@ export interface AppProperties {
   defaultAgencyId: string;
   enableDevTools?: boolean;
   colecticaLangs?: string[];
+  hiddenFields?: Record<string, string[]>;
 }
 
 interface AppContextTypes {
@@ -80,4 +81,12 @@ export const useAppContext = (): AppContextTypes => {
   }
 
   return context;
+};
+
+export type Locale = "lg1" | "lg2";
+
+export const useLangAttribute = (locale?: Locale): string | undefined => {
+  const context = useContext(AppContext);
+
+  return locale ? context?.[locale] : undefined;
 };

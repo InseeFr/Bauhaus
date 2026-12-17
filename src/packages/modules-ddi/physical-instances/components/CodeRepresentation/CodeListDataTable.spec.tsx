@@ -1,4 +1,4 @@
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
 import { useCallback, useState } from "react";
 import type { ComponentProps } from "react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
@@ -7,7 +7,13 @@ import { CodeListDataTable, CodeTableRow } from "./CodeListDataTable";
 
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
-    t: (key: string, options?: { count?: number }) => {
+    t: (key: string, options?: { count?: number; value?: string; rows?: string }) => {
+      if (key === "physicalInstance.view.code.duplicateValueGroup") {
+        return `La valeur « ${options?.value} » est utilisée sur les lignes ${options?.rows}`;
+      }
+      if (key === "physicalInstance.view.code.duplicateLabelGroup") {
+        return `Le libellé « ${options?.value} » est utilisé sur les lignes ${options?.rows}`;
+      }
       if (key === "physicalInstance.view.code.codesCount") {
         return `${options?.count} codes`;
       }
@@ -22,6 +28,7 @@ vi.mock("react-i18next", () => ({
         "physicalInstance.view.code.moveDown": "Descendre",
         "physicalInstance.view.code.deleteCode": "Supprimer",
         "physicalInstance.view.code.categoryUsage.menuEntry": "Utilisation",
+        "physicalInstance.view.code.duplicatesTitle": "Doublons dans la liste",
       };
       return translations[key] || key;
     },
@@ -463,6 +470,197 @@ describe("CodeListDataTable", () => {
           previousValue: "Test Label",
         }),
       );
+    });
+  });
+
+  describe("doublons dans la liste", () => {
+    const duplicateCodes: CodeTableRow[] = [
+      { id: "code-1", value: "1", label: "Oui", categoryId: "category-1" },
+      { id: "code-2", value: "2", label: "Non", categoryId: "category-2" },
+      { id: "code-3", value: "1", label: "Ne sait pas", categoryId: "category-3" },
+      { id: "code-4", value: "4", label: "Oui", categoryId: "category-4" },
+    ];
+    const VALUE_GROUP = "La valeur « 1 » est utilisée sur les lignes 1, 3";
+    const LABEL_GROUP = "Le libellé « Oui » est utilisé sur les lignes 1, 4";
+    const valueCells = () => screen.getAllByLabelText("Valeur");
+    const labelCells = () => screen.getAllByLabelText("Libellé");
+    const duplicatesPanel = () => screen.queryByRole("region", { name: "Doublons dans la liste" });
+
+    it("should not show anything before a cell is left", () => {
+      renderDataTable({ codes: duplicateCodes });
+
+      expect(duplicatesPanel()).not.toBeInTheDocument();
+      expect(valueCells()[2]).not.toHaveClass("p-invalid");
+    });
+
+    it("should explain each duplicate value with the rows involved once a value cell is left", () => {
+      renderDataTable({ codes: duplicateCodes });
+
+      fireEvent.blur(valueCells()[1]);
+
+      const panel = duplicatesPanel()!;
+      expect(within(panel).getByRole("button", { name: VALUE_GROUP })).toBeInTheDocument();
+      expect(within(panel).queryByText(LABEL_GROUP)).not.toBeInTheDocument();
+    });
+
+    it("should flag both cells of the duplicate and link them to the explanation", () => {
+      renderDataTable({ codes: duplicateCodes });
+
+      fireEvent.blur(valueCells()[1]);
+
+      const explanationId = screen.getByRole("button", { name: VALUE_GROUP }).id;
+      for (const cell of [valueCells()[0], valueCells()[2]]) {
+        expect(cell).toHaveClass("p-invalid");
+        expect(cell).toHaveAttribute("aria-invalid", "true");
+        expect(cell).toHaveAttribute("aria-describedby", explanationId);
+      }
+      expect(valueCells()[1]).not.toHaveClass("p-invalid");
+    });
+
+    it("should explain each duplicate category label once a label cell is left", () => {
+      renderDataTable({ codes: duplicateCodes });
+
+      fireEvent.blur(labelCells()[0]);
+
+      expect(screen.getByRole("button", { name: LABEL_GROUP })).toBeInTheDocument();
+      expect(labelCells()[0]).toHaveClass("p-invalid");
+      expect(labelCells()[3]).toHaveClass("p-invalid");
+    });
+
+    it("should number the rows so that the explanation can be matched with the table", () => {
+      renderDataTable({ codes: duplicateCodes });
+
+      const rows = screen.getAllByRole("row").slice(1);
+      expect(rows.map((row) => row.querySelector("td")?.textContent)).toEqual(["1", "2", "3", "4"]);
+    });
+
+    it("should move the focus to the first cell of a duplicate when its explanation is clicked", async () => {
+      renderDataTable({ codes: duplicateCodes, showAllErrors: true });
+
+      fireEvent.click(screen.getByRole("button", { name: LABEL_GROUP }));
+
+      await waitFor(() => expect(labelCells()[0]).toHaveFocus());
+    });
+
+    it("should remove the explanation as soon as the duplicate is fixed", () => {
+      const { rerender } = renderDataTable({ codes: duplicateCodes });
+      fireEvent.blur(valueCells()[1]);
+
+      rerender(
+        <CodeListDataTable
+          codeListLabel="Test Label"
+          codes={duplicateCodes.map((code) =>
+            code.id === "code-3" ? { ...code, value: "3" } : code,
+          )}
+          onCodeListLabelChange={mockOnCodeListLabelChange}
+          onCellEdit={mockOnCellEdit}
+          onDeleteCode={mockOnDeleteCode}
+          onAddCode={mockOnAddCode}
+        />,
+      );
+
+      expect(duplicatesPanel()).not.toBeInTheDocument();
+      expect(valueCells()[0]).not.toHaveClass("p-invalid");
+    });
+
+    const EditableTable = ({
+      initialCodes,
+      showAllErrors,
+    }: {
+      initialCodes: CodeTableRow[];
+      showAllErrors?: boolean;
+    }) => {
+      const [codes, setCodes] = useState(initialCodes);
+      return (
+        <CodeListDataTable
+          codeListLabel="Test Label"
+          codes={codes}
+          showAllErrors={showAllErrors}
+          onCodeListLabelChange={mockOnCodeListLabelChange}
+          onCellEdit={(row, field, value) =>
+            setCodes((current) =>
+              current.map((code) => (code.id === row.id ? { ...code, [field]: value } : code)),
+            )
+          }
+          onDeleteCode={mockOnDeleteCode}
+          onAddCode={mockOnAddCode}
+        />
+      );
+    };
+    const uniqueCodes: CodeTableRow[] = [
+      { id: "code-1", value: "1", label: "Oui", categoryId: "category-1" },
+      { id: "code-2", value: "2", label: "Non", categoryId: "category-2" },
+    ];
+
+    it("should not flag a new duplicate while it is being typed, even after a cell was left", () => {
+      render(<EditableTable initialCodes={uniqueCodes} />);
+      fireEvent.blur(valueCells()[0]);
+
+      fireEvent.change(valueCells()[1], { target: { value: "1" } });
+
+      expect(duplicatesPanel()).not.toBeInTheDocument();
+      expect(valueCells()[0]).not.toHaveClass("p-invalid");
+    });
+
+    it("should flag the new duplicate once the edited cell is left", () => {
+      render(<EditableTable initialCodes={uniqueCodes} />);
+
+      fireEvent.change(valueCells()[1], { target: { value: "1" } });
+      fireEvent.blur(valueCells()[1]);
+
+      expect(
+        screen.getByRole("button", { name: "La valeur « 1 » est utilisée sur les lignes 1, 2" }),
+      ).toBeInTheDocument();
+    });
+
+    it("should clear a duplicate as soon as one of its cells is being fixed", () => {
+      render(<EditableTable initialCodes={duplicateCodes} />);
+      fireEvent.blur(valueCells()[0]);
+      expect(screen.getByRole("button", { name: VALUE_GROUP })).toBeInTheDocument();
+
+      fireEvent.change(valueCells()[2], { target: { value: "3" } });
+
+      expect(screen.queryByRole("button", { name: VALUE_GROUP })).not.toBeInTheDocument();
+      expect(valueCells()[0]).not.toHaveClass("p-invalid");
+    });
+
+    it("should keep a duplicate hidden while its cell is edited back to the same value", () => {
+      render(<EditableTable initialCodes={duplicateCodes} />);
+      fireEvent.blur(valueCells()[0]);
+
+      fireEvent.change(valueCells()[2], { target: { value: "" } });
+      fireEvent.change(valueCells()[2], { target: { value: "1" } });
+
+      expect(screen.queryByRole("button", { name: VALUE_GROUP })).not.toBeInTheDocument();
+    });
+
+    it("should still wait for the cell to be left after a refused global save", () => {
+      render(<EditableTable initialCodes={uniqueCodes} showAllErrors />);
+
+      fireEvent.change(valueCells()[1], { target: { value: "1" } });
+
+      expect(duplicatesPanel()).not.toBeInTheDocument();
+    });
+
+    it("should not flag empty rows as duplicates", () => {
+      renderDataTable({
+        codes: [
+          { id: "code-1", value: "", label: "", categoryId: "category-1" },
+          { id: "code-2", value: "", label: "", categoryId: "category-2" },
+        ],
+      });
+
+      fireEvent.blur(valueCells()[1]);
+      fireEvent.blur(labelCells()[1]);
+
+      expect(duplicatesPanel()).not.toBeInTheDocument();
+    });
+
+    it("should list every duplicate without blur when errors are forced by the global save", () => {
+      renderDataTable({ codes: duplicateCodes, showAllErrors: true });
+
+      expect(screen.getByRole("button", { name: VALUE_GROUP })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: LABEL_GROUP })).toBeInTheDocument();
     });
   });
 });

@@ -65,7 +65,6 @@ export const NumericRepresentation = ({
     }
 
     const newRepresentation: NumericRepresentationType = {
-      $type: "NumericRepresentationBaseType",
       NumericTypeCode: {
         StringValue: numericTypeCode,
         ControlledVocabularyURI: NUMERIC_TYPE_VOCABULARY_URI,

@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
 import { Row } from "@components/layout";
-import { Note } from "@components/note";
+import { Note, SecondaryLanguageNote } from "@components/note";
 import { List } from "@components/ui/list-group";
 
 import { Level } from "../../../../types";
@@ -53,12 +53,12 @@ export const Levels = ({ levels, classificationId, secondLang }: Props) => {
         text={<LevelsList levels={levelsLg1} classificationId={classificationId} />}
       ></Note>
       {secondLang && levelsLg2.length !== 0 && (
-        <Note
+        <SecondaryLanguageNote
           alone={false}
           title={t("classification.levelsTitle", { lng: "en" })}
           allowEmpty={true}
           text={<LevelsList levels={levelsLg2} classificationId={classificationId} />}
-        ></Note>
+        ></SecondaryLanguageNote>
       )}
     </Row>
   );

@@ -16,32 +16,14 @@ const NO_FIELD_ERROR = {
 
 const creatorRequired = mandatoryPropertyError("Owner");
 const identifierRequired = mandatoryPropertyError("Identifier");
-const labelAlreadyExists = "This label already exists";
 
-const validateCollection = (
-  general: Parameters<typeof validate>[0],
-  collectionList: Parameters<typeof validate>[1] = [],
-  initialPrefLabelLg1 = "",
-) => validate(general, collectionList, initialPrefLabelLg1);
+const validateCollection = (general: Parameters<typeof validate>[0]) => validate(general);
 
 describe("validation", function () {
   it("should return an error for creator", function () {
-    expect(validateCollection({ ...collection, creator: "" }, [], "prefLabelLg1")).toEqual({
+    expect(validateCollection({ ...collection, creator: "" })).toEqual({
       errorMessage: [creatorRequired],
       fields: { ...NO_FIELD_ERROR, creator: creatorRequired },
-    });
-  });
-
-  it("should return an error if prefLabelLg1 already exists", function () {
-    expect(
-      validateCollection(
-        { ...collection, prefLabelLg1: "éXèmplê" },
-        [{ id: "other", label: "exemple" }],
-        "prefLabelLg1",
-      ),
-    ).toEqual({
-      errorMessage: [labelAlreadyExists],
-      fields: { ...NO_FIELD_ERROR, prefLabelLg1: labelAlreadyExists },
     });
   });
 
@@ -69,7 +51,7 @@ describe("validation", function () {
   });
 
   it("should return no error", function () {
-    expect(validateCollection(collection, [], "prefLabelLg1")).toEqual({
+    expect(validateCollection(collection)).toEqual({
       errorMessage: [],
       fields: NO_FIELD_ERROR,
     });

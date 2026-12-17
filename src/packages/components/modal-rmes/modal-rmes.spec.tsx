@@ -40,7 +40,7 @@ describe("ModalRmes", () => {
 
   it("affiche le corps HTML assaini", () => {
     renderModal({
-      body: "<p>Le concept <b>Chômage</b></p><script>alert(1)</script>" as unknown as Node,
+      body: "<p>Le concept <b>Chômage</b></p><script>alert(1)</script>",
     });
 
     const dialog = screen.getByRole("dialog");
@@ -49,7 +49,7 @@ describe("ModalRmes", () => {
   });
 
   it("affiche le pied de page HTML", () => {
-    renderModal({ footer: "<span>Attention</span>" as unknown as Node });
+    renderModal({ footer: "<span>Attention</span>" });
 
     expect(screen.getByText("Attention")).toBeInTheDocument();
   });

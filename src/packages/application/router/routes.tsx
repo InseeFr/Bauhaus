@@ -5,6 +5,7 @@ import { RouterProvider } from "react-router/dom";
 
 import { Loading } from "@components/loading";
 import { NotFound, UnderMaintenance } from "@components/not-found";
+import { MainContent } from "@components/skip-link";
 import { Button } from "@components/ui/button";
 
 import { useOidc } from "../../auth/create-oidc";
@@ -61,20 +62,22 @@ export const Logout = () => {
   const { login } = useOidc();
 
   return (
-    <div id="login" className="flex">
-      <Button
-        label={t("auth.login")}
-        onClick={() => {
-          if (!login) {
-            return;
-          }
-          login({
-            doesCurrentHrefRequiresAuth: true,
-            redirectUrl: "/",
-          });
-        }}
-      />
-    </div>
+    <MainContent>
+      <div id="login" className="flex">
+        <Button
+          label={t("auth.login")}
+          onClick={() => {
+            if (!login) {
+              return;
+            }
+            login({
+              doesCurrentHrefRequiresAuth: true,
+              redirectUrl: "/",
+            });
+          }}
+        />
+      </div>
+    </MainContent>
   );
 };
 

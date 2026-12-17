@@ -116,4 +116,43 @@ describe("useClassificationItem", () => {
       additionalContentNoteLg1: "contenu limite v2",
     });
   });
+
+  it("garde les dates de validité de la version retenue pour chaque note", async () => {
+    using _generalSpy = vi
+      .spyOn(ClassificationsApi, "getClassificationItemGeneral")
+      .mockResolvedValue({ classificationId: "class1", itemId: "item1", conceptVersion: "2" });
+    using _narrowersSpy = vi
+      .spyOn(ClassificationsApi, "getClassificationItemNarrowers")
+      .mockResolvedValue([]);
+    using _notesSpy = vi
+      .spyOn(ClassificationsApi, "getClassificationItemNotes")
+      .mockImplementation(((_classificationId: string, _itemId: string, version: number) =>
+        Promise.resolve(
+          version === 1
+            ? {
+                definitionLg1Uri: "http://note/definition/v1",
+                definitionLg1: "définition v1",
+                definitionLg1ValidFrom: "2010-01-01T00:00:00",
+                definitionLg1ValidUntil: "2019-12-31T00:00:00",
+                scopeNoteLg1Uri: "http://note/scope/v1",
+                scopeNoteLg1: "remarque v1",
+                scopeNoteLg1ValidFrom: "2015-01-01T00:00:00",
+              }
+            : {
+                definitionLg1Uri: "http://note/definition/v2",
+                definitionLg1: "définition v2",
+                definitionLg1ValidFrom: "2020-01-01T00:00:00",
+              },
+        )) as any);
+
+    const { result } = renderHook(() => useClassificationItem("class1", "item1", true), {
+      wrapper: noRetryWrapper,
+    });
+
+    await waitFor(() => expect(result.current.status).toBe("success"));
+    const notes = result.current.item?.notes as Record<string, unknown>;
+    expect(notes.definitionLg1ValidFrom).toBe("2020-01-01T00:00:00");
+    expect(notes.definitionLg1ValidUntil).toBeUndefined();
+    expect(notes.scopeNoteLg1ValidFrom).toBe("2015-01-01T00:00:00");
+  });
 });

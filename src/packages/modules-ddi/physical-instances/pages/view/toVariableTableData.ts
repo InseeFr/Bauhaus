@@ -16,14 +16,14 @@ export function toVariableTableData(
 }
 
 function getVariableType(variable: Variable): string {
-  if (variable.VariableRepresentation?.CodeRepresentation) {
-    return "code";
+  switch (variable.VariableRepresentation?.ValueRepresentation?.$type) {
+    case "CodeRepresentationBaseType":
+      return "code";
+    case "NumericRepresentationBaseType":
+      return "numeric";
+    case "DateTimeRepresentationBaseType":
+      return "date";
+    default:
+      return "text";
   }
-  if (variable.VariableRepresentation?.NumericRepresentation) {
-    return "numeric";
-  }
-  if (variable.VariableRepresentation?.DateTimeRepresentation) {
-    return "date";
-  }
-  return "text";
 }

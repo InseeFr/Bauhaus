@@ -3,6 +3,7 @@ import type { QueryClient } from "@tanstack/react-query";
 import { DDIApi } from "@sdk/ddi-api";
 
 import type { CodeListItem } from "../../../hooks/usePhysicalCodeLists";
+import { allCodes } from "../../components/CodeRepresentation/codeTree";
 import type {
   Category,
   Code,
@@ -57,9 +58,9 @@ export async function loadCodeListForVariable(
   }
 
   const categoryIds = new Set(
-    codeList.Code.map((c: Code) => c.CategoryReference?.ID).filter((catId): catId is string =>
-      Boolean(catId),
-    ),
+    allCodes(codeList.Code)
+      .map((c: Code) => c.CategoryReference?.ID)
+      .filter((catId): catId is string => Boolean(catId)),
   );
   const categories = itemsOfType(data, "Category").filter((cat: Category) =>
     categoryIds.has(cat.ID!),

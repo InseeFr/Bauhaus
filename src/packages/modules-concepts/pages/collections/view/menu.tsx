@@ -13,7 +13,7 @@ import { CollectionExportFormat } from "@model/concepts/collection";
 import { VALIDATED } from "@model/ValidationState";
 
 import { HasAccess } from "../../../../auth/components/auth";
-import { ExportButtons } from "../../../components/ExportButtons";
+import { CollectionExportButtons } from "../../../components/EstimatedExportButtons";
 
 interface MenuProps {
   validationState?: ValidationState;
@@ -42,7 +42,7 @@ export const Menu = ({
   return (
     <ActionToolbar>
       <ReturnButton action="/concepts/collections" />
-      <ExportButtons exportHandler={exportHandler} />
+      <CollectionExportButtons ids={[id]} exportHandler={exportHandler} />
       <HasAccess
         module="CONCEPT_COLLECTION"
         privilege="PUBLISH"

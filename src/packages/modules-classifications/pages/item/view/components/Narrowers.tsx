@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
 import { Row } from "@components/layout";
-import { Note } from "@components/note";
+import { Note, SecondaryLanguageNote } from "@components/note";
 
 interface Narrower {
   id: string;
@@ -54,7 +54,7 @@ export const Narrowers = ({ narrowers, classificationId, secondLang }: Props) =>
         allowEmpty={true}
       />
       {secondLang && isMembersLg2 && (
-        <Note
+        <SecondaryLanguageNote
           text={<ul>{narrowersLg2}</ul>}
           title={t("item.narrowerItems", { lng: "en" })}
           alone={false}

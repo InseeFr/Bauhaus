@@ -1,0 +1,14 @@
+/* Dimensions en px : la racine Bootstrap (10px) rétrécit les rem du thème Lara. */
+.physical-instance-description {
+  margin-top: 4px;
+
+  summary {
+    cursor: pointer;
+    width: fit-content;
+  }
+
+  p {
+    margin: 4px 0 0;
+    white-space: pre-line;
+  }
+}

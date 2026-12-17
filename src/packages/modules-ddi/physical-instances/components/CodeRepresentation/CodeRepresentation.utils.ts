@@ -7,12 +7,12 @@ import type {
   CategoryUsage,
   CodeListUsage,
 } from "../../types/api";
+import { allCodes, filterCodes, mapCodes } from "./codeTree";
 
 export const createDefaultRepresentation = (
   codeListId: string,
   agencyId: string,
 ): CodeRepresentationType => ({
-  $type: "CodeRepresentationBaseType",
   BlankIsMissingValue: false,
   CodeListReference: {
     $type: "CodeList",
@@ -45,7 +45,6 @@ export const createCode = (
   value: string,
   agencyId: string,
 ): Code => ({
-  $type: "CodeType",
   URN: `urn:ddi:${agencyId}:${id}:1`,
   Agency: agencyId,
   ID: id,
@@ -164,7 +163,6 @@ const basedOn = (
   source: { URN?: string; Agency?: string; ID: string; Version?: string },
   agency: string,
 ) => ({
-  $type: "BasedOnObjectType" as const,
   BasedOnReference: [
     {
       $type: type,
@@ -190,7 +188,7 @@ export const createCodeListVariant = (source: CodeList, agencyId: string): CodeL
     ...source,
     ...freshIdentity(),
     BasedOnObject: basedOn("CodeList", source, agency),
-    Code: source.Code?.map((code) => ({ ...code, ...freshIdentity() })),
+    Code: source.Code && mapCodes(source.Code, (code) => ({ ...code, ...freshIdentity() })),
   };
 };
 
@@ -214,3 +212,22 @@ export const isCategorySharedWithOtherLists = (
   usages: CategoryUsage[],
   currentCodeListId: string | undefined,
 ): boolean => otherCodeListNames(usages, currentCodeListId).length > 0;
+
+export const withoutEmptyCodes = (
+  codeList: CodeList,
+  categories: Category[],
+  langs: readonly string[],
+): { codeList: CodeList; categories: Category[] } => {
+  const categoryById = new Map(categories.map((cat) => [cat.ID, cat]));
+  const codes = filterCodes(codeList.Code, (code) => {
+    const label =
+      pickFirstLang(categoryById.get(code.CategoryReference?.ID ?? "")?.Label, langs) ?? "";
+    const value = code.Value?.StringValue ?? "";
+    return value.trim() !== "" || label.trim() !== "";
+  });
+  const keptCategoryIds = new Set(allCodes(codes).map((code) => code.CategoryReference?.ID));
+  return {
+    codeList: { ...codeList, Code: codes },
+    categories: categories.filter((cat) => keptCategoryIds.has(cat.ID)),
+  };
+};

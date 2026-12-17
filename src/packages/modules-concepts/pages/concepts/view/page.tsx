@@ -13,11 +13,13 @@ import { useSecondLang } from "@utils/hooks/second-lang";
 
 import { GlobalErrorBloc } from "../../../components/GlobalErrorBloc";
 import { useConcept } from "../../../hooks/useConcept";
+import { useConceptExportSizes } from "../../../hooks/useExportSizes";
 import { ConceptVisualization } from "./components/ConceptVisualization";
 import { LoadingType } from "./components/loading";
 
 export const Component = () => {
   const { id } = useParams<{ id: string }>();
+  const exportSizes = useConceptExportSizes(id ? [id] : []);
 
   const navigate = useNavigate();
 
@@ -88,6 +90,7 @@ export const Component = () => {
       validateConcept={handleConceptValidation}
       deleteConcept={handleConceptDeletion}
       exportConcept={handleConceptExport}
+      exportSize={exportSizes?.odtWithConcepts}
       secondLang={secondLang}
       serverSideError={error}
     />

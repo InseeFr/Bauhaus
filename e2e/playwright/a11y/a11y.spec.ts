@@ -11,7 +11,7 @@ import { expect, Page, test } from "@playwright/test";
  * À vider au fur et à mesure des corrections : une entrée retirée d'ici
  * devient une garantie de non-régression.
  */
-const KNOWN_VIOLATIONS = ["color-contrast", "label", "select-name"];
+const KNOWN_VIOLATIONS = ["label", "select-name"];
 
 const PAGES = [
   "/",

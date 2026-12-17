@@ -7,6 +7,7 @@ import { InputText } from "@components/ui/input-text";
 import { OverlayPanel } from "@components/ui/overlay-panel";
 import { Column } from "@components/ui/table-column";
 
+import { duplicateGroups } from "../VariableEditForm/uniqueness";
 import "./CodeListDataTable.css";
 
 export interface CodeTableRow {
@@ -15,6 +16,9 @@ export interface CodeTableRow {
   label: string;
   categoryId: string;
   isNew?: boolean;
+  depth?: number;
+  parentId?: string;
+  hasChildren?: boolean;
 }
 
 interface CodeListDataTableProps {
@@ -44,9 +48,13 @@ interface CodeListDataTableProps {
   onDeleteCode: (codeId: string) => void;
   onAddCode: (value: string, label: string) => void;
   onMoveCode?: (codeId: string, direction: "up" | "down") => void;
+  onAddChildCode?: (parentId: string) => void;
+  onIndentCode?: (codeId: string) => void;
+  onOutdentCode?: (codeId: string) => void;
   /** Ouvre les usages de la catégorie du code ; l'entrée de menu est masquée sans ce handler. */
   onShowCategoryUsage?: (rowData: CodeTableRow) => void;
   readOnly?: boolean;
+  showAllErrors?: boolean;
 }
 
 /** Hauteur d'une ligne (taille « small », champ de saisie compris), requise par le virtual scroller. */
@@ -67,6 +75,21 @@ const scrollHeightFor = (rowCount: number) => {
   return `${Math.min(rowsHeight, Math.floor(window.innerHeight * 0.6))}px`;
 };
 
+const visibleRows = (codes: CodeTableRow[], collapsedIds: ReadonlySet<string>) => {
+  if (collapsedIds.size === 0) return codes;
+  const hidden = new Set<string>();
+  return codes.filter((row) => {
+    if (
+      row.parentId !== undefined &&
+      (hidden.has(row.parentId) || collapsedIds.has(row.parentId))
+    ) {
+      hidden.add(row.id);
+      return false;
+    }
+    return true;
+  });
+};
+
 export const CodeListDataTable = ({
   codeListId,
   codeListLabel,
@@ -78,14 +101,22 @@ export const CodeListDataTable = ({
   onDeleteCode,
   onAddCode,
   onMoveCode,
+  onAddChildCode,
+  onIndentCode,
+  onOutdentCode,
   onShowCategoryUsage,
   readOnly = false,
+  showAllErrors = false,
 }: Readonly<CodeListDataTableProps>) => {
   const { t } = useTranslation();
   // Grise les champs d'une liste réutilisée (mutualisée) pour signaler qu'ils ne sont pas éditables.
   const readOnlyClassName = readOnly ? "code-list-readonly-input" : "";
+  const hasHierarchy = codes.some((code) => code.hasChildren);
   const overlayRefs = useRef<Map<string, OverlayPanel | null>>(new Map());
   const inputRefs = useRef<Map<string, HTMLInputElement | null>>(new Map());
+  const labelInputRefs = useRef<Map<string, HTMLInputElement | null>>(new Map());
+  /** Cellule à focaliser dès que sa ligne est rendue par le virtual scroller (doublon hors écran). */
+  const pendingFocus = useRef<{ rowId: string; field: "value" | "label" } | null>(null);
   const tableRef = useRef<DataTable<CodeTableRow[]>>(null);
   // Le libellé de la liste prend le focus à l'ouverture du tableau.
   const focusOnMount = useCallback((input: HTMLInputElement | null) => input?.focus(), []);
@@ -93,7 +124,15 @@ export const CodeListDataTable = ({
   const pendingFocusId = useRef<string | null>(null);
   const [shouldFocusNewCode, setShouldFocusNewCode] = useState(false);
   const previousCodesLength = useRef(codes.length);
-  const scrollHeight = scrollHeightFor(codes.length);
+  const [collapsedIds, setCollapsedIds] = useState<ReadonlySet<string>>(new Set());
+  const visibleCodes = visibleRows(codes, collapsedIds);
+  const scrollHeight = scrollHeightFor(visibleCodes.length);
+  const toggleCollapsed = (id: string) =>
+    setCollapsedIds((current) => {
+      const next = new Set(current);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
 
   useEffect(() => {
     if (shouldFocusNewCode && codes.length > previousCodesLength.current) {
@@ -156,6 +195,20 @@ export const CodeListDataTable = ({
     // Le tableau est remonté à chaque changement de hauteur (sa clé) : nouveau scroller.
   }, [scrollHeight]);
 
+  const focusCell = (rowId: string, field: "value" | "label") => {
+    const index = visibleCodes.findIndex((row) => row.id === rowId);
+    const input = (field === "value" ? inputRefs : labelInputRefs).current.get(rowId);
+    if (input?.isConnected) {
+      input.focus();
+      return;
+    }
+    pendingFocus.current = { rowId, field };
+    tableRef.current
+      ?.getElement()
+      ?.querySelector(".p-virtualscroller")
+      ?.scrollTo({ top: Math.max(index, 0) * VIRTUAL_ROW_HEIGHT });
+  };
+
   const handleAddCode = () => {
     setShouldFocusNewCode(true);
     onAddCode("", "");
@@ -178,6 +231,54 @@ export const CodeListDataTable = ({
   useEffect(() => {
     guardedFields.current.clear();
   }, [codeListId]);
+
+  type CodeField = "value" | "label";
+  const groupsOf = (field: CodeField) =>
+    duplicateGroups(codes.map((code) => ({ id: code.id, value: code[field] })));
+  const groupSignature = (group: { value: string; ids: string[] }) =>
+    `${group.value}\u0000${group.ids.join("\u0000")}`;
+  /**
+   * Doublons constatés à la dernière sortie de cellule, par colonne. Un doublon n'est affiché que
+   * s'il l'était déjà à ce moment-là et qu'il existe toujours : une correction le fait disparaître
+   * aussitôt, un nouveau doublon attend que la cellule soit quittée.
+   */
+  const [confirmedDuplicates, setConfirmedDuplicates] = useState<
+    Readonly<Record<CodeField, ReadonlySet<string>>>
+  >({ value: new Set(), label: new Set() });
+  const allConfirmed = () => ({
+    value: new Set(groupsOf("value").map(groupSignature)),
+    label: new Set(groupsOf("label").map(groupSignature)),
+  });
+  const [confirmedCodeListId, setConfirmedCodeListId] = useState(codeListId);
+  const [confirmedShowAllErrors, setConfirmedShowAllErrors] = useState(false);
+  if (codeListId !== confirmedCodeListId || showAllErrors !== confirmedShowAllErrors) {
+    setConfirmedCodeListId(codeListId);
+    setConfirmedShowAllErrors(showAllErrors);
+    setConfirmedDuplicates(showAllErrors ? allConfirmed() : { value: new Set(), label: new Set() });
+  }
+  const forgetDuplicatesOf = (rowId: string, field: CodeField) =>
+    setConfirmedDuplicates((current) => {
+      const remaining = [...current[field]].filter(
+        (signature) => !signature.split("\u0000").slice(1).includes(rowId),
+      );
+      return remaining.length === current[field].size
+        ? current
+        : { ...current, [field]: new Set(remaining) };
+    });
+  const confirmDuplicates = (field: CodeField) =>
+    setConfirmedDuplicates((current) => ({
+      ...current,
+      [field]: new Set(groupsOf(field).map(groupSignature)),
+    }));
+  const rowNumberById = new Map(codes.map((code, index) => [code.id, index + 1]));
+  const duplicates = (["value", "label"] as const).flatMap((field) =>
+    groupsOf(field)
+      .filter((group) => confirmedDuplicates[field].has(groupSignature(group)))
+      .map((group, index) => ({ ...group, field, key: `duplicate-${field}-${index}` })),
+  );
+  const duplicateKeyByCell = new Map(
+    duplicates.flatMap((group) => group.ids.map((id) => [`${id}:${group.field}`, group.key])),
+  );
   const cellKey = (rowId: string, field: "value" | "label") => `${rowId}:${field}`;
   const LABEL_KEY = "code-list-label";
 
@@ -220,6 +321,7 @@ export const CodeListDataTable = ({
   ) => {
     const previousValue = rowData[field];
     const value = element.value;
+    forgetDuplicatesOf(rowData.id, field);
     onCellEdit(rowData, field, value);
     void guardFirstEdit(cellKey(rowData.id, field), element, () =>
       onCellCommit?.(rowData, field, { value, previousValue }),
@@ -236,33 +338,73 @@ export const CodeListDataTable = ({
   };
 
   /** Câblage commun aux deux cellules éditables : frappe appliquée, décision demandée aussitôt. */
-  const editorProps = (rowData: CodeTableRow, field: "value" | "label") => ({
-    type: "text",
-    value: rowData[field],
-    onChange: (e: React.ChangeEvent<HTMLInputElement>) =>
-      handleCellChange(rowData, field, e.target),
-    placeholder: t(`physicalInstance.view.code.${field}`),
-    className: `w-full ${readOnlyClassName}`.trim(),
-    "aria-label": t(`physicalInstance.view.code.${field}`),
-    readOnly: readOnly || fieldAwaitingDecision === cellKey(rowData.id, field),
-  });
+  const editorProps = (rowData: CodeTableRow, field: "value" | "label") => {
+    const duplicateKey = duplicateKeyByCell.get(`${rowData.id}:${field}`);
+    const duplicate = duplicateKey !== undefined;
+    return {
+      type: "text",
+      value: rowData[field],
+      onChange: (e: React.ChangeEvent<HTMLInputElement>) =>
+        handleCellChange(rowData, field, e.target),
+      onBlur: () => confirmDuplicates(field),
+      placeholder: t(`physicalInstance.view.code.${field}`),
+      className: `w-full ${readOnlyClassName} ${duplicate ? "p-invalid" : ""}`.trim(),
+      "aria-label": t(`physicalInstance.view.code.${field}`),
+      "aria-invalid": duplicate ? true : undefined,
+      "aria-describedby": duplicateKey,
+      readOnly: readOnly || fieldAwaitingDecision === cellKey(rowData.id, field),
+    };
+  };
 
   const valueEditor = (rowData: CodeTableRow) => (
-    <InputText
-      {...editorProps(rowData, "value")}
-      ref={(el) => {
-        if (el) {
-          inputRefs.current.set(rowData.id, el);
-          if (pendingFocusId.current === rowData.id) {
+    <div className="code-list-tree-cell" style={{ paddingLeft: `${(rowData.depth ?? 0) * 20}px` }}>
+      {rowData.hasChildren ? (
+        <Button
+          type="button"
+          icon={collapsedIds.has(rowData.id) ? "pi pi-chevron-right" : "pi pi-chevron-down"}
+          rounded
+          text
+          onClick={() => toggleCollapsed(rowData.id)}
+          aria-expanded={!collapsedIds.has(rowData.id)}
+          aria-label={t(
+            collapsedIds.has(rowData.id)
+              ? "physicalInstance.view.code.expand"
+              : "physicalInstance.view.code.collapse",
+          )}
+        />
+      ) : (
+        hasHierarchy && <span className="code-list-tree-spacer" />
+      )}
+      <InputText
+        {...editorProps(rowData, "value")}
+        ref={(el) => {
+          registerCell(inputRefs, rowData.id, "value")(el);
+          if (el && pendingFocusId.current === rowData.id) {
             pendingFocusId.current = null;
             el.focus();
           }
-        }
-      }}
-    />
+        }}
+      />
+    </div>
   );
 
-  const labelEditor = (rowData: CodeTableRow) => <InputText {...editorProps(rowData, "label")} />;
+  const registerCell =
+    (refs: typeof inputRefs, rowId: string, field: "value" | "label") =>
+    (el: HTMLInputElement | null) => {
+      if (!el) return;
+      refs.current.set(rowId, el);
+      if (pendingFocus.current?.rowId === rowId && pendingFocus.current.field === field) {
+        pendingFocus.current = null;
+        el.focus();
+      }
+    };
+
+  const labelEditor = (rowData: CodeTableRow) => (
+    <InputText
+      {...editorProps(rowData, "label")}
+      ref={registerCell(labelInputRefs, rowData.id, "label")}
+    />
+  );
 
   const actionBodyTemplate = (rowData: CodeTableRow) => {
     const overlayRef = (el: OverlayPanel | null) => {
@@ -283,9 +425,14 @@ export const CodeListDataTable = ({
     };
 
     // Always recalculate index from current codes array
-    const currentIndex = codes.findIndex((c) => c.id === rowData.id);
+    const siblings = codes.filter((c) => c.parentId === rowData.parentId);
+    const currentIndex = siblings.findIndex((c) => c.id === rowData.id);
     const canMoveUp = onMoveCode && currentIndex > 0;
-    const canMoveDown = onMoveCode && currentIndex < codes.length - 1;
+    const canMoveDown = onMoveCode && currentIndex < siblings.length - 1;
+    const runAndClose = (action: () => void) => () => {
+      action();
+      overlayRefs.current.get(rowData.id)?.hide();
+    };
 
     return (
       <div className="flex gap-2">
@@ -313,6 +460,33 @@ export const CodeListDataTable = ({
                   onMoveCode(rowData.id, "down");
                   overlayRefs.current.get(rowData.id)?.hide();
                 }}
+              />
+            )}
+            {onAddChildCode && (
+              <Button
+                type="button"
+                label={t("physicalInstance.view.code.addChildCode")}
+                icon="pi pi-plus"
+                text
+                onClick={runAndClose(() => onAddChildCode(rowData.id))}
+              />
+            )}
+            {onIndentCode && currentIndex > 0 && (
+              <Button
+                type="button"
+                label={t("physicalInstance.view.code.indent")}
+                icon="pi pi-angle-double-right"
+                text
+                onClick={runAndClose(() => onIndentCode(rowData.id))}
+              />
+            )}
+            {onOutdentCode && rowData.parentId !== undefined && (
+              <Button
+                type="button"
+                label={t("physicalInstance.view.code.outdent")}
+                icon="pi pi-angle-double-left"
+                text
+                onClick={runAndClose(() => onOutdentCode(rowData.id))}
               />
             )}
             {onShowCategoryUsage && (
@@ -368,9 +542,39 @@ export const CodeListDataTable = ({
           className={readOnlyClassName || undefined}
         />
       </div>
+      {duplicates.length > 0 && (
+        <section className="code-list-duplicates" aria-labelledby="code-list-duplicates-title">
+          <p id="code-list-duplicates-title" className="code-list-duplicates-title">
+            <i className="pi pi-times-circle" aria-hidden="true" />
+            {t("physicalInstance.view.code.duplicatesTitle")}
+          </p>
+          <ul>
+            {duplicates.map((group) => (
+              <li key={group.key}>
+                <button
+                  type="button"
+                  id={group.key}
+                  className="code-list-duplicates-link"
+                  onClick={() => focusCell(group.ids[0]!, group.field)}
+                >
+                  {t(
+                    group.field === "value"
+                      ? "physicalInstance.view.code.duplicateValueGroup"
+                      : "physicalInstance.view.code.duplicateLabelGroup",
+                    {
+                      value: group.value,
+                      rows: group.ids.map((id) => rowNumberById.get(id)).join(", "),
+                    },
+                  )}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <DataTable
         ref={tableRef}
-        value={codes}
+        value={visibleCodes}
         className="code-list-table"
         header={
           codes.length > 0 && (
@@ -398,6 +602,11 @@ export const CodeListDataTable = ({
         scrollHeight={scrollHeight}
         virtualScrollerOptions={{ itemSize: VIRTUAL_ROW_HEIGHT }}
       >
+        <Column
+          header={t("physicalInstance.view.code.rowNumber")}
+          body={(rowData: CodeTableRow) => rowNumberById.get(rowData.id)}
+          className="code-list-row-number"
+        />
         <Column
           field="value"
           header={t("physicalInstance.view.code.value")}

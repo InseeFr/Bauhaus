@@ -26,10 +26,12 @@ import type {
   Category,
   ManagedMissingValuesRepresentation,
   Reference,
+  Variable,
 } from "../../types/api";
 import { SharedVariableNotice } from "../SharedVariable/SharedVariableNotice";
 import type { PhysicalInstanceSummary } from "../SharedVariable/sharedVariables";
 import { DdiPreview } from "./DdiPreview";
+import { normalizeForUniqueness } from "./uniqueness";
 import { VariableInformationTab } from "./VariableInformationTab";
 import { VariableRepresentationTab } from "./VariableRepresentationTab";
 import { getVariableValidationErrors } from "./variableValidation";
@@ -220,6 +222,7 @@ interface VariableEditFormProps {
   locallyUsedMmvrIds?: string[];
   /** Autres fichiers de l'étude qui utilisent cette variable : la modifier les mettra à jour (#1387). */
   otherPhysicalInstances?: PhysicalInstanceSummary[];
+  basedOnObject?: Variable["BasedOnObject"];
   isNew?: boolean;
   onSave: (data: VariableFormData) => void;
   /**
@@ -238,6 +241,8 @@ interface VariableEditFormProps {
   stamps?: string[];
   /** Parents introuvables : aucun bouton menant à une sauvegarde. */
   readOnly?: boolean;
+  otherVariables?: { id: string; name: string; label: string }[];
+  showAllErrors?: boolean;
 }
 
 // Un en-tête d'onglet personnalisé remplace le lien que TabView rend par défaut : on lui redonne
@@ -282,6 +287,7 @@ export const VariableEditForm = ({
   typeOptions,
   locallyUsedMmvrIds,
   otherPhysicalInstances = [],
+  basedOnObject,
   isNew = false,
   onSave,
   onDirtyChange,
@@ -293,6 +299,8 @@ export const VariableEditForm = ({
   onClose,
   stamps,
   readOnly = false,
+  otherVariables = [],
+  showAllErrors = false,
 }: Readonly<VariableEditFormProps>) => {
   const { t } = useTranslation();
   const nameInputRef = useRef<HTMLInputElement>(null);
@@ -336,16 +344,45 @@ export const VariableEditForm = ({
   const [state, dispatch] = useReducer(formReducer, variable, buildFormState);
   const commitPendingRef = useRef(false);
 
+  const [trackedVariableId, setTrackedVariableId] = useState(variable.id);
+  const [fieldsSession, setFieldsSession] = useState(variable.id);
+  if (variable.id !== trackedVariableId) {
+    setTrackedVariableId(variable.id);
+    if (trackedVariableId !== "new") setFieldsSession(variable.id);
+  }
+
+  const duplicateOf = (field: "name" | "label") => {
+    const value = normalizeForUniqueness(state[field]);
+    if (!value) return undefined;
+    const other = otherVariables.find(
+      (candidate) =>
+        candidate.id !== variable.id && normalizeForUniqueness(candidate[field]) === value,
+    );
+    return other ? other.name.trim() || other.label.trim() : undefined;
+  };
+  const nameDuplicateOf = duplicateOf("name");
+  const labelDuplicateOf = duplicateOf("label");
+
   // Indicateurs d'erreur des onglets : le blocage n'a lieu qu'au « Sauvegarder » global (#1608).
   // Chaque erreur est signalée sur l'onglet qui porte le champ fautif.
   const validationErrors = getVariableValidationErrors({
     name: state.name,
     label: state.label,
     sentinelMmvr: state.representation.SentinelMmvr,
+    ...(state.selectedType === VARIABLE_TYPES.CODE && {
+      codeList: state.representation.CodeList,
+      categories: state.representation.Category,
+    }),
   });
   const hasInformationErrors =
-    validationErrors.includes("nameRequired") || validationErrors.includes("labelRequired");
-  const hasRepresentationErrors = validationErrors.includes("sentinelLabelRequired");
+    validationErrors.includes("nameRequired") ||
+    validationErrors.includes("labelRequired") ||
+    (showAllErrors && (nameDuplicateOf !== undefined || labelDuplicateOf !== undefined));
+  const hasRepresentationErrors =
+    validationErrors.includes("sentinelLabelRequired") ||
+    (showAllErrors &&
+      (validationErrors.includes("codeValueDuplicate") ||
+        validationErrors.includes("categoryLabelDuplicate")));
 
   // Modifications pas encore reportées dans le tableau : l'état courant du formulaire comparé à
   // l'état initial dérivé de `variable`. Une variable en création laissée vierge n'est pas
@@ -615,6 +652,7 @@ export const VariableEditForm = ({
             }}
           >
             <VariableInformationTab
+              key={fieldsSession}
               name={state.name}
               label={state.label}
               description={state.description}
@@ -624,6 +662,9 @@ export const VariableEditForm = ({
               nameError={!state.name.trim()}
               labelError={!state.label.trim()}
               nameInputRef={nameInputRef}
+              nameDuplicateOf={nameDuplicateOf}
+              labelDuplicateOf={labelDuplicateOf}
+              showAllErrors={showAllErrors}
             />
           </TabPanel>
 
@@ -660,6 +701,7 @@ export const VariableEditForm = ({
               onTextRepresentationChange={updateTextRepresentation}
               onCodeRepresentationChange={updateCodeRepresentation}
               onSentinelValuesChange={updateSentinelValues}
+              showAllErrors={showAllErrors}
             />
           </TabPanel>
 
@@ -695,6 +737,7 @@ export const VariableEditForm = ({
                 sentinelMmvr={state.representation.SentinelMmvr}
                 sentinelCodeList={state.representation.SentinelCodeList}
                 sentinelCategories={state.representation.SentinelCategories}
+                basedOnObject={basedOnObject}
                 variableVersionDate={variable.versionDate}
               />
             )}

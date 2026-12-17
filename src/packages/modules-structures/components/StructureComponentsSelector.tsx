@@ -267,7 +267,7 @@ export const StructureComponentsSelector = ({
         </span>
       }
     >
-      <ComponentsTable components={componentsWithActions} />
+      <ComponentsTable caption={t("component.pluralTitle")} components={componentsWithActions} />
       <RightSlidingPanel isOpen={openPanel} onHide={() => setOpenPanel(false)}>
         <ComponentDetail
           component={selectedComponent}

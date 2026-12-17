@@ -60,6 +60,7 @@ const api = {
     },
     (res: Response) => res,
   ],
+  getConceptExportSizes: (ids: string[]) => [`concept/export-sizes/${ids.join("_AND_")}`],
   getConceptExportZip: (ids: string[]) => [
     `concept/export-zip/${ids.join(",")}`,
     {

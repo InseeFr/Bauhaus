@@ -14,6 +14,7 @@ import { useMutualizedCodeList } from "../../../hooks/useMutualizedCodeList";
 import { useMutualizedCodeListCodes } from "../../../hooks/useMutualizedCodeListCodes";
 import type {
   CodeRepresentation as CodeRepresentationType,
+  Code,
   CodeList,
   Category,
   CategoryUsage,
@@ -24,6 +25,7 @@ import { CategoryUsageDialog } from "./CategoryUsageDialog";
 import type { CsvCodeRow } from "./codeListCsv";
 import { CodeListCsvImport } from "./CodeListCsvImport";
 import { CodeListDataTable, CodeTableRow } from "./CodeListDataTable";
+import { CodeListLevelNames, type LevelNameRow } from "./CodeListLevelNames";
 import { CodeListUsersPanel } from "./CodeListUsersPanel";
 import { codeRepresentationReducer, initialState } from "./CodeRepresentation.reducer";
 import {
@@ -36,6 +38,19 @@ import {
   getLocalizedText,
   otherVariableNames,
 } from "./CodeRepresentation.utils";
+import {
+  addChildCode,
+  allCodes,
+  codeRows,
+  indentCode,
+  levelCount,
+  mapCodes,
+  moveCode,
+  mutualizedCodeRows,
+  outdentCode,
+  removeCode,
+  withLevelName,
+} from "./codeTree";
 import { OverrideDialog } from "./OverrideDialog";
 import { ReuseCodeListSelect } from "./ReuseCodeListSelect";
 import { SharedCodeListNotice } from "./SharedCodeListNotice";
@@ -49,6 +64,7 @@ interface CodeRepresentationProps {
   currentVariableId?: string;
   /** Nom de la variable en cours d'édition, cité dans la popup de confirmation de surcharge. */
   currentVariableName?: string;
+  showAllErrors?: boolean;
   onChange: (
     representation: CodeRepresentationType | undefined,
     codeList?: CodeList,
@@ -63,6 +79,31 @@ const NO_LIST_USAGES: CodeListUsage[] = [];
 const NO_CATEGORY_USAGES: CategoryUsage[] = [];
 const SPINNER_STYLE = { width: "20px", height: "20px", margin: "0" };
 
+const rowsOf = (
+  codes: Code[] | undefined,
+  categories: Category[],
+  langs: readonly string[],
+): CodeTableRow[] => {
+  const labelById = new Map(
+    categories.map((cat) => [cat.ID, getLocalizedText(cat.Label, langs) ?? ""]),
+  );
+  return codeRows(codes, (code) => labelById.get(code.CategoryReference?.ID ?? "") ?? "");
+};
+
+const csvCodeTree = (rows: { code: Code; parent?: string; key: string }[]): Code[] => {
+  const childrenOf = new Map<string | undefined, Code[]>();
+  for (const { code, parent } of rows) {
+    const key = parent?.toLowerCase();
+    childrenOf.set(key, [...(childrenOf.get(key) ?? []), code]);
+  }
+  const build = (key: string | undefined): Code[] =>
+    (childrenOf.get(key) ?? []).map((code) => {
+      const children = build(rows.find((row) => row.code === code)!.key);
+      return children.length > 0 ? { ...code, Code: children } : code;
+    });
+  return build(undefined);
+};
+
 export const CodeRepresentation = ({
   representation,
   codeList,
@@ -70,6 +111,7 @@ export const CodeRepresentation = ({
   currentVariableId,
   currentVariableName,
   onChange,
+  showAllErrors = false,
 }: Readonly<CodeRepresentationProps>) => {
   const { t } = useTranslation();
   const { properties } = useAppContext();
@@ -106,17 +148,19 @@ export const CodeRepresentation = ({
   const isReferencedListMutualized = Boolean(
     referencedCodeListAgency &&
     referencedCodeListId &&
-    allCodeLists.find(
-      (cl) => cl.agencyId === referencedCodeListAgency && cl.id === referencedCodeListId,
-    )?.mutualized,
+    allCodeLists.some(
+      (cl) =>
+        cl.agencyId === referencedCodeListAgency && cl.id === referencedCodeListId && cl.mutualized,
+    ),
   );
 
   const [selectedAgency, selectedListId] = parseSelectedCodeListId(selectedCodeListId);
   const isSelectedListMutualized = Boolean(
     selectedAgency &&
     selectedListId &&
-    allCodeLists.find((cl) => cl.agencyId === selectedAgency && cl.id === selectedListId)
-      ?.mutualized,
+    allCodeLists.some(
+      (cl) => cl.agencyId === selectedAgency && cl.id === selectedListId && cl.mutualized,
+    ),
   );
 
   // Liste de codes actuellement attachée à la variable (référencée ou en cours de sélection).
@@ -218,15 +262,14 @@ export const CodeRepresentation = ({
       // Index par ID : un find() par code serait quadratique (45 000 codes → ~2 milliards de
       // comparaisons, onglet figé).
       const categoryById = new Map(categories.map((cat) => [cat.ID, cat]));
-      const tableData: CodeTableRow[] = (codeList.Code ?? []).map((code) => {
-        const category = categoryById.get(code.CategoryReference?.ID ?? "");
-        return {
-          id: code.ID,
-          value: code.Value?.StringValue ?? "",
-          label: getLocalizedText(category?.Label, colecticaLangs) ?? "",
-          categoryId: category?.ID ?? "",
-        };
-      });
+      const tableData: CodeTableRow[] = codeRows(
+        codeList.Code,
+        (code) =>
+          getLocalizedText(
+            categoryById.get(code.CategoryReference?.ID ?? "")?.Label,
+            colecticaLangs,
+          ) ?? "",
+      ).map((row) => (categoryById.has(row.categoryId) ? row : { ...row, categoryId: "" }));
       dispatch({
         type: "INIT_FROM_CODE_LIST",
         payload: {
@@ -277,12 +320,10 @@ export const CodeRepresentation = ({
         getLocalizedText(cat.Label, colecticaLangs) ?? "",
       ]),
     );
-    const rows: CodeTableRow[] = (fetchedCodeList.Code ?? []).map((code) => ({
-      id: code.ID,
-      value: code.Value?.StringValue ?? "",
-      label: categoryLabelById.get(code.CategoryReference?.ID ?? "") ?? "",
-      categoryId: code.CategoryReference?.ID ?? "",
-    }));
+    const rows: CodeTableRow[] = codeRows(
+      fetchedCodeList.Code,
+      (code) => categoryLabelById.get(code.CategoryReference?.ID ?? "") ?? "",
+    );
     dispatch({
       type: "LOAD_REUSED_CODES",
       payload: {
@@ -320,7 +361,7 @@ export const CodeRepresentation = ({
       type: "LOAD_REUSED_CODES",
       payload: {
         label: selectedMutualizedCodes.label,
-        codes: selectedMutualizedCodes.codes.map((code) => ({ ...code, categoryId: "" })),
+        codes: mutualizedCodeRows(selectedMutualizedCodes.codes),
       },
     });
   }, [selectedMutualizedCodes]);
@@ -362,11 +403,43 @@ export const CodeRepresentation = ({
     [withOverrideGuard, applyCodeListLabel, onChange],
   );
 
+  const levelNameRows: LevelNameRow[] = Array.from(
+    { length: levelCount(codeList?.Code) },
+    (_, depth) => ({
+      levelNumber: depth + 1,
+      name:
+        getLocalizedText(
+          codeList?.Level?.find((level) => level.LevelNumber === depth + 1)?.LevelName,
+          colecticaLangs,
+        ) ?? "",
+    }),
+  );
+
+  const handleLevelNameCommit = useCallback(
+    (levelNumber: number, name: string) => {
+      if (!codeList) return;
+      void withOverrideGuard((commit) =>
+        commit(
+          representation,
+          withLevelName(codeList, levelNumber, name ? createLabel(name, defaultLocale) : undefined),
+          categories,
+        ),
+      );
+    },
+    [codeList, representation, categories, defaultLocale, withOverrideGuard],
+  );
+
   const handleDeleteCode = useCallback(
     (codeId: string) =>
       withOverrideGuard((commit) => {
         const deletedCode = codes.find((c) => c.id === codeId);
-        dispatch({ type: "DELETE_CODE", payload: codeId });
+        const deletedCategoryIds = new Set(
+          allCodes(allCodes(codeList?.Code).filter((code) => code.ID === codeId)).map(
+            (code) => code.CategoryReference?.ID,
+          ),
+        );
+        if (deletedCode) deletedCategoryIds.add(deletedCode.categoryId);
+        const remainingCodes = removeCode(codeList?.Code, codeId);
 
         const newCodeListId = codeList?.ID || crypto.randomUUID();
         const currentRepresentation =
@@ -375,12 +448,16 @@ export const CodeRepresentation = ({
           ...(codeList ??
             createDefaultCodeList(newCodeListId, codeListLabel, defaultAgencyId, defaultLocale)),
           Label: createLabel(codeListLabel, defaultLocale),
-          Code: codeList?.Code?.filter((code) => code.ID !== codeId),
+          Code: codeList ? remainingCodes : undefined,
         };
 
-        const updatedCategories = deletedCode
-          ? categories.filter((cat) => cat.ID !== deletedCode.categoryId)
-          : categories;
+        const updatedCategories = categories.filter((cat) => !deletedCategoryIds.has(cat.ID));
+        dispatch({
+          type: "SET_CODES",
+          payload: codeList
+            ? rowsOf(remainingCodes, updatedCategories, colecticaLangs)
+            : codes.filter((c) => c.id !== codeId),
+        });
 
         commit(currentRepresentation, updatedCodeList, updatedCategories);
       }),
@@ -391,6 +468,7 @@ export const CodeRepresentation = ({
       representation,
       defaultAgencyId,
       defaultLocale,
+      colecticaLangs,
       codeListLabel,
       categories,
     ],
@@ -431,13 +509,14 @@ export const CodeRepresentation = ({
           defaultAgencyId,
         );
 
-        const existingCode = codeList?.Code?.find((c) => c.ID === rowData.id);
+        const existingCode = allCodes(codeList?.Code).find((c) => c.ID === rowData.id);
         let updatedCodeListCodes;
         let updatedCategories: Category[];
 
         if (existingCode) {
-          updatedCodeListCodes =
-            codeList?.Code?.map((code) => (code.ID === rowData.id ? newCode : code)) ?? [];
+          updatedCodeListCodes = mapCodes(codeList?.Code, (code) =>
+            code.ID === rowData.id ? newCode : code,
+          );
           updatedCategories = categories.map((cat) =>
             cat.ID === rowData.categoryId ? newCategory : cat,
           );
@@ -568,14 +647,21 @@ export const CodeRepresentation = ({
   const handleImportCsv = useCallback(
     (rows: CsvCodeRow[], fileName: string) => {
       const newCodeListId = crypto.randomUUID();
-      const tableRows: CodeTableRow[] = rows.map(({ code, value }) => ({
-        id: crypto.randomUUID(),
-        value: code,
+      const imported = rows.map(({ code, value, parent }) => ({
+        key: code.toLowerCase(),
+        parent,
         label: value,
-        categoryId: crypto.randomUUID(),
+        code: createCode(crypto.randomUUID(), crypto.randomUUID(), code, defaultAgencyId),
       }));
+      const newCategories = imported.map(({ code, label }) =>
+        createCategory(code.CategoryReference!.ID, label, defaultAgencyId, defaultLocale),
+      );
+      const codeTree = csvCodeTree(imported);
 
-      dispatch({ type: "IMPORT_CODES", payload: { label: fileName, codes: tableRows } });
+      dispatch({
+        type: "IMPORT_CODES",
+        payload: { label: fileName, codes: rowsOf(codeTree, newCategories, colecticaLangs) },
+      });
       // L'état local vient d'être initialisé avec la liste importée : l'effet d'initialisation ne
       // doit pas le réinitialiser (et effacer le message de succès) quand le parent la renverra.
       codeListIdRef.current = newCodeListId;
@@ -584,13 +670,8 @@ export const CodeRepresentation = ({
 
       const newCodeList: CodeList = {
         ...createDefaultCodeList(newCodeListId, fileName, defaultAgencyId, defaultLocale),
-        Code: tableRows.map((row) =>
-          createCode(row.id, row.categoryId, row.value, defaultAgencyId),
-        ),
+        Code: codeTree,
       };
-      const newCategories = tableRows.map((row) =>
-        createCategory(row.categoryId, row.label, defaultAgencyId, defaultLocale),
-      );
 
       onChange(
         createDefaultRepresentation(newCodeListId, defaultAgencyId),
@@ -598,28 +679,22 @@ export const CodeRepresentation = ({
         newCategories,
       );
     },
-    [defaultAgencyId, defaultLocale, onChange, resetAcknowledgements],
+    [defaultAgencyId, defaultLocale, colecticaLangs, onChange, resetAcknowledgements],
   );
 
   const handleMoveCode = useCallback(
     (codeId: string, direction: "up" | "down") =>
       withOverrideGuard((commit) => {
-        const currentIndex = codes.findIndex((c) => c.id === codeId);
-        if (currentIndex === -1) return;
+        if (!codeList?.Code) return;
+        // Réorganiser les codes dans la codeList
+        const currentCodes = moveCode(codeList.Code, codeId, direction);
+        if (currentCodes === codeList.Code) return;
 
-        const newIndex = direction === "up" ? currentIndex - 1 : currentIndex + 1;
-        if (newIndex < 0 || newIndex >= codes.length) return;
-
-        dispatch({ type: "MOVE_CODE", payload: { id: codeId, direction } });
+        dispatch({ type: "SET_CODES", payload: rowsOf(currentCodes, categories, colecticaLangs) });
 
         const newCodeListId = codeList?.ID || crypto.randomUUID();
         const currentRepresentation =
           representation ?? createDefaultRepresentation(newCodeListId, defaultAgencyId);
-
-        // Réorganiser les codes dans la codeList
-        const currentCodes = [...(codeList?.Code ?? [])];
-        const [movedCode] = currentCodes.splice(currentIndex, 1);
-        currentCodes.splice(newIndex, 0, movedCode);
 
         const updatedCodeList: CodeList = {
           ...(codeList ??
@@ -632,14 +707,70 @@ export const CodeRepresentation = ({
       }),
     [
       withOverrideGuard,
-      codes,
       codeList,
       representation,
       defaultAgencyId,
       defaultLocale,
+      colecticaLangs,
       codeListLabel,
       categories,
     ],
+  );
+
+  const applyStructureChange = useCallback(
+    (restructure: (codes: Code[]) => Code[], newCategory?: Category) =>
+      withOverrideGuard((commit) => {
+        if (!codeList) return;
+        const updatedCodes = restructure(codeList.Code ?? []);
+        const updatedCategories = newCategory ? [...categories, newCategory] : categories;
+
+        dispatch({
+          type: "SET_CODES",
+          payload: rowsOf(updatedCodes, updatedCategories, colecticaLangs),
+        });
+
+        commit(
+          representation ?? createDefaultRepresentation(codeList.ID, defaultAgencyId),
+          {
+            ...codeList,
+            Label: createLabel(codeListLabel, defaultLocale),
+            Code: updatedCodes,
+          },
+          updatedCategories,
+        );
+      }),
+    [
+      withOverrideGuard,
+      codeList,
+      representation,
+      defaultAgencyId,
+      defaultLocale,
+      colecticaLangs,
+      codeListLabel,
+      categories,
+    ],
+  );
+
+  const handleAddChildCode = useCallback(
+    (parentId: string) => {
+      const categoryId = crypto.randomUUID();
+      const child = createCode(crypto.randomUUID(), categoryId, "", defaultAgencyId);
+      return applyStructureChange(
+        (tree) => addChildCode(tree, parentId, child),
+        createCategory(categoryId, "", defaultAgencyId, defaultLocale),
+      );
+    },
+    [applyStructureChange, defaultAgencyId, defaultLocale],
+  );
+
+  const handleIndentCode = useCallback(
+    (codeId: string) => applyStructureChange((tree) => indentCode(tree, codeId)),
+    [applyStructureChange],
+  );
+
+  const handleOutdentCode = useCallback(
+    (codeId: string) => applyStructureChange((tree) => outdentCode(tree, codeId)),
+    [applyStructureChange],
   );
 
   const handleShowReuseSelect = useCallback(() => dispatch({ type: "SHOW_REUSE_SELECT" }), []);
@@ -726,6 +857,14 @@ export const CodeRepresentation = ({
           otherVariableNames={otherVariableNames(codeListUsages, currentVariableId)}
         />
       )}
+      {showDataTable && !isLoadingCodes && levelNameRows.length > 1 && (
+        <CodeListLevelNames
+          key={referencedCodeListId}
+          levels={levelNameRows}
+          onCommit={handleLevelNameCommit}
+          readOnly={readOnly}
+        />
+      )}
       {showDataTable && !isLoadingCodes && (
         <CodeListDataTable
           codeListId={referencedCodeListId}
@@ -738,8 +877,12 @@ export const CodeRepresentation = ({
           onDeleteCode={handleDeleteCode}
           onAddCode={handleAddCode}
           onMoveCode={handleMoveCode}
+          onAddChildCode={handleAddChildCode}
+          onIndentCode={handleIndentCode}
+          onOutdentCode={handleOutdentCode}
           onShowCategoryUsage={handleShowCategoryUsage}
           readOnly={readOnly}
+          showAllErrors={showAllErrors}
         />
       )}
       <OverrideDialog

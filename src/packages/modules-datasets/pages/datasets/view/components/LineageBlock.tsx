@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
 import { Row } from "@components/layout";
-import { Note } from "@components/note";
+import { Note, SecondaryLanguageNote } from "@components/note";
 import { List } from "@components/ui/list";
 
 import { WasDerivedFrom } from "@model/Dataset";
@@ -49,7 +49,7 @@ export const LineageBlock = ({ wasDerivedFrom }: Readonly<{ wasDerivedFrom?: Was
           allowEmpty={true}
         />
         {secondLang && (
-          <Note
+          <SecondaryLanguageNote
             text={<Editor.Markdown source={wasDerivedFrom.descriptionLg2} />}
             title={t("dataset.lineage.description", { lng: "en" })}
             alone={false}

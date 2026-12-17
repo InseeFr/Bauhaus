@@ -45,6 +45,7 @@ export const CollectionsCreationsModifications = ({ collectionsData, type }: Rea
       data={collectionsData}
       dateField={dateField}
       typeByLang={typeByLang}
+      caption={t("dashboard.collections.listCaption", { type: typeByLang })}
       globalFilterFields={["label", "nbMembers", "creator", dateField, "validationState"]}
       onRowClick={(collection) => navigate(`/concepts/collections/${collection.id}`)}
     >

@@ -2,6 +2,7 @@ import type { QueryClient } from "@tanstack/react-query";
 
 import type { Category, CodeList, PhysicalInstanceResponse, Variable } from "../../types/api";
 import { itemsOfType, replaceItemsOfType } from "../../types/ddi4Items";
+import { representationsOf } from "../../types/valueRepresentation";
 import { loadCodeListForVariable } from "./loadCodeListForVariable";
 
 /**
@@ -21,7 +22,7 @@ export async function enrichDataWithCodeLists(
   const variables: Variable[] = itemsOfType(data, "Variable");
   const codeRepresentations = [
     ...variables
-      .map((variable) => variable.VariableRepresentation?.CodeRepresentation)
+      .map((variable) => representationsOf(variable.VariableRepresentation).code)
       .filter((rep): rep is NonNullable<typeof rep> => Boolean(rep)),
     ...itemsOfType(data, "ManagedMissingValuesRepresentation").flatMap(
       (mmvr) => mmvr.MissingCodeRepresentation ?? [],

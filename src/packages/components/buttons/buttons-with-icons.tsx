@@ -145,7 +145,10 @@ export const ResetButton = (props: Omit<ComponentProps<typeof AbstractButton>, "
   );
 };
 
-export const ExportButton = (props: Omit<ComponentProps<typeof AbstractButton>, "icon">) => {
+export const ExportButton = ({
+  size,
+  ...props
+}: Omit<ComponentProps<typeof AbstractButton>, "icon"> & { size?: ReactNode }) => {
   const { t } = useTranslation("translation", { i18n: componentsI18n });
 
   return (
@@ -176,6 +179,7 @@ export const ExportButton = (props: Omit<ComponentProps<typeof AbstractButton>, 
       {...props}
     >
       {t("btnExport")}
+      {size && <> {size}</>}
     </AbstractButton>
   );
 };

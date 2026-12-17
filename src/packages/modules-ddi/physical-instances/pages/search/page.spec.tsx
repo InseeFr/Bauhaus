@@ -47,6 +47,7 @@ const row = (over: Partial<PhysicalInstanceSearchRow>): PhysicalInstanceSearchRo
   groupLabel: "",
   studyUnitAlternateTitles: [],
   groupAlternateTitles: [],
+  description: null,
   ...over,
 });
 
@@ -163,6 +164,45 @@ describe("Physical instances advanced search page", () => {
     expect(screen.queryByRole("link", { name: "Enquête emploi" })).not.toBeInTheDocument();
   });
 
+  const homonyms = () => [
+    row({ id: "pi-1", label: "20260930", description: "Fichier détail" }),
+    row({ id: "pi-2", label: "20260930", description: "Fichier agrégé" }),
+  ];
+
+  it("shows the description of each physical instance in its own column", () => {
+    mockData(homonyms());
+
+    render(<Component />, { wrapper });
+
+    expect(screen.getByRole("columnheader", { name: "Description" })).toBeInTheDocument();
+    expect(screen.getByRole("cell", { name: "Fichier détail" })).toBeInTheDocument();
+    expect(screen.getByRole("cell", { name: "Fichier agrégé" })).toBeInTheDocument();
+  });
+
+  it("gives each of the four columns a quarter of the table width", () => {
+    mockData(homonyms());
+
+    render(<Component />, { wrapper });
+
+    const headers = screen.getAllByRole("columnheader");
+    expect(headers).toHaveLength(4);
+    for (const header of headers) {
+      expect(header).toHaveStyle({ width: "25%" });
+    }
+  });
+
+  it("filters the results by the physical instance description", async () => {
+    const user = userEvent.setup();
+    mockData(homonyms());
+
+    render(<Component />, { wrapper });
+
+    await user.type(screen.getByRole("textbox"), "agrege");
+
+    expect(screen.getByRole("cell", { name: "Fichier agrégé" })).toBeInTheDocument();
+    expect(screen.queryByRole("cell", { name: "Fichier détail" })).not.toBeInTheDocument();
+  });
+
   it("filters the results by the selected group", async () => {
     await renderWithGroupG1Selected();
 
@@ -230,7 +270,7 @@ describe("Physical instances advanced search page", () => {
     const studyUnitCells = screen
       .getAllByRole("row")
       .slice(1)
-      .map((tr) => tr.querySelectorAll("td")[2]?.textContent);
+      .map((tr) => tr.querySelectorAll("td")[3]?.textContent);
     expect(studyUnitCells).toEqual(["Étude A", "Étude C"]);
   });
 });

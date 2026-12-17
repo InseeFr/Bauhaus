@@ -1,0 +1,19 @@
+a.skip-link {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 10000;
+  padding: 10px 16px;
+  background-color: #044173;
+  color: white;
+  font-weight: 700;
+  transform: translateY(-100%);
+}
+
+a.skip-link:focus,
+a.skip-link:hover {
+  color: white;
+  transform: translateY(0);
+  outline: 3px solid #ffbf47;
+  outline-offset: 0;
+}

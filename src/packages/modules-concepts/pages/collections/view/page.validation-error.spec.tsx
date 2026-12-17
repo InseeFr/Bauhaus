@@ -34,6 +34,7 @@ vi.mock("../../../../application/app-context", () => ({
     properties: { defaultContributor: "defaultContributor" },
     secondLang: { value: false, toggle: vi.fn() },
   }),
+  useLangAttribute: () => undefined,
 }));
 
 vi.mock("@components/check-second-lang", () => ({

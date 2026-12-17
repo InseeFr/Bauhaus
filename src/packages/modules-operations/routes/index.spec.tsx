@@ -20,6 +20,13 @@ describe("Operations routes", () => {
 
   itLoadsAComponentForEveryLazyRoute(routes);
 
+  it.each(["series-groups", "series-groups/create", "series-group/:id", "series-group/:id/modify"])(
+    "déclare la route des groupes de séries %s",
+    (path) => {
+      expect(routeAt(path).lazy).toBeDefined();
+    },
+  );
+
   it.each([
     ["series/:idParent/sims/create", "series", "/operations/series/s-1/sims/create"],
     ["operation/:idParent/sims/create", "operation", "/operations/operation/s-1/sims/create"],

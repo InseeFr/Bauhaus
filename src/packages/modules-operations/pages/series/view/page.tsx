@@ -19,6 +19,7 @@ import {
   OperationsSerieVisualization,
   SerieDetail,
 } from "./components/OperationsSerieVisualization";
+import { SeriesGroupsOfSeries } from "./components/SeriesGroupsOfSeries";
 import { Menu } from "./menu";
 
 /**
@@ -76,6 +77,7 @@ export const Component = () => {
         frequency={frequency}
         category={category}
       />
+      <SeriesGroupsOfSeries seriesId={series.id} />
     </div>
   );
 };

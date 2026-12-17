@@ -48,6 +48,7 @@ export const HomeAssociations = ({
       <Note
         text={
           <DataTable
+            caption={t("correspondence.associationList")}
             globalFilterFields={["source", "target"]}
             value={data}
             onRowSelect={(e: any) => {

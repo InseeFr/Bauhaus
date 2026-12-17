@@ -3,11 +3,15 @@ import { useTranslation } from "react-i18next";
 import { DataTable } from "@components/datatable";
 import { Column } from "@components/ui/table-column";
 
-export const ComponentsTable = ({ components }: Readonly<{ components: any[] }>) => {
+export const ComponentsTable = ({
+  components,
+  caption,
+}: Readonly<{ components: any[]; caption: string }>) => {
   const { t } = useTranslation();
 
   return (
     <DataTable
+      caption={caption}
       value={components}
       withPagination={false}
       globalFilterFields={["labelLg1", "type", "mutualized", "concept", "representation"]}

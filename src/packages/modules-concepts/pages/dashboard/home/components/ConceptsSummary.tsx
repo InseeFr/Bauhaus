@@ -123,7 +123,11 @@ export function ConceptsSummary({
         {t("dashboard.concepts.summary.title")} {today()}
       </h3>
       <Panel>
-        <DataTable value={data} withPagination={false}>
+        <DataTable
+          caption={`${t("dashboard.concepts.summary.title")} ${today()}`}
+          value={data}
+          withPagination={false}
+        >
           <Column field="type" header=""></Column>
           <Column field="total" header={t("dashboard.totalColumn")}></Column>
           <Column field="generic" header={t("dashboard.concepts.summary.genericColumn")}></Column>
@@ -132,7 +136,11 @@ export function ConceptsSummary({
         </DataTable>
       </Panel>
       <Panel>
-        <DataTable value={dataStamps} globalFilterFields={["stamp"]}>
+        <DataTable
+          caption={t("dashboard.concepts.summary.byOwnerColumn")}
+          value={dataStamps}
+          globalFilterFields={["stamp"]}
+        >
           <Column
             field="stamp"
             header={t("dashboard.concepts.summary.byOwnerColumn")}

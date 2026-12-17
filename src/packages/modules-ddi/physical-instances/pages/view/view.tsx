@@ -25,6 +25,7 @@ import { useNavigationBlocker } from "@utils/hooks/useNavigationBlocker";
 import { appI18n } from "../../../../i18n";
 import { useColecticaLangs } from "../../../hooks/useColecticaLangs";
 import { useExport } from "../../../hooks/useExport";
+import { useExportSize } from "../../../hooks/useExportSize";
 import { usePhysicalInstancesData } from "../../../hooks/usePhysicalInstance";
 import { usePhysicalInstanceByLangs } from "../../../hooks/usePhysicalInstanceByLangs";
 import { usePhysicalInstanceParents } from "../../../hooks/usePhysicalInstanceParents";
@@ -34,6 +35,8 @@ import { useUpdatePhysicalInstance } from "../../../hooks/useUpdatePhysicalInsta
 import { useValidateDdi4 } from "../../../hooks/useValidateDdi4";
 import { errorToastTiming } from "../../../utils/error-toast";
 import { pickFirstLang, singletonEntries } from "../../../utils/multilingual";
+import { withoutEmptyCodes } from "../../components/CodeRepresentation/CodeRepresentation.utils";
+import { withLevels } from "../../components/CodeRepresentation/codeTree";
 import { DdiDevTools } from "../../components/DdiDevTools/DdiDevTools";
 import { DdiToast } from "../../components/DdiToast/DdiToast";
 import { GlobalActionsCard } from "../../components/GlobalActionsCard/GlobalActionsCard";
@@ -41,18 +44,22 @@ import type { PhysicalInstanceUpdateData } from "../../components/PhysicalInstan
 import { SearchFilters } from "../../components/SearchFilters/SearchFilters";
 import { ReuseVariableDialog } from "../../components/SharedVariable/ReuseVariableDialog";
 import { otherPhysicalInstancesByVariable } from "../../components/SharedVariable/sharedVariables";
+import { duplicateKeys } from "../../components/VariableEditForm/uniqueness";
 import { VariableEditForm } from "../../components/VariableEditForm/VariableEditForm";
-import { getVariableValidationErrors } from "../../components/VariableEditForm/variableValidation";
+import {
+  getVariableValidationErrors,
+  type VariableValidationError,
+} from "../../components/VariableEditForm/variableValidation";
 import { FILTER_ALL_TYPES, TOAST_DURATION, VARIABLE_TYPES } from "../../constants";
 import type {
   VariableTableData,
   Variable,
   CodeList,
-  Code,
   Category,
   LogicalRecord,
 } from "../../types/api";
 import { itemsOfType, replaceItemsOfType } from "../../types/ddi4Items";
+import { representationsOf, toValueRepresentation } from "../../types/valueRepresentation";
 import { findLocalCategoryOverrides } from "./findLocalCategoryOverrides";
 import { findLocalCodeListOverride } from "./findLocalCodeListOverride";
 import { loadCodeListForVariable } from "./loadCodeListForVariable";
@@ -69,10 +76,8 @@ export const Component = () => {
   const queryClient = useQueryClient();
   const colecticaLangs = useColecticaLangs();
   const defaultLocale = colecticaLangs[0];
-  const { data, variables, title, isLoading, isError, error } = usePhysicalInstancesData(
-    agencyId!,
-    id!,
-  );
+  const { data, variables, title, description, isLoading, isError, error } =
+    usePhysicalInstancesData(agencyId!, id!);
 
   // Une PI introuvable (404) ou en erreur n'a pas de parents à résoudre : on attend son chargement.
   const {
@@ -103,6 +108,13 @@ export const Component = () => {
   const sharedVariableIds = useMemo(
     () => Array.from(otherPhysicalInstances.keys()),
     [otherPhysicalInstances],
+  );
+  const selectedBasedOnObject = useMemo(
+    () =>
+      [...itemsOfType(data, "Variable"), ...state.reusedVariables].find(
+        (variable: Variable) => variable.ID === state.selectedVariable?.id,
+      )?.BasedOnObject,
+    [data, state.reusedVariables, state.selectedVariable?.id],
   );
   // Saisie du panneau d'édition pas encore reportée dans le tableau (champ non quitté).
   const [isEditedVariableDirty, setEditedVariableDirty] = useState(false);
@@ -232,31 +244,6 @@ export const Component = () => {
     isEditedVariableDirty,
   ]);
 
-  // Validation globale (#1608) : toutes les variables modifiées, recalculée à chaque report pour
-  // que les erreurs corrigées disparaissent aussitôt.
-  const variablesInError = useMemo(
-    () =>
-      state.localVariables
-        .map((variable) => ({
-          variable,
-          errors: getVariableValidationErrors({
-            name: variable.name,
-            label: variable.label,
-            sentinelMmvr: variable.sentinelMmvr,
-          }),
-        }))
-        .filter(({ errors }) => errors.length > 0),
-    [state.localVariables],
-  );
-  const displayedVariablesInError = useMemo(
-    () => (showValidationErrors ? variablesInError : []),
-    [showValidationErrors, variablesInError],
-  );
-  const invalidVariableIds = useMemo(
-    () => displayedVariablesInError.map(({ variable }) => variable.id),
-    [displayedVariablesInError],
-  );
-
   // Block navigation when there are unsaved changes (internal + F5/close tab)
   const handleNavigationBlock = useCallback(
     (proceed: () => void, reset: () => void) => {
@@ -337,6 +324,44 @@ export const Component = () => {
     colecticaLangs,
   ]);
 
+  // Validation globale (#1608) : toutes les variables modifiées, recalculée à chaque report pour
+  // que les erreurs corrigées disparaissent aussitôt.
+  const variablesInError = useMemo(() => {
+    const duplicateNameIds = duplicateKeys(
+      mergedVariables.map(({ id, name }) => ({ id, value: name })),
+    );
+    const duplicateLabelIds = duplicateKeys(
+      mergedVariables.map(({ id, label }) => ({ id, value: label })),
+    );
+    return mergedVariables
+      .map((variable) => {
+        const local = state.localVariables.find((candidate) => candidate.id === variable.id);
+        const errors: VariableValidationError[] = local
+          ? getVariableValidationErrors({
+              name: local.name,
+              label: local.label,
+              sentinelMmvr: local.sentinelMmvr,
+              ...(local.codeRepresentation && {
+                codeList: local.codeList,
+                categories: local.categories,
+              }),
+            })
+          : [];
+        if (duplicateNameIds.has(variable.id)) errors.push("nameDuplicate");
+        if (duplicateLabelIds.has(variable.id)) errors.push("labelDuplicate");
+        return { variable, errors };
+      })
+      .filter(({ errors }) => errors.length > 0);
+  }, [mergedVariables, state.localVariables]);
+  const displayedVariablesInError = useMemo(
+    () => (showValidationErrors ? variablesInError : []),
+    [showValidationErrors, variablesInError],
+  );
+  const invalidVariableIds = useMemo(
+    () => displayedVariablesInError.map(({ variable }) => variable.id),
+    [displayedVariablesInError],
+  );
+
   const filteredVariables = useMemo(() => {
     const searchLower = state.searchValue ? state.searchValue.toLowerCase() : null;
     const typeLower = state.typeFilter === FILTER_ALL_TYPES ? null : state.typeFilter.toLowerCase();
@@ -362,7 +387,8 @@ export const Component = () => {
     });
   }, [mergedVariables, state.searchValue, state.typeFilter]);
 
-  const handleExport = useExport(data, title, toast);
+  const { handleExport, isExporting } = useExport(data, title, toast);
+  const { size: exportSize, measure: measureExport } = useExportSize(data);
   const { validate: handleValidateDdi4, isValidating } = useValidateDdi4(data, toast);
 
   const handleSearchChange = useCallback((value: string) => {
@@ -385,6 +411,7 @@ export const Component = () => {
           agencyId: agencyId!,
           data: {
             physicalInstanceLabel: data.label,
+            physicalInstanceDescription: data.description,
             dataRelationshipLabel: data.dataRelationshipLabel,
             logicalRecordLabel: data.logicalRecordLabel,
             groupId: data.group.id,
@@ -448,10 +475,12 @@ export const Component = () => {
       const storedVersionDate = fullVariable?.VersionDate?.DateTime;
       const description = pickFirstLang(fullVariable?.Description, colecticaLangs) || undefined;
       const isGeographic = fullVariable?.["@isGeographic"] === "true";
-      const textRepresentation = fullVariable?.VariableRepresentation?.TextRepresentation;
-      const numericRepresentation = fullVariable?.VariableRepresentation?.NumericRepresentation;
-      const dateRepresentation = fullVariable?.VariableRepresentation?.DateTimeRepresentation;
-      const codeRepresentation = fullVariable?.VariableRepresentation?.CodeRepresentation;
+      const {
+        text: textRepresentation,
+        numeric: numericRepresentation,
+        dateTime: dateRepresentation,
+        code: codeRepresentation,
+      } = representationsOf(fullVariable?.VariableRepresentation);
       // Valeurs sentinelles (#1566) : une variable relue porte au plus la référence — la MMVR
       // elle-même vit dans le groupe (réutilisation, lecture seule côté formulaire).
       const missingValuesReference = fullVariable?.VariableRepresentation?.MissingValuesReference;
@@ -719,54 +748,34 @@ export const Component = () => {
             // #1592 : le type Text doit rester explicite dans le DDI, même quand l'utilisateur
             // n'a saisi ni longueur ni expression régulière.
             variableRepresentation = {
-              TextRepresentation: localVar.textRepresentation ?? {
-                $type: "TextRepresentationBaseType",
-              },
+              ValueRepresentation: toValueRepresentation({
+                text: localVar.textRepresentation ?? {},
+              }),
             };
           } else if (localVar.numericRepresentation) {
             variableRepresentation = {
-              NumericRepresentation: localVar.numericRepresentation,
+              ValueRepresentation: toValueRepresentation({
+                numeric: localVar.numericRepresentation,
+              }),
             };
           } else if (localVar.dateRepresentation) {
             variableRepresentation = {
-              DateTimeRepresentation: localVar.dateRepresentation,
+              ValueRepresentation: toValueRepresentation({ dateTime: localVar.dateRepresentation }),
             };
           } else if (localVar.codeRepresentation) {
             // Ajouter la CodeList et les Categories si elles existent
             if (localVar.codeList) {
               // Filtrer les codes vides (sans valeur ET sans label)
-              const filteredCodeList = {
-                ...localVar.codeList,
-                Code: (localVar.codeList.Code || []).filter((code: Code) => {
-                  const category = localVar.categories?.find(
-                    (cat) => cat.ID === code.CategoryReference?.ID,
-                  );
-                  const label = pickFirstLang(category?.Label, colecticaLangs) ?? "";
-                  const value = code.Value?.StringValue ?? "";
-                  return value.trim() !== "" || label.trim() !== "";
-                }),
-              };
-              codeListMap.set(filteredCodeList.ID, filteredCodeList);
-            }
-            if (localVar.categories) {
-              // Ne garder que les catégories liées aux codes valides
-              const validCategoryIds = new Set(
-                (localVar.codeList?.Code || [])
-                  .filter((code: Code) => {
-                    const category = localVar.categories?.find(
-                      (cat) => cat.ID === code.CategoryReference?.ID,
-                    );
-                    const label = pickFirstLang(category?.Label, colecticaLangs) ?? "";
-                    const value = code.Value?.StringValue ?? "";
-                    return value.trim() !== "" || label.trim() !== "";
-                  })
-                  .map((code: Code) => code.CategoryReference?.ID),
+              const { codeList: filteredCodeList, categories: validCategories } = withoutEmptyCodes(
+                localVar.codeList,
+                localVar.categories ?? [],
+                colecticaLangs,
               );
-              localVar.categories
-                .filter((cat) => validCategoryIds.has(cat.ID))
-                .forEach((cat) => {
-                  categoryMap.set(cat.ID, cat);
-                });
+              codeListMap.set(filteredCodeList.ID, withLevels(filteredCodeList));
+              // Ne garder que les catégories liées aux codes valides
+              validCategories.forEach((cat) => {
+                categoryMap.set(cat.ID, cat);
+              });
             }
 
             // S'assurer que la CodeListReference pointe vers le bon ID. Elle est optionnelle au
@@ -782,7 +791,7 @@ export const Component = () => {
             };
 
             variableRepresentation = {
-              CodeRepresentation: codeRepresentation,
+              ValueRepresentation: toValueRepresentation({ code: codeRepresentation }),
             };
           }
 
@@ -825,6 +834,9 @@ export const Component = () => {
             }),
             ...(localVar.isGeographic && {
               IsGeographic: true,
+            }),
+            ...(storedVariable?.BasedOnObject && {
+              BasedOnObject: storedVariable.BasedOnObject,
             }),
             ...(variableRepresentation && {
               VariableRepresentation: variableRepresentation,
@@ -992,6 +1004,7 @@ export const Component = () => {
           <div className="sticky-header">
             <PhysicalInstanceHeader
               label={state.formData.label || title}
+              description={description}
               onSave={handleSaveEdit}
               group={currentGroup}
               studyUnit={currentStudyUnit}
@@ -1062,6 +1075,9 @@ export const Component = () => {
           <GlobalActionsCard
             variables={filteredVariables}
             onExport={handleExport}
+            onExportMenuShow={measureExport}
+            exportSize={exportSize}
+            isExporting={isExporting}
             onValidateDdi4={handleValidateDdi4}
             onRowClick={handleVariableClick}
             onDeleteClick={handleDeleteVariable}
@@ -1081,6 +1097,7 @@ export const Component = () => {
                 typeOptions={variableTypeOptions}
                 locallyUsedMmvrIds={locallyUsedMmvrIds}
                 otherPhysicalInstances={otherPhysicalInstances.get(state.selectedVariable.id)}
+                basedOnObject={selectedBasedOnObject}
                 isNew={state.selectedVariable.id === "new"}
                 onSave={handleVariableChange}
                 onDirtyChange={setEditedVariableDirty}
@@ -1092,6 +1109,8 @@ export const Component = () => {
                 onClose={handleCloseVariablePanel}
                 stamps={currentStamps}
                 readOnly={readOnly}
+                otherVariables={mergedVariables}
+                showAllErrors={showValidationErrors}
               />
             </aside>
           )}

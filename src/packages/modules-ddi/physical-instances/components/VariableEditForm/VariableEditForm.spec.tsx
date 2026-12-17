@@ -557,7 +557,6 @@ describe("VariableEditForm", () => {
       ...defaultVariable,
       type: "code",
       codeRepresentation: {
-        $type: "CodeRepresentationBaseType",
         BlankIsMissingValue: false,
         CodeListReference: {
           $type: "CodeList",
@@ -797,7 +796,6 @@ describe("VariableEditForm", () => {
       duplicate(mockUUID, {
         ...defaultVariable,
         numericRepresentation: {
-          $type: "NumericRepresentationBaseType" as const,
           NumericTypeCode: { StringValue: "Double" },
         },
       });
@@ -808,7 +806,6 @@ describe("VariableEditForm", () => {
           name: "testVar (copy)",
           label: "Test Variable (copy)",
           numericRepresentation: {
-            $type: "NumericRepresentationBaseType",
             NumericTypeCode: { StringValue: "Double" },
           },
         }),

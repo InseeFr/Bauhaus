@@ -19,7 +19,9 @@ import type {
   Reference,
   Ddi4Item,
   PhysicalInstanceResponse,
+  Variable,
 } from "../../types/api";
+import { toValueRepresentation } from "../../types/valueRepresentation";
 import { DdiCodePreview } from "./DdiCodePreview";
 import { ddiPreviewReducer, initialState, type DdiFormat } from "./DdiPreview.reducer";
 import { useSelfContainedPreview } from "./useSelfContainedPreview";
@@ -41,6 +43,7 @@ interface DdiPreviewProps {
   sentinelMmvr?: ManagedMissingValuesRepresentation;
   sentinelCodeList?: CodeList;
   sentinelCategories?: Category[];
+  basedOnObject?: Variable["BasedOnObject"];
   /**
    * VersionDate stockée de la variable. L'aperçu doit refléter la donnée enregistrée : sans elle,
    * il afficherait un horodatage recalculé à chaque montage, différent du XML réellement exporté.
@@ -71,6 +74,7 @@ export const DdiPreview = ({
   sentinelMmvr,
   sentinelCodeList,
   sentinelCategories,
+  basedOnObject,
   variableVersionDate,
 }: Readonly<DdiPreviewProps>) => {
   const { t } = useTranslation();
@@ -126,6 +130,10 @@ export const DdiPreview = ({
       Label: singletonEntries(defaultLocale, variableLabel),
     };
 
+    if (basedOnObject) {
+      variableDDI.BasedOnObject = basedOnObject;
+    }
+
     if (variableDescription) {
       variableDDI.Description = singletonEntries(defaultLocale, variableDescription);
     }
@@ -137,25 +145,23 @@ export const DdiPreview = ({
     if (variableType === "numeric" && numericRepresentation) {
       variableDDI.VariableRepresentation = {
         VariableRole: "Mesure",
-        NumericRepresentation: numericRepresentation,
+        ValueRepresentation: toValueRepresentation({ numeric: numericRepresentation }),
       };
     } else if (variableType === "date" && dateRepresentation) {
       variableDDI.VariableRepresentation = {
         VariableRole: "Mesure",
-        DateTimeRepresentation: dateRepresentation,
+        ValueRepresentation: toValueRepresentation({ dateTime: dateRepresentation }),
       };
     } else if (variableType === "text") {
       variableDDI.VariableRepresentation = {
         VariableRole: "Mesure",
         // #1592 : même sans attribut saisi, le type Text doit apparaître dans le DDI.
-        TextRepresentation: textRepresentation ?? {
-          $type: "TextRepresentationBaseType",
-        },
+        ValueRepresentation: toValueRepresentation({ text: textRepresentation ?? {} }),
       };
     } else if (variableType === "code" && codeRepresentation) {
       variableDDI.VariableRepresentation = {
         VariableRole: "Mesure",
-        CodeRepresentation: codeRepresentation,
+        ValueRepresentation: toValueRepresentation({ code: codeRepresentation }),
       };
     }
 
@@ -212,6 +218,7 @@ export const DdiPreview = ({
     sentinelMmvr,
     sentinelCodeList,
     sentinelCategories,
+    basedOnObject,
   ]);
 
   // Items seulement référencés (liste de codes ou MMVR réutilisée) : résolus pour l'affichage,

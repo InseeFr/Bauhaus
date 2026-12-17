@@ -84,7 +84,16 @@
     "coreContentNote": "Main content",
     "additionalContentNote": "Additional content",
     "exclusionNote": "Exclusion note",
-    "changeNoteLabel": "Change note"
+    "changeNoteLabel": "Change note",
+    "validityBetween": "Valid from {{validFrom}} to {{validUntil}}",
+    "validityFrom": "Valid from {{validFrom}}",
+    "validityUntil": "Valid until {{validUntil}}",
+    "validFrom": "Start of validity",
+    "validUntil": "End of validity",
+    "notes": "Notes",
+    "summary": "Item summary",
+    "lg1": "French",
+    "lg2": "English"
   },
   "level": {
     "broaderLevel": "Broader level",

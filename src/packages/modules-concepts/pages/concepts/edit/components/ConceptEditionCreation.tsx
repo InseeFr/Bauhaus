@@ -242,14 +242,8 @@ export const ConceptEditionCreation = (props: ConceptEditionCreationProps) => {
   };
 
   const computeErrors = (): ValidationResult => {
-    const { general, notes, conceptsWithLinks } = state.data;
-    return validate(
-      general,
-      notes,
-      getOriginalData().general.prefLabelLg1,
-      conceptsWithLinks,
-      maxLengthScopeNote,
-    );
+    const { general, notes } = state.data;
+    return validate(general, notes, maxLengthScopeNote);
   };
 
   const askToConfirmOrSave = () => {
@@ -335,13 +329,7 @@ export const ConceptEditionCreation = (props: ConceptEditionCreationProps) => {
       `${t("concept.versioning.footer")}` +
       `</div>`;
 
-  const errors = validate(
-    dataGeneral,
-    dataNotes,
-    getOriginalData().general.prefLabelLg1,
-    dataConceptsWithLinks,
-    maxLengthScopeNote,
-  );
+  const errors = validate(dataGeneral, dataNotes, maxLengthScopeNote);
 
   const displayedErrors = withServerFieldErrors(
     state.saveAttempted ? errors : undefined,
@@ -415,7 +403,7 @@ export const ConceptEditionCreation = (props: ConceptEditionCreationProps) => {
             id="versioning-modal"
             isOpen={showModal}
             title={t("concept.versioning.title")}
-            body={modalBody as unknown as Node}
+            body={modalBody}
             modalButtons={modalButtons}
             closeCancel={() => closeModal()}
           />

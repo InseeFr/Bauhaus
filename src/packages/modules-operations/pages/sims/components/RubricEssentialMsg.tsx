@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 
 import { Row } from "@components/layout";
-import { Note } from "@components/note";
+import { Note, SecondaryLanguageNote } from "@components/note";
 
 import { useEssentialRubricContext } from "../hooks/useEssentialRubricContext";
 
@@ -45,7 +45,7 @@ export const RubricEssentialMsg = ({ secondLang }: Readonly<{ secondLang: boolea
         alone={!secondLang}
       />
       {secondLang && (
-        <Note
+        <SecondaryLanguageNote
           text={t(essentialRubricKeyLg2, {
             nb: numberOfEssantialRubricsOKLg2,
             total: numberOfEssantialRubrics,

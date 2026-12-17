@@ -4,28 +4,47 @@ import { Button } from "@components/ui/button";
 import type { MenuItem } from "@components/ui/menu-item";
 import { SplitButton } from "@components/ui/split-button";
 
+import { getLang } from "@utils/dictionary";
+import { formatFileSize } from "@utils/file-size";
 import { isLocalhost } from "@utils/is-localhost";
+
+const DDI3_TO_DDI4_SIZE_RATIO = 1.05;
 
 interface GlobalActionToolbarProps {
   onExport: (format: "DDI3" | "DDI4") => void;
   /** Outil de mise au point : le bouton n'est rendu qu'en local. */
   onValidateDdi4?: () => void;
+  onExportMenuShow?: () => void;
+  exportSize?: number;
+  isExporting?: boolean;
 }
 
 export const GlobalActionToolbar = ({
   onExport,
   onValidateDdi4,
+  onExportMenuShow,
+  exportSize,
+  isExporting = false,
 }: Readonly<GlobalActionToolbarProps>) => {
   const { t } = useTranslation();
+  const withSize = (label: string, ratio: number) => {
+    if (exportSize === undefined) {
+      return label;
+    }
+    const size = formatFileSize(exportSize * ratio, getLang()).short;
+    return ratio === 1
+      ? `${label} (${size})`
+      : `${label} (${t("physicalInstance.view.exportSizeApproximate")} ${size})`;
+  };
 
   const exportMenuItems: MenuItem[] = [
     {
-      label: "DDI 3.3",
+      label: withSize("DDI 3.3", DDI3_TO_DDI4_SIZE_RATIO),
       icon: "pi pi-file",
       command: () => onExport("DDI3"),
     },
     {
-      label: "DDI 4.0/JSON",
+      label: withSize("DDI 4.0/JSON", 1),
       icon: "pi pi-file",
       command: () => onExport("DDI4"),
     },
@@ -38,6 +57,8 @@ export const GlobalActionToolbar = ({
         label={t("physicalInstance.view.export")}
         model={exportMenuItems}
         severity="secondary"
+        disabled={isExporting}
+        loading={isExporting}
         buttonProps={{
           style: { background: "transparent" },
         }}
@@ -46,6 +67,7 @@ export const GlobalActionToolbar = ({
         }}
         aria-label={t("physicalInstance.view.export")}
         onClick={() => onExport("DDI3")}
+        onShow={onExportMenuShow}
       />
       {onValidateDdi4 && isLocalhost() && (
         <Button

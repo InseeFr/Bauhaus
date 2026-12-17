@@ -127,4 +127,46 @@ describe("ItemNotesCompare", () => {
 
     expect(within(section("General note")).getByText("Definition v3")).toBeInTheDocument();
   });
+
+  it("affiche la période de validité à côté du numéro de chaque version", () => {
+    const notes = {
+      1: {
+        ...emptyVersion(1),
+        definitionLg1: "Définition v1",
+        definitionLg1ValidFrom: "2010-01-01T00:00:00",
+        definitionLg1ValidUntil: "2019-12-31T00:00:00",
+      },
+      2: {
+        ...emptyVersion(2),
+        definitionLg1: "Définition v2",
+        definitionLg1ValidFrom: "2020-01-01T00:00:00",
+        definitionLg2: "Definition v2",
+        definitionLg2ValidFrom: "2022-03-01T00:00:00",
+      },
+    };
+    render(<ItemNotesCompare notes={notes} secondLang={false} />);
+
+    const definition = section("General note");
+    expect(
+      within(definition).getByText("Version 1 (Valid from 01/01/2010 to 12/31/2019)"),
+    ).toBeInTheDocument();
+    expect(within(definition).getByText("Version 2 (Valid from 01/01/2020)")).toBeInTheDocument();
+  });
+
+  it("affiche la période de validité de la seconde langue", () => {
+    const notes = {
+      1: {
+        ...emptyVersion(1),
+        definitionLg1: "Définition v1",
+        definitionLg2: "Definition v1",
+        definitionLg1ValidFrom: "2010-01-01T00:00:00",
+        definitionLg2ValidFrom: "2012-05-01T00:00:00",
+      },
+    };
+    render(<ItemNotesCompare notes={notes} secondLang={true} />);
+
+    expect(
+      within(section("General note")).getByText("Version 1 (Valid from 05/01/2012)"),
+    ).toBeInTheDocument();
+  });
 });

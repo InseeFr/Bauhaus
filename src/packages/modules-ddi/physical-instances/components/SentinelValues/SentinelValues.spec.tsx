@@ -98,7 +98,6 @@ const sentinelCodeListContent = envelope({
       Label: [{ "@language": "fr-FR", "@value": "Sentinelles" }],
       Code: [
         {
-          $type: "CodeType",
           ID: "c1",
           Value: { StringValue: "NSP" },
           CategoryReference: { $type: "Category", ID: "cat-nsp" },

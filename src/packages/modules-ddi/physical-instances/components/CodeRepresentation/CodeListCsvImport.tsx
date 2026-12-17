@@ -53,6 +53,12 @@ export const CodeListCsvImport = ({ onImport }: Readonly<CodeListCsvImportProps>
         return t("physicalInstance.view.code.csvImport.errors.duplicateCode", {
           code: error.code,
         });
+      case "unknownParent":
+        return t("physicalInstance.view.code.csvImport.errors.unknownParent", {
+          parent: error.parent,
+        });
+      case "parentCycle":
+        return t("physicalInstance.view.code.csvImport.errors.parentCycle", { code: error.code });
       case "tooManyRows":
         return t("physicalInstance.view.code.csvImport.errors.tooManyRows", { max: error.max });
       default:

@@ -6,14 +6,15 @@ import { ClassificationMembers } from "./ClassificationMembers";
 
 vi.mock("@components/layout", () => import("../testing/component-mocks.testing"));
 
-vi.mock("@components/note", () => ({
-  Note: ({ title, text }: { title: string; text: React.ReactNode }) => (
+vi.mock("@components/note", () => {
+  const Note = ({ title, text }: { title: string; text: React.ReactNode }) => (
     <div>
       <span data-testid="note-title">{title}</span>
       <div>{text}</div>
     </div>
-  ),
-}));
+  );
+  return { Note, SecondaryLanguageNote: Note };
+});
 
 const members = [
   { id: "1", labelLg1: "Libellé FR 1", labelLg2: "Label EN 1" },

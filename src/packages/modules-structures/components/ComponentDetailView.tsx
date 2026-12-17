@@ -12,7 +12,7 @@ import { CreationUpdateItems } from "@components/creation-update-items";
 import { DisseminationStatusVisualization } from "@components/dissemination-status/disseminationStatus";
 import { ErrorBloc } from "@components/errors-bloc";
 import { Row } from "@components/layout";
-import { Note } from "@components/note";
+import { Note, SecondaryLanguageNote } from "@components/note";
 import { PublicationStatusItem } from "@components/status/PublicationStatusItem";
 
 import { Codelists } from "@model/Codelist";
@@ -158,7 +158,7 @@ export const ComponentDetailView = ({
           allowEmpty={true}
         />
         {secondLang && (
-          <Note
+          <SecondaryLanguageNote
             text={component.altLabelLg2}
             title={t("component.shortName", { lng: "en" })}
             alone={false}
@@ -231,7 +231,7 @@ export const ComponentDetailView = ({
           allowEmpty={true}
         />
         {secondLang && (
-          <Note
+          <SecondaryLanguageNote
             text={descriptionLg2}
             title={t("component.description", { lng: "en" }) + ` (${lg2})`}
             alone={false}

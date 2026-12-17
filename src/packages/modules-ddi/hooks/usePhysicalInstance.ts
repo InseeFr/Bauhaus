@@ -38,10 +38,11 @@ export function usePhysicalInstancesData(agencyId: string, id: string) {
     ? transformVariablesToTableData(query.data, langs)
     : [];
 
-  const title = query.data
-    ? (pickFirstLang(singleItemOfType(query.data, "PhysicalInstance")?.Citation?.Title, langs) ??
-      "")
-    : "";
+  const citation = query.data
+    ? singleItemOfType(query.data, "PhysicalInstance")?.Citation
+    : undefined;
+  const title = query.data ? (pickFirstLang(citation?.Title, langs) ?? "") : "";
+  const description = pickFirstLang(citation?.DublinCoreDescription, langs) ?? "";
   const dataRelationshipName = query.data
     ? (pickFirstLang(singleItemOfType(query.data, "DataRelationship")?.Label, langs) ?? "")
     : "";
@@ -50,6 +51,7 @@ export function usePhysicalInstancesData(agencyId: string, id: string) {
     ...query,
     variables,
     title,
+    description,
     dataRelationshipName,
   };
 }

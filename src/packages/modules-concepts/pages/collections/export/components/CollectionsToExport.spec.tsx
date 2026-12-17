@@ -1,3 +1,4 @@
+import { QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
 import { I18nextProvider } from "react-i18next";
 import { MemoryRouter } from "react-router";
@@ -9,6 +10,7 @@ import {
   expectPanelTitles,
   filterSource,
 } from "../../../../testing/pick-list.testing";
+import { createTestQueryClient } from "../../../../testing/query-client.testing";
 import { CollectionsToExport } from "./CollectionsToExport";
 
 vi.mock(
@@ -24,11 +26,13 @@ const mockCollections = [
 
 const renderComponent = (collections = mockCollections) => {
   return render(
-    <I18nextProvider i18n={conceptsI18n}>
-      <MemoryRouter>
-        <CollectionsToExport collections={collections} exportCollection={vi.fn()} />
-      </MemoryRouter>
-    </I18nextProvider>,
+    <QueryClientProvider client={createTestQueryClient()}>
+      <I18nextProvider i18n={conceptsI18n}>
+        <MemoryRouter>
+          <CollectionsToExport collections={collections} exportCollection={vi.fn()} />
+        </MemoryRouter>
+      </I18nextProvider>
+    </QueryClientProvider>,
   );
 };
 

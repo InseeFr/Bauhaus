@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 
-import { ExplanatoryNote } from "@components/explanatory-note";
+import { ExplanatoryNote, SecondaryLanguageExplanatoryNote } from "@components/explanatory-note";
 import { Row } from "@components/layout";
 
 interface ClassificationNotes {
@@ -42,7 +42,7 @@ export const Notes = ({
               md
             />
             {secondLang && (
-              <ExplanatoryNote
+              <SecondaryLanguageExplanatoryNote
                 text={descriptionLg2}
                 title={t("classification.description", { lng: "en" })}
                 alone={false}
@@ -62,7 +62,7 @@ export const Notes = ({
               md
             />
             {secondLang && (
-              <ExplanatoryNote
+              <SecondaryLanguageExplanatoryNote
                 text={scopeNoteLg2}
                 title={t("classification.scopeNote", { lng: "en" })}
                 alone={false}
@@ -82,7 +82,7 @@ export const Notes = ({
               md
             />
             {secondLang && (
-              <ExplanatoryNote
+              <SecondaryLanguageExplanatoryNote
                 text={changeNoteLg2}
                 title={t("classification.changeNote", { lng: "en" })}
                 alone={false}

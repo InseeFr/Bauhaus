@@ -1,16 +1,11 @@
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
-import { cx } from "@utils/cx";
-
 import { componentsI18n } from "../i18n";
 import "./index.css";
 
-const WITH_SEPARATOR_CLASS = "with-separator";
-
 interface Path {
   path: string;
-  className: string;
   attrs: Record<string, string>;
   image?: string;
   label: string;
@@ -18,19 +13,10 @@ interface Path {
   disabled?: boolean;
 }
 
-function getClasses(path: Path, index: number, paths: Path[]) {
-  return cx(
-    "main-menu-item",
-    path.className,
-    path.disabled && "disabled",
-    paths[index + 1] && WITH_SEPARATOR_CLASS,
-  );
-}
-
 const MenuList = ({ paths, className }: Readonly<{ paths: Path[]; className: string }>) => (
   <ul className={className}>
-    {paths.map((path, index) => (
-      <li className={getClasses(path, index, paths)} key={path.path}>
+    {paths.map((path) => (
+      <li className="main-menu-item" key={path.path}>
         {path.disabled ? (
           <span aria-disabled="true">{path.label}</span>
         ) : (

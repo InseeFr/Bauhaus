@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
 import { Row } from "@components/layout";
-import { Note } from "@components/note";
+import { Note, SecondaryLanguageNote } from "@components/note";
 
 import type { CollectionMember } from "@model/concepts/collection";
 
@@ -46,7 +46,7 @@ export function CollectionMembers({ members, secondLang }: Readonly<CollectionMe
         alone={!secondLang}
       />
       {secondLang && (
-        <Note
+        <SecondaryLanguageNote
           text={memberListLg2}
           title={t("collection.membersPanelTitle", {
             size: memberListLg2.length,

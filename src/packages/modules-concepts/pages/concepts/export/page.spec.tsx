@@ -1,9 +1,11 @@
+import { QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
 import { I18nextProvider } from "react-i18next";
 import { MemoryRouter } from "react-router";
 import { Mock, vi } from "vitest";
 
 import { conceptsI18n } from "../../../i18n";
+import { createTestQueryClient } from "../../../testing/query-client.testing";
 import { Component } from "./page";
 
 vi.mock("../../../hooks/useConceptExporter", () => ({
@@ -30,11 +32,13 @@ import { useConcepts } from "../../../hooks/useConcepts";
 
 const renderComponent = () => {
   return render(
-    <I18nextProvider i18n={conceptsI18n}>
-      <MemoryRouter>
-        <Component />
-      </MemoryRouter>
-    </I18nextProvider>,
+    <QueryClientProvider client={createTestQueryClient()}>
+      <I18nextProvider i18n={conceptsI18n}>
+        <MemoryRouter>
+          <Component />
+        </MemoryRouter>
+      </I18nextProvider>
+    </QueryClientProvider>,
   );
 };
 

@@ -1,4 +1,4 @@
-import { ReactNode, useEffect, useMemo, useReducer } from "react";
+import { ReactNode, useMemo, useReducer } from "react";
 import { useTranslation } from "react-i18next";
 
 import { ActionToolbar } from "@components/action-toolbar";
@@ -23,7 +23,7 @@ import { Document } from "@model/operations/document";
 import { GeneralApi } from "@sdk/general-api";
 
 import { toFormErrors } from "@utils/api-errors";
-import { useDocumentsAndLinks, useInvalidateDocuments } from "@utils/hooks/documents";
+import { useInvalidateDocuments } from "@utils/hooks/documents";
 import { useGoBack } from "@utils/hooks/useGoBack";
 import { useTitle } from "@utils/hooks/useTitle";
 
@@ -56,7 +56,6 @@ interface EditionState {
   document: Document;
   files: DocumentFile[];
   validationModalDisplayed: boolean;
-  currentDocument: Document | undefined;
 }
 
 type EditionAction =
@@ -72,8 +71,7 @@ type EditionAction =
   | { type: "SET_SERVER_SIDE_ERROR"; error: unknown }
   | { type: "SET_SAVING"; saving: boolean }
   | { type: "SHOW_VALIDATION_MODAL" }
-  | { type: "HIDE_VALIDATION_MODAL" }
-  | { type: "SET_CURRENT_DOCUMENT"; currentDocument: Document | undefined };
+  | { type: "HIDE_VALIDATION_MODAL" };
 
 /**
  * Le fichier n'est pas envoyé par le FileUpload : il est gardé en state puis posté
@@ -171,7 +169,6 @@ function initEditionState(defaultDocument: Document): EditionState {
     document: defaultDocument,
     files: defaultDocument.url ? [{ name: defaultDocument.url }] : [],
     validationModalDisplayed: false,
-    currentDocument: undefined,
   };
 }
 
@@ -227,8 +224,6 @@ function editionReducer(state: EditionState, action: EditionAction): EditionStat
       return { ...state, validationModalDisplayed: true };
     case "HIDE_VALIDATION_MODAL":
       return { ...state, validationModalDisplayed: false };
-    case "SET_CURRENT_DOCUMENT":
-      return { ...state, currentDocument: action.currentDocument };
     default:
       return state;
   }
@@ -275,33 +270,9 @@ export const OperationsDocumentationEdition = (
     document,
     files,
     validationModalDisplayed,
-    currentDocument,
   } = state;
 
-  const { data: documentsAndLinksList } = useDocumentsAndLinks();
-
-  useEffect(() => {
-    if (documentsAndLinksList) {
-      dispatch({
-        type: "SET_CURRENT_DOCUMENT",
-        // L'uri, pas l'id : un document et un lien historiques peuvent partager le même id.
-        currentDocument: documentsAndLinksList.find((doc) => doc.uri === document?.uri),
-      });
-    }
-  }, [documentsAndLinksList, document]);
-
-  const currentLabelLg1 = currentDocument?.labelLg1;
-
-  const currentLabelLg2 = currentDocument?.labelLg2;
-
-  const validateForm: Revalidate = (document, files) =>
-    validate(
-      { ...document, files },
-      type,
-      documentsAndLinksList as Document[],
-      currentLabelLg1,
-      currentLabelLg2,
-    );
+  const validateForm: Revalidate = (document, files) => validate({ ...document, files }, type);
 
   const uploadFile = (files: DocumentFile[]) => {
     dispatch({ type: "RESET_ERRORS_AND_SET_FILES", files, revalidate: validateForm });

@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
 import { Row } from "@components/layout";
-import { Note } from "@components/note";
+import { Note, SecondaryLanguageNote } from "@components/note";
 
 import { OperationsLink } from "@model/operations/operations-link";
 
@@ -50,7 +50,7 @@ export function SeeAlso({ links, secondLang }: Readonly<SeeAlsoTypes>) {
         allowEmpty={true}
       />
       {secondLang && (
-        <Note
+        <SecondaryLanguageNote
           text={displaySeeAlsos("labelLg2")}
           title={t("common.seeAlso", { lng: "en" })}
           alone={false}

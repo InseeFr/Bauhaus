@@ -4,7 +4,7 @@ import { createRoot } from "react-dom/client";
 import { useTranslation } from "react-i18next";
 
 import { ApplicationTitle } from "@components/application-title";
-import { BackToTop } from "@components/back-to-top";
+import { MainContent, SkipLink } from "@components/skip-link";
 
 import { setAuthType } from "@sdk/build-api";
 import { GeneralApi } from "@sdk/general-api";
@@ -24,12 +24,12 @@ const ErrorBlock = () => {
   const { t } = useTranslation("translation", { i18n: appI18n });
 
   return (
-    <div>
+    <MainContent>
       <div className="container">
         <h1 className="text-center">{t("home.errorTitle")}</h1>
         <p className="text-center">{t("home.errorBody")}</p>
       </div>
-    </div>
+    </MainContent>
   );
 };
 
@@ -51,7 +51,7 @@ const renderApp = (page: ReactNode, initState: Partial<InitState>) => {
 
   setAuthType(authType);
 
-  document.querySelector("html")!.setAttribute("lang", getLang());
+  document.querySelector("html")!.setAttribute("lang", lg1 || getLang());
 
   const container = document.getElementById("root");
   const root = createRoot(container!);
@@ -66,12 +66,10 @@ const renderApp = (page: ReactNode, initState: Partial<InitState>) => {
           properties={properties as AppProperties}
           authType={authType}
         >
+          <SkipLink />
           <ApplicationTitle />
           <GlobalErrorToast />
-          <main>
-            {page}
-            <BackToTop />
-          </main>
+          {page}
         </AppContextProvider>
       </QueryClientProvider>
     </OidcInitializationGate>,

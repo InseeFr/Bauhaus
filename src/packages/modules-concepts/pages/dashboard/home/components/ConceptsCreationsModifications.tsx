@@ -49,6 +49,7 @@ export const ConceptsCreationsModifications = ({ conceptsData, type }: Readonly<
       data={conceptsData}
       dateField={dateField}
       typeByLang={typeByLang}
+      caption={t("dashboard.concepts.listCaption", { type: typeByLang })}
       globalFilterFields={["label", "creator", "disseminationStatus", dateField, "validationState"]}
       onRowClick={(concept) => navigate(`/concepts/${concept.id}`)}
     >

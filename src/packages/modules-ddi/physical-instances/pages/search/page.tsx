@@ -21,7 +21,7 @@ import {
   usePhysicalInstancesSearch,
 } from "../../../hooks/usePhysicalInstancesSearch";
 
-const filterLabel = filterKeyDeburr(["label"]);
+const filterLabel = filterKeyDeburr(["label", "description"]);
 
 const defaultFormState = {
   label: "",
@@ -64,6 +64,9 @@ const buildOptions = (
  * réutilisée apparaît donc plusieurs fois avec le même `id`. Une clé dupliquée fait garder à
  * React des lignes fantômes au filtrage et à la pagination.
  */
+/** Quatre colonnes de même largeur. */
+const COLUMN_STYLE = { width: "25%" };
+
 const rowKey = (row: PhysicalInstanceSearchRow) =>
   [row.agency, row.id, row.studyUnitAgency, row.studyUnitId, row.groupAgency, row.groupId].join(
     "|",
@@ -158,12 +161,25 @@ export const Component = () => {
           field="label"
           header={t("physicalInstance.search.columns.label")}
           body={labelBody}
+          style={COLUMN_STYLE}
           sortable
         />
-        <Column field="groupLabel" header={t("physicalInstance.search.columns.group")} sortable />
+        <Column
+          field="description"
+          header={t("physicalInstance.search.columns.description")}
+          style={COLUMN_STYLE}
+          sortable
+        />
+        <Column
+          field="groupLabel"
+          header={t("physicalInstance.search.columns.group")}
+          style={COLUMN_STYLE}
+          sortable
+        />
         <Column
           field="studyUnitLabel"
           header={t("physicalInstance.search.columns.studyUnit")}
+          style={COLUMN_STYLE}
           sortable
         />
       </DataTable>

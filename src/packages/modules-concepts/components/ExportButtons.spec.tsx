@@ -58,4 +58,32 @@ describe("ExportButtons Component", () => {
     const button = screen.getByText("Export") as HTMLButtonElement;
     expect(button.getAttribute("disabled")).toBeNull();
   });
+
+  it("shows the estimated size of each export when known", () => {
+    render(
+      <ExportButtons
+        exportHandler={vi.fn()}
+        sizes={{ ods: 19_000, odtLg1: 25_000, odtLg2: 26_000, odtWithConcepts: 1_500_000 }}
+      />,
+    );
+
+    expect(
+      screen.getByText(translations["common.btnOdsExporter"]).closest("button"),
+    ).toHaveTextContent(/~ 19 (kB|ko)/);
+    expect(
+      screen.getByText(translations["common.btnOdtLg1Exporter"]).closest("button"),
+    ).toHaveTextContent(/~ 25 (kB|ko)/);
+    expect(
+      screen.getByText(translations["common.btnOdtLg2Exporter"]).closest("button"),
+    ).toHaveTextContent(/~ 26 (kB|ko)/);
+    expect(
+      screen.getByText(translations["common.btnCollectionConceptExporter"]).closest("button"),
+    ).toHaveTextContent(/~ 1,?\.?5 (MB|Mo)/);
+  });
+
+  it("shows no size while the estimate is unknown", () => {
+    render(<ExportButtons exportHandler={vi.fn()} />);
+
+    expect(screen.queryByText(/~/)).toBeNull();
+  });
 });

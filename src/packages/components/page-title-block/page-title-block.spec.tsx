@@ -38,4 +38,9 @@ describe("page-title-bloc", () => {
     const { container } = renderPageTitleBlock(true, "titleLg2");
     expectTitles(container, 1);
   });
+
+  it("declares the configured second language on the second title", () => {
+    const { getByText } = renderPageTitleBlock(true, "titleLg2");
+    expect(getByText(/titleLg2/)).toHaveAttribute("lang", "lg2");
+  });
 });

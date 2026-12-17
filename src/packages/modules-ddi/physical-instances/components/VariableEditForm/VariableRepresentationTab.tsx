@@ -20,6 +20,7 @@ import { TextRepresentation as TextRepresentationComponent } from "../TextRepres
 
 interface VariableRepresentationTabProps {
   variableId: string;
+  showAllErrors?: boolean;
   /** Nom de la variable en cours d'édition, cité dans la popup de surcharge de liste partagée. */
   variableName?: string;
   selectedType: string;
@@ -75,6 +76,7 @@ export const VariableRepresentationTab = ({
   onTextRepresentationChange,
   onCodeRepresentationChange,
   onSentinelValuesChange,
+  showAllErrors = false,
 }: Readonly<VariableRepresentationTabProps>) => {
   const { t } = useTranslation();
 
@@ -123,6 +125,7 @@ export const VariableRepresentationTab = ({
           currentVariableId={variableId}
           currentVariableName={variableName}
           onChange={onCodeRepresentationChange}
+          showAllErrors={showAllErrors}
         />
       )}
 

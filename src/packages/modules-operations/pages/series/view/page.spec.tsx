@@ -8,7 +8,7 @@ import { itPublishesThenReloads, itShowsPublicationError, renderAtRoute } from "
 import { Component } from "./page";
 
 vi.mock("@sdk/operations-api", () => ({
-  OperationsApi: { getSerie: vi.fn(), publishSeries: vi.fn() },
+  OperationsApi: { getSerie: vi.fn(), publishSeries: vi.fn(), getGroupsOfSeries: vi.fn() },
 }));
 
 vi.mock("@utils/hooks/codelist", () => ({
@@ -54,6 +54,18 @@ describe("Series view page", () => {
     vi.clearAllMocks();
     vi.mocked(OperationsApi.getSerie).mockResolvedValue(serie);
     vi.mocked(OperationsApi.publishSeries).mockResolvedValue({});
+    vi.mocked(OperationsApi.getGroupsOfSeries).mockResolvedValue([]);
+  });
+
+  it("affiche les groupes de séries auxquels la série appartient", async () => {
+    vi.mocked(OperationsApi.getGroupsOfSeries).mockResolvedValue([
+      { id: "g-1", label: "Enquêtes ménages" },
+    ]);
+
+    renderPage();
+
+    expect(await screen.findByRole("link", { name: "Enquêtes ménages" })).toBeInTheDocument();
+    expect(OperationsApi.getGroupsOfSeries).toHaveBeenCalledWith("s-1");
   });
 
   it("charge la série puis résout sa fréquence et sa catégorie dans les listes de codes", async () => {

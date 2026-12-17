@@ -17,6 +17,11 @@ on:
       tag:
         type: string
         required: true
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        required: true
 
 concurrency:
   group: publish-prerelease-${{ inputs.tag || github.event.release.tag_name }}

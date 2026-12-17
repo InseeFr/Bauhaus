@@ -6,21 +6,33 @@ import { VariableInformationTab } from "./VariableInformationTab";
 
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
-    t: (key: string) => {
+    t: (key: string, options?: Record<string, string>) => {
       const translations: Record<string, string> = {
         "physicalInstance.view.columns.name": "Nom",
         "physicalInstance.view.columns.label": "Label",
         "physicalInstance.view.columns.description": "Description",
         "physicalInstance.view.validation.required": "Ce champ est obligatoire",
       };
+      if (key === "physicalInstance.view.validation.duplicateOf") {
+        return `Déjà utilisé par la variable ${options?.variable}`;
+      }
       return translations[key] || key;
     },
   }),
 }));
 
 vi.mock("@mantle-ui/react/inputtext", () => ({
-  InputText: ({ id, value, onChange, required, className }: any) => (
-    <input id={id} value={value} onChange={onChange} required={required} className={className} />
+  InputText: ({ id, value, onChange, onBlur, required, className, ...aria }: any) => (
+    <input
+      id={id}
+      value={value}
+      onChange={onChange}
+      onBlur={onBlur}
+      required={required}
+      className={className}
+      aria-invalid={aria["aria-invalid"]}
+      aria-describedby={aria["aria-describedby"]}
+    />
   ),
 }));
 
@@ -113,6 +125,7 @@ describe("VariableInformationTab", () => {
       nameError: true,
     };
     render(<VariableInformationTab {...propsWithError} />);
+    fireEvent.blur(screen.getByLabelText(/Nom/));
 
     expect(screen.getByText("Ce champ est obligatoire")).toBeInTheDocument();
   });
@@ -124,6 +137,7 @@ describe("VariableInformationTab", () => {
       labelError: true,
     };
     render(<VariableInformationTab {...propsWithError} />);
+    fireEvent.blur(screen.getByLabelText(/Label/));
 
     expect(screen.getByText("Ce champ est obligatoire")).toBeInTheDocument();
   });
@@ -135,6 +149,7 @@ describe("VariableInformationTab", () => {
       nameError: true,
     };
     render(<VariableInformationTab {...propsWithError} />);
+    fireEvent.blur(screen.getByLabelText(/Nom/));
 
     const nameInput = screen.getByLabelText(/Nom/);
     expect(nameInput).toHaveClass("p-invalid");
@@ -147,14 +162,77 @@ describe("VariableInformationTab", () => {
       labelError: true,
     };
     render(<VariableInformationTab {...propsWithError} />);
+    fireEvent.blur(screen.getByLabelText(/Label/));
 
     const labelInput = screen.getByLabelText(/Label/);
     expect(labelInput).toHaveClass("p-invalid");
+  });
+
+  it("should not flag an empty name before the user leaves the field", () => {
+    render(<VariableInformationTab {...defaultProps} name="" nameError />);
+
+    expect(screen.queryByText("Ce champ est obligatoire")).not.toBeInTheDocument();
   });
 
   it("should not display validation errors when no errors", () => {
     render(<VariableInformationTab {...defaultProps} />);
 
     expect(screen.queryByText("Ce champ est obligatoire")).not.toBeInTheDocument();
+  });
+
+  describe("doublon de nom ou de libellé dans la PI", () => {
+    it("should not flag a duplicate name while the user is still typing", () => {
+      render(<VariableInformationTab {...defaultProps} name="AGE" nameDuplicateOf="AGE_REV" />);
+
+      fireEvent.change(screen.getByLabelText(/Nom/), { target: { value: "AGE" } });
+
+      expect(screen.queryByText("Déjà utilisé par la variable AGE_REV")).not.toBeInTheDocument();
+      expect(screen.getByLabelText(/Nom/)).not.toHaveClass("p-invalid");
+    });
+
+    it("should flag a duplicate name once the user leaves the field", () => {
+      render(<VariableInformationTab {...defaultProps} name="AGE" nameDuplicateOf="AGE_REV" />);
+
+      fireEvent.blur(screen.getByLabelText(/Nom/));
+
+      expect(screen.getByText("Déjà utilisé par la variable AGE_REV")).toBeInTheDocument();
+      const nameInput = screen.getByLabelText(/Nom/);
+      expect(nameInput).toHaveClass("p-invalid");
+      expect(nameInput).toHaveAttribute("aria-invalid", "true");
+      expect(nameInput).toHaveAttribute("aria-describedby", "variable-name-error");
+    });
+
+    it("should clear the duplicate error as soon as the value is fixed, without leaving the field", () => {
+      const { rerender } = render(
+        <VariableInformationTab {...defaultProps} name="AGE" nameDuplicateOf="AGE_REV" />,
+      );
+      fireEvent.blur(screen.getByLabelText(/Nom/));
+
+      rerender(<VariableInformationTab {...defaultProps} name="AGE_2" />);
+
+      expect(screen.queryByText("Déjà utilisé par la variable AGE_REV")).not.toBeInTheDocument();
+    });
+
+    it("should flag a duplicate label once the user leaves the field", () => {
+      render(<VariableInformationTab {...defaultProps} label="Âge" labelDuplicateOf="AGE_REV" />);
+
+      fireEvent.blur(screen.getByLabelText(/Label/));
+
+      expect(screen.getByText("Déjà utilisé par la variable AGE_REV")).toBeInTheDocument();
+      expect(screen.getByLabelText(/Label/)).toHaveClass("p-invalid");
+    });
+
+    it("should flag a duplicate without blur when errors are forced by the global save", () => {
+      render(
+        <VariableInformationTab
+          {...defaultProps}
+          name="AGE"
+          nameDuplicateOf="AGE_REV"
+          showAllErrors
+        />,
+      );
+
+      expect(screen.getByText("Déjà utilisé par la variable AGE_REV")).toBeInTheDocument();
+    });
   });
 });

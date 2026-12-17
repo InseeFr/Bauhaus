@@ -23,6 +23,7 @@ import {
   PhysicalInstanceCreationData,
 } from "../../components/PhysicalInstanceCreationDialog/PhysicalInstanceCreationDialog";
 import { HomePageMenu } from "./menu";
+import "./home.css";
 
 /**
  * Modale ouverte, mémorisée dans l'URL (`?dialog=create` ou `?dialog=new-from`) : un lien partagé
@@ -63,6 +64,7 @@ export const Component = () => {
     try {
       const result = await createPhysicalInstance.mutateAsync({
         physicalInstanceLabel: data.label,
+        physicalInstanceDescription: data.description,
         dataRelationshipLabel: data.dataRelationshipLabel,
         logicalRecordLabel: data.logicalRecordLabel,
         groupId: data.group.id,
@@ -111,6 +113,14 @@ export const Component = () => {
           itemFormatter={(_content: any, item: any) => {
             return `${item.label} (${item.formattedVersionDate})`;
           }}
+          itemDetails={(item: { description?: string | null }) =>
+            item.description ? (
+              <details className="physical-instance-description">
+                <summary>{t("physicalInstance.home.description")}</summary>
+                <p>{item.description}</p>
+              </details>
+            ) : null
+          }
         />
       </HomePageLayout>
 

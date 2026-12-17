@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 
 import { Row } from "@components/layout";
-import { Note } from "@components/note";
+import { Note, SecondaryLanguageNote } from "@components/note";
 
 import { useSecondLang } from "@utils/hooks/second-lang";
 
@@ -27,7 +27,7 @@ export const DescriptionsPanel = ({
         allowEmpty={true}
       />
       {secondLang && (
-        <Note
+        <SecondaryLanguageNote
           title={t("structure.description", { lng: "en" })}
           text={descriptionLg2}
           alone={false}

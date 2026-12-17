@@ -10,11 +10,13 @@ import {
   UpdateButton,
 } from "@components/buttons/buttons-with-icons";
 import { ConfirmationDelete } from "@components/confirmation-delete";
+import { EstimatedFileSize } from "@components/estimated-file-size";
 import type { ValidationState } from "@components/status";
 
 import { ConceptGeneral } from "@model/concepts/concept";
 import { VALIDATED } from "@model/ValidationState";
 
+import { getLang } from "@utils/dictionary";
 import { useGoBack } from "@utils/hooks/useGoBack";
 
 import { HasAccess } from "../../../../auth/components/auth";
@@ -27,6 +29,7 @@ interface ConceptVisualizationControlsTypes {
   onValidate: () => void;
   onDelete: () => void;
   onExport: () => void;
+  exportSize?: number;
 }
 
 export const ConceptVisualizationControls = ({
@@ -37,6 +40,7 @@ export const ConceptVisualizationControls = ({
   onValidate,
   onDelete,
   onExport,
+  exportSize,
 }: Readonly<ConceptVisualizationControlsTypes>) => {
   const goBack = useGoBack();
 
@@ -63,7 +67,12 @@ export const ConceptVisualizationControls = ({
         >
           <CompareButton action={`/concepts/${id}/compare`} />
         </HasAccess>
-        <ExportButton action={onExport} />
+        <ExportButton
+          action={onExport}
+          size={
+            exportSize !== undefined && <EstimatedFileSize bytes={exportSize} lang={getLang()} />
+          }
+        />
         <HasAccess module="CONCEPT_CONCEPT" privilege="UPDATE" stamps={[general.creator]}>
           <UpdateButton action={`/concepts/${id}/modify`} />
         </HasAccess>
