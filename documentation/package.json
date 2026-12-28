@@ -15,8 +15,8 @@
     "@astrojs/starlight": "0.42.8",
     "astro": "^7.4.5",
     "astro-mermaid": "^2.2.0",
-    "mermaid": "^12.2.0",
-    "typescript": "^6.0.3",
+    "mermaid": "^13.0.0",
+    "typescript": "^7.1.2",
     "zod": "^4.6.7"
   },
   "devDependencies": {
